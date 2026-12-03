@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { Link, useLocation, useSearchParams } from "react-router";
 import type { IconType } from "react-icons";
 import {
@@ -15,38 +15,36 @@ import {
 import FinalistStrips from "../components/FinalistStrips";
 import IconLabel from "../components/IconLabel";
 import Laurel from "../components/Laurel";
-import MedalBadge from "../components/MedalBadge";
-import Modal from "../components/Modal";
-import PageHeader from "../components/PageHeader";
 import PersonLink from "../components/PersonLink";
 import PersonPhoto from "../components/PersonPhoto";
+import ResultBadge from "../components/ResultBadge";
 import {
   BOARD_SECTIONS,
+  OLYMPIA_STAGES,
   RECORD_FIELDS,
   RECORD_LABEL,
-  matchPath,
-  championCards,
+  boardPath,
   championPhoto,
-  describeTitles,
-  getSchool,
-  olympiaAchievement,
+  championRuns,
+  matchPath,
   olympiaContestantCount,
   olympiaLaurelCount,
-  olympiaPeople,
-  olympiaRoundLabel,
+  olympiaOnlyStoryPath,
+  olympiaStageRows,
   olympiaTvBridgeCount,
   ossSeasonsOf,
   personPath,
   personPhoto,
   roundLabel,
   seasonPath,
-  titlesOf,
+  seasons,
   topRecords,
+  type BoardSection,
   type RecordField,
 } from "../lib/data";
 import { useDeepLink } from "../lib/deepLink";
-import { formatDate } from "../lib/format";
-import { MEDAL_DOT, MEDAL_ROW, medalOf } from "../lib/medal";
+import { nameLines } from "../lib/format";
+import { medalOf } from "../lib/medal";
 import type { OlympiaPeriod } from "../types";
 import { usePageTitle } from "../lib/hooks";
 
@@ -59,193 +57,188 @@ const RECORD_ICON: Record<RecordField, IconType> = {
   total: PiTrophy,
 };
 
-/** Cỡ icon tiêu đề mục (~0.9em cỡ chữ tiêu đề). */
-const TITLE_ICON = "size-[0.9em]";
+/** 4 mục lớn: nút nhảy ở đầu trang dùng cùng icon và tên với tiêu đề mục. */
+const SECTIONS: { id: BoardSection; label: string; icon: IconType }[] = [
+  { id: "hall-of-fame", label: "Hall of Fame", icon: PiTrophy },
+  { id: "olympia", label: "Đường lên đỉnh Olympia", icon: PiTelevisionSimple },
+  { id: "ky-luc", label: "Kỷ lục", icon: PiChartBar },
+  { id: "chung-ket-lien-tiep", label: "Chung kết 2 năm liên tiếp", icon: PiRepeat },
+];
+const ICON_OF = Object.fromEntries(SECTIONS.map((s) => [s.id, s.icon])) as Record<BoardSection, IconType>;
 
-// ===== Quán quân các mùa (Hall of Fame, nền tối, điểm nhấn vàng kim) =====
+/** Tiêu đề mục (v0.29): clamp(1.7rem, 2.8vw, 2.3rem), đậm 750, icon 28px `oss`. */
+function SectionTitle({ id, children }: { id: BoardSection; children: ReactNode }) {
+  return (
+    <h2 className="board-h2">
+      <IconLabel icon={ICON_OF[id]} iconClass="size-7 text-oss">
+        {children}
+      </IconLabel>
+    </h2>
+  );
+}
+
+// ===== Hall of Fame: xếp theo dòng mùa (v0.29) =====
 
 function ChampionsSection() {
-  const cards = championCards();
+  const runs = championRuns();
+  const cols = seasons.length;
   return (
-    <section id="hall-of-fame" className="scroll-mt-16 paper-dark text-white">
-      {/* nối liền đầu trang tối phía trên nên không có khoảng đệm trên */}
-      <div className="section-band mx-auto max-w-6xl px-5 pt-2 md:pt-4">
-        {/* Tiêu đề in hoa (ngoại lệ có chủ đích): line-height ≥ 1.35 và không overflow để không cắt dấu chồng (Ầ, Ễ…) */}
-        <h2 className="font-display flex items-center justify-center gap-4 text-2xl leading-[1.4] font-bold tracking-[0.08em] text-gold-text uppercase md:text-3xl">
-          <span aria-hidden className="h-px w-12 bg-gold-text/40" />
-          Hall of Fame
-          <span aria-hidden className="h-px w-12 bg-gold-text/40" />
+    <section id="hall-of-fame" className="board-sec">
+      <div className="hof-board">
+        <h2 className="hof-board-h">
+          <IconLabel icon={PiTrophy} iconClass="size-[30px]">
+            Hall of Fame
+          </IconLabel>
         </h2>
-        <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 md:gap-x-6 lg:grid-cols-4">
-          {cards.map(({ person, wins }) => (
-            <li key={person.id}>
-              <Link
-                to={personPath(person.id)}
-                className="hof-card group flex flex-col items-center text-center focus-visible:outline-gold"
-              >
-                {/* Khung vuông: ảnh tròn ~68% bề rộng (tối đa 200px) nằm giữa vòng nguyệt quế tự vẽ */}
-                <span className="relative block aspect-square w-full max-w-[294px]">
-                  <Laurel className="hof-laurel absolute inset-0 size-full" />
-                  <span className="hof-photo absolute inset-[16%] overflow-hidden rounded-full border border-gold">
-                    <PersonPhoto src={championPhoto(person.id)} seed={person.id} name={person.name} className="size-full" />
+        {/* Mỗi người đứng trên đúng các mùa vô địch; vô địch 2 mùa liền chiếm 2 cột */}
+        <ol className="hof-grid" style={{ "--hof-cols": cols } as CSSProperties}>
+          {runs.map(({ person, start, span, seasons: won }) => {
+            const [top, bottom] = nameLines(person.name);
+            const wonText = won.join(", ");
+            return (
+              <li key={`${person.id}-${start}`} style={{ "--hof-col": `${start} / span ${span}` } as CSSProperties}>
+                <Link to={personPath(person.id)} className="hof-cell">
+                  <span className="hof-lr">
+                    <Laurel className="hof-laurel" />
+                    <span className="hof-photo">
+                      <PersonPhoto decorative src={championPhoto(person.id)} seed={person.id} name={person.name} className="size-full" />
+                    </span>
                   </span>
-                </span>
-                {/* 2 dòng vàng căn giữa (khối cao tối thiểu bằng 2 dòng tên + dòng Quán quân để các ô thẳng hàng); tên in hoa là ngoại lệ có chủ đích của quy tắc "không in hoa" */}
-                <span className="mt-3 flex min-h-[4.75rem] flex-col items-center gap-1 text-gold-text">
-                  <span className="font-display pt-[0.12em] text-base leading-[1.4] font-bold tracking-[0.02em] text-balance uppercase md:text-lg">
-                    {person.name}
+                  <span className="hof-name">
+                    <span>{top}</span> <span>{bottom}</span>
                   </span>
-                  <span className="text-sm font-bold">Quán quân {wins.map((w) => `OSS${w.season}`).join(", ")}</span>
-                </span>
-              </Link>
+                  <span className="hof-seasons" aria-hidden>
+                    {`Mùa ${wonText}`}
+                  </span>
+                  <span className="sr-only">{`Quán quân mùa ${wonText}`}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ol>
+        <ol className="hof-tl" aria-hidden style={{ "--hof-cols": cols } as CSSProperties}>
+          {seasons.map((s) => (
+            <li key={s.season}>
+              <span>{s.season}</span>
             </li>
           ))}
-        </ul>
+        </ol>
+        <p className="hof-cap" aria-hidden>
+          Mùa giải
+        </p>
       </div>
     </section>
   );
 }
 
-// ===== THPT Sóc Sơn tại Đường lên đỉnh Olympia =====
+// ===== THPT Sóc Sơn tại Đường lên đỉnh Olympia: bảng "Đường lên đỉnh" (v0.29) =====
 
 const PERIODS: { id: OlympiaPeriod; label: string }[] = [
-  { id: "all", label: "Toàn bộ thí sinh" },
-  { id: "oss", label: "Các thí sinh từ OSS" },
+  { id: "all", label: "Toàn bộ" },
+  { id: "oss", label: "Từ OSS" },
 ];
 
 function OlympiaSection() {
   const [period, setPeriod] = useState<OlympiaPeriod>("all");
-  const people = olympiaPeople("soc-son", period);
-  const [selected, setSelected] = useState<string | null>(null);
-  const cardRefs = useRef<Record<string, HTMLButtonElement | null>>({});
-  const current = people.find((p) => p.person.id === selected);
-
-  function close() {
-    const id = selected;
-    setSelected(null);
-    // trả focus về thẻ vừa mở (đợi hộp nổi đóng hẳn, vì khi đang mở phần còn lại của trang bị khóa)
-    if (id) requestAnimationFrame(() => cardRefs.current[id]?.focus());
-  }
+  const rows = olympiaStageRows("soc-son", period);
 
   return (
-    <section id="olympia" className="scroll-mt-16 border-y border-oss/10 bg-surface/40">
-      <div className="section-band mx-auto max-w-6xl px-5">
-        <h2 className="section-title">
-          <IconLabel icon={PiTelevisionSimple} iconClass={TITLE_ICON}>
-            THPT Sóc Sơn tại Đường lên đỉnh Olympia
-          </IconLabel>
-        </h2>
+    <section id="olympia" className="board-sec">
+      <SectionTitle id="olympia">THPT Sóc Sơn tại Đường lên đỉnh Olympia</SectionTitle>
 
-        <div className="mt-5 inline-flex rounded-full border border-oss/20 bg-surface/80 p-1" role="group" aria-label="Phạm vi thí sinh">
+      <div className="board-bar">
+        <p className="flex flex-wrap gap-2" aria-live="polite">
+          <span className="stat-pill">
+            <strong className="text-ink tabular-nums">{olympiaContestantCount("soc-son", period)}</strong> thí sinh
+          </span>
+          <span className="stat-pill">
+            <strong className="text-ink tabular-nums">{olympiaLaurelCount("soc-son", period)}</strong> vòng nguyệt quế
+          </span>
+          <span className="stat-pill">
+            <strong className="text-ink tabular-nums">{olympiaTvBridgeCount("soc-son", period)}</strong> cầu truyền hình
+          </span>
+        </p>
+        <div role="group" aria-label="Phạm vi thí sinh" className="view-toggle">
           {PERIODS.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              aria-pressed={period === p.id}
-              onClick={() => setPeriod(p.id)}
-              className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${
-                period === p.id ? "bg-oss text-on-oss" : "text-oss hover:bg-oss-soft"
-              }`}
-            >
+            <button key={p.id} type="button" aria-pressed={period === p.id} onClick={() => setPeriod(p.id)}>
               {p.label}
             </button>
           ))}
         </div>
-        <p className="mt-3 text-sm text-ink-soft" aria-live="polite">
-          <strong className="text-ink tabular-nums">{olympiaContestantCount("soc-son", period)}</strong> thí sinh ·{" "}
-          <strong className="text-ink tabular-nums">{olympiaLaurelCount("soc-son", period)}</strong> vòng nguyệt quế ·{" "}
-          <strong className="text-ink tabular-nums">{olympiaTvBridgeCount("soc-son", period)}</strong> cầu truyền hình
-        </p>
-
-        <ul className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-5 lg:grid-cols-5">
-          {people.map(({ person, records, years }) => (
-            <li key={person.id}>
-              <button
-                type="button"
-                ref={(el) => {
-                  cardRefs.current[person.id] = el;
-                }}
-                onClick={() => setSelected(person.id)}
-                aria-haspopup="dialog"
-                className="group relative block w-full overflow-hidden rounded-2xl text-left shadow-[0_6px_18px_-12px_rgba(46,16,101,0.45)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_22px_40px_-18px_rgba(109,40,217,0.55)] focus-visible:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:focus-visible:translate-y-0"
-              >
-                <PersonPhoto src={personPhoto(person.id, { olympia: true })} seed={person.id} name={person.name} className="aspect-[3/4] w-full" />
-                <span className="absolute inset-x-0 bottom-0 flex flex-col bg-linear-to-t from-black/80 via-black/45 to-transparent p-3 pt-12 text-white">
-                  <span className="leading-snug font-bold">{person.name}</span>
-                  <span className="text-xs text-white/80">
-                    Olympia năm thứ {years.join(", ")}
-                  </span>
-                  <span className="mt-2 flex flex-wrap gap-1.5" aria-label={`${records.length} thành tích`}>
-                    {records.map((r, i) => {
-                      const medal = medalOf(r.result);
-                      return (
-                        <span
-                          key={i}
-                          className={`size-2.5 rounded-full ring-1 ring-white/60 ${medal ? MEDAL_DOT[medal] : "bg-white/40"}`}
-                          title={olympiaAchievement(r)}
-                        />
-                      );
-                    })}
-                  </span>
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
       </div>
 
-      <Modal open={!!current} onClose={close} labelledBy="olympia-dialog-title">
-        {current && (
-          <div>
-            <div className="flex gap-5 pr-10">
-              <PersonPhoto
-                src={personPhoto(current.person.id, { olympia: true })}
-                seed={current.person.id}
-                name={current.person.name}
-                className="aspect-[3/4] w-24 shrink-0 rounded-lg sm:w-32"
-              />
-              <div>
-                <h2 id="olympia-dialog-title" className="h2 text-ink">
-                  {current.person.name}
-                </h2>
-                <p className="text-sm font-semibold text-ink">Olympia năm thứ {current.years.join(", ")}</p>
-                <p className="text-sm text-ink-soft">{getSchool(current.person.school)?.name}</p>
-                {current.isOss && (
-                  <p className="text-xs text-ink-soft">Thí sinh OSS mùa {ossSeasonsOf(current.person.id).join(", ")}</p>
-                )}
-                {describeTitles(titlesOf(current.person.id)).map((t) => (
-                  <p key={t} className="mt-1 text-sm font-semibold text-oss">
-                    {t}
-                  </p>
-                ))}
-              </div>
-            </div>
-
-            <h3 className="h3 mt-6 text-ink">Đường lên đỉnh Olympia</h3>
-            <ul className="mt-2 divide-y divide-oss/10 border-y border-oss/10">
-              {current.records.map((r) => (
-                <li key={`${r.year}-${r.round}`} className="flex flex-wrap items-start gap-x-3 gap-y-1 py-3">
-                  <MedalBadge medal={medalOf(r.result)}>{r.result}</MedalBadge>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[15px] text-ink">
-                      {olympiaRoundLabel(r)}, năm thứ {r.year}
-                    </span>
-                    {r.date && <span className="block text-xs text-ink-soft tabular-nums">{formatDate(r.date)}</span>}
-                    {r.note && <span className="block text-sm font-semibold text-cube-pink">{r.note}</span>}
-                    {r.beforeOss && <span className="block text-xs text-ink-soft">Tham gia trước khi dự thi OSS</span>}
-                  </span>
-                </li>
+      <div className="stage-box">
+        <table className="stage-table">
+          <caption className="sr-only">
+            Kết quả cao nhất ở từng chặng của thí sinh THPT Sóc Sơn tại Đường lên đỉnh Olympia
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col" className="stage-who">
+                Thí sinh
+              </th>
+              {OLYMPIA_STAGES.map((s) => (
+                <th key={s.id} scope="col">
+                  {s.label}
+                </th>
               ))}
-            </ul>
-
-            {current.isOss && (
-              <Link to={personPath(current.person.id)} className="btn-primary mt-6">
-                Xem hồ sơ đầy đủ
-              </Link>
-            )}
-          </div>
-        )}
-      </Modal>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ person, year, isOss, stages }) => {
+              const done = OLYMPIA_STAGES.map((s) => stages[s.id] !== null);
+              const first = done.indexOf(true);
+              const last = done.lastIndexOf(true);
+              const to = isOss ? personPath(person.id) : olympiaOnlyStoryPath(person.id);
+              const oss = ossSeasonsOf(person.id);
+              const sub = `Năm thứ ${year}${oss.length ? ` · OSS mùa ${oss.join(", ")}` : ""}`;
+              const who = (
+                <>
+                  <PersonPhoto
+                    decorative
+                    src={personPhoto(person.id, { olympia: true })}
+                    seed={person.id}
+                    name={person.name}
+                    className="size-10 shrink-0 rounded-full"
+                  />
+                  <span className="min-w-0">
+                    <span className="stage-name">{person.name}</span>
+                    <span className="stage-sub">{sub}</span>
+                  </span>
+                </>
+              );
+              return (
+                <tr key={`${person.id}-${year}`}>
+                  <th scope="row">
+                    {/* Người chỉ dự Đường lên đỉnh Olympia không có hồ sơ: link bài Human of OSS nếu có, không thì chữ thường */}
+                    {to ? (
+                      <Link to={to} className="stage-person is-link">
+                        {who}
+                      </Link>
+                    ) : (
+                      <span className="stage-person">{who}</span>
+                    )}
+                  </th>
+                  {OLYMPIA_STAGES.map((s, i) => {
+                    const result = stages[s.id];
+                    const track =
+                      first === last ? undefined : i === first ? "start" : i === last ? "end" : i > first && i < last ? "mid" : undefined;
+                    return (
+                      <td key={s.id} className="stage-cell" data-track={track} data-label={s.short}>
+                        {result ? (
+                          <ResultBadge medal={medalOf(result)}>{result}</ResultBadge>
+                        ) : (
+                          <span className="stage-dot" role="img" aria-label="Chưa thi chặng này" />
+                        )}
+                      </td>
+                    );
+                  })}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
     </section>
   );
 }
@@ -253,7 +246,8 @@ function OlympiaSection() {
 // ===== Kỷ lục =====
 
 function RecordsSection({ linked }: { linked: { key: string; field: RecordField | null } }) {
-  const [openField, setOpenField] = useState<RecordField | null>(linked.field);
+  // Vào trang không có ?o= thì mở sẵn ô Tổng điểm (v0.29)
+  const [openField, setOpenField] = useState<RecordField | null>(linked.field ?? "total");
   // Mở lại đúng ô khi địa chỉ đổi (đặt ngay trong lúc render để bảng có mặt trước khi cuộn tới)
   const [seenKey, setSeenKey] = useState(linked.key);
   if (seenKey !== linked.key) {
@@ -267,19 +261,16 @@ function RecordsSection({ linked }: { linked: { key: string; field: RecordField 
   const rows = openField ? tables[openField] : [];
 
   return (
-    <section id="ky-luc" className="section mx-auto max-w-6xl scroll-mt-12 px-5">
-      <h2 className="section-title">
-        <IconLabel icon={PiChartBar} iconClass={TITLE_ICON}>
-          Kỷ lục
-        </IconLabel>
-      </h2>
-      <p className="mt-3 text-ink-soft">Bấm vào từng ô để xem bảng xếp hạng top 10 (giữ nguyên những người bằng điểm).</p>
+    <section id="ky-luc" className="board-sec">
+      <SectionTitle id="ky-luc">Kỷ lục</SectionTitle>
+      <p className="board-note">Bấm vào từng ô để xem top 10. Bằng điểm thì cùng hạng.</p>
 
-      <ul className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+      <ul className="record-grid">
         {RECORD_FIELDS.map((f) => {
           const holders = tables[f].filter((r) => r.rank === 1);
           const shown = holders.slice(0, 2).map((r) => r.person.name);
           const expanded = openField === f;
+          const Icon = RECORD_ICON[f];
           return (
             <li key={f}>
               <button
@@ -287,19 +278,14 @@ function RecordsSection({ linked }: { linked: { key: string; field: RecordField 
                 aria-expanded={expanded}
                 aria-controls="record-panel"
                 onClick={() => setOpenField(expanded ? null : f)}
-                className={`flex h-full w-full flex-col rounded-xl border p-4 text-left transition-colors md:p-5 ${
-                  expanded ? "border-oss bg-oss text-on-oss" : "border-oss/15 bg-surface/80 hover:border-oss/50"
-                }`}
+                className="record-tile"
               >
-                <span className={`text-sm font-semibold ${expanded ? "text-on-oss/80" : "text-ink-soft"}`}>
-                  <IconLabel icon={RECORD_ICON[f]} iconClass={`size-5 ${expanded ? "text-on-oss" : "text-oss"}`}>
-                    {RECORD_LABEL[f]}
-                  </IconLabel>
+                <span className="record-tile-label">
+                  <Icon aria-hidden className="record-tile-icon" />
+                  {RECORD_LABEL[f]}
                 </span>
-                <span className={`font-display mt-1 text-4xl font-extrabold tabular-nums ${expanded ? "text-on-oss" : "text-oss"}`}>
-                  {holders[0]?.value ?? "–"}
-                </span>
-                <span className={`mt-1 text-sm leading-snug ${expanded ? "text-on-oss" : "text-ink"}`}>
+                <span className="record-tile-value font-display">{holders[0]?.value ?? "–"}</span>
+                <span className="record-tile-holders">
                   {shown.join(", ")}
                   {holders.length > 2 && ` +${holders.length - 2}`}
                 </span>
@@ -311,24 +297,22 @@ function RecordsSection({ linked }: { linked: { key: string; field: RecordField 
 
       <div id="record-panel" aria-live="polite" className="scroll-mt-24">
         {openField && (
-          <div className="mt-6 overflow-x-auto">
-            <table className="data-table md:min-w-[34rem]">
-              <caption className="pb-3 text-left text-lg font-bold text-ink">Bảng xếp hạng: {RECORD_LABEL[openField]}</caption>
+          <div className="record-box">
+            <table className="record-table">
+              <caption>{`Top 10: ${RECORD_LABEL[openField]}`}</caption>
               <thead>
                 <tr>
-                  <th scope="col" className="num">
+                  <th scope="col" className="record-rank-col">
                     Hạng
                   </th>
-                  <th scope="col" className="sticky-start">
-                    Thí sinh
-                  </th>
-                  <th scope="col" className="hidden md:table-cell">
+                  <th scope="col">Thí sinh</th>
+                  <th scope="col" className="record-season-col">
                     Mùa
                   </th>
-                  <th scope="col" className="hidden md:table-cell">
+                  <th scope="col" className="record-match-col">
                     Trận
                   </th>
-                  <th scope="col" className="sticky-end num text-right">
+                  <th scope="col" className="record-value-col">
                     Điểm
                   </th>
                 </tr>
@@ -338,33 +322,31 @@ function RecordsSection({ linked }: { linked: { key: string; field: RecordField 
                   const medal = medalOf(r.rank);
                   const seasonLink = (
                     <Link to={seasonPath(r.season)} className="hover:text-oss hover:underline">
-                      Mùa {r.season}
+                      {`Mùa ${r.season}`}
                     </Link>
                   );
                   const matchLink = (
-                    <Link to={matchPath(r.season, r.match)} className="font-medium whitespace-nowrap text-oss hover:underline">
+                    <Link to={matchPath(r.season, r.match)} className="record-match-link">
                       {roundLabel(r.match)}
                     </Link>
                   );
                   return (
-                    <tr
-                      key={`${r.person.id}-${r.season}-${r.match?.id ?? "vl"}`}
-                      className={medal ? MEDAL_ROW[medal] : undefined}
-                      data-tone={medal ? "medal" : undefined}
-                    >
-                      <td className="num font-semibold">{r.rank}</td>
-                      <td className="sticky-start">
+                    <tr key={`${r.person.id}-${r.season}-${r.match?.id ?? "vl"}`}>
+                      <td>
+                        <span className={`record-rank${medal ? ` is-${medal}` : ""}`}>{r.rank}</span>
+                      </td>
+                      <td>
                         <PersonLink id={r.person.id} />
-                        {/* Điện thoại: cột Mùa, Trận thành dòng nhỏ dưới tên (không bị 2 cột dính che mất link trận) */}
-                        <span className="flex flex-wrap items-center gap-x-1.5 text-sm text-ink-soft md:hidden">
+                        {/* Điện thoại: cột Mùa, Trận thành dòng nhỏ dưới tên */}
+                        <span className="record-sub">
                           {seasonLink}
                           <span aria-hidden>·</span>
                           <span className="inline-block py-1">{matchLink}</span>
                         </span>
                       </td>
-                      <td className="hidden md:table-cell">{seasonLink}</td>
-                      <td className="hidden md:table-cell">{matchLink}</td>
-                      <td className="sticky-end num text-right font-bold">{r.value}</td>
+                      <td className="record-season-col">{seasonLink}</td>
+                      <td className="record-match-col">{matchLink}</td>
+                      <td className="record-value">{r.value}</td>
                     </tr>
                   );
                 })}
@@ -386,12 +368,30 @@ export default function HallOfFamePage() {
   const field = (section === "ky-luc" && RECORD_FIELDS.find((f) => f === params.get("o"))) || null;
   useDeepLink(field ? "record-panel" : section);
   return (
-    <>
-      <PageHeader
-        tone="dark"
-        title="Bảng vàng"
-        description="Quán quân các mùa, những thí sinh THPT Sóc Sơn bước lên sân khấu Đường lên đỉnh Olympia và các kỷ lục điểm số."
-      />
+    <div className="mx-auto max-w-6xl px-5 pb-16 md:pb-24">
+      {/* Đầu trang sáng (v0.29), cỡ chữ như OSSPEDIA */}
+      <header className="pt-12 md:pt-16">
+        <h1 className="osspedia-h1 text-ink">Bảng vàng</h1>
+        {/* Chỉ xuống dòng giữa 3 cụm */}
+        <p className="mt-5 max-w-[780px] text-[18px] leading-[1.6] text-ink-soft">
+          <span className="inline-block">Quán quân các mùa,</span>{" "}
+          <span className="inline-block">thành tích tại Đường lên đỉnh Olympia</span>{" "}
+          <span className="inline-block">và các kỷ lục điểm số.</span>
+        </p>
+        {/* Nút nhảy tới mục: dùng ?muc= (cùng cơ chế đường dẫn tới mục) vì HashRouter không dùng được #neo */}
+        <nav aria-label="Các mục của Bảng vàng">
+          <ul className="board-jumps">
+            {SECTIONS.map(({ id, label, icon: Icon }) => (
+              <li key={id}>
+                <Link to={boardPath(id)} replace className="board-jump">
+                  <Icon aria-hidden className="board-jump-icon" />
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </header>
 
       <ChampionsSection />
 
@@ -400,16 +400,12 @@ export default function HallOfFamePage() {
       <RecordsSection linked={{ key, field }} />
 
       {/* ===== Các thí sinh vào Chung kết 2 năm liên tiếp ===== */}
-      <section id="chung-ket-lien-tiep" className="section mx-auto max-w-6xl scroll-mt-12 px-5">
-        <h2 className="section-title">
-          <IconLabel icon={PiRepeat} iconClass={TITLE_ICON}>
-            Các thí sinh vào Chung kết 2 năm liên tiếp
-          </IconLabel>
-        </h2>
-        <div className="mt-8">
+      <section id="chung-ket-lien-tiep" className="board-sec">
+        <SectionTitle id="chung-ket-lien-tiep">Các thí sinh vào Chung kết 2 năm liên tiếp</SectionTitle>
+        <div className="mt-6">
           <FinalistStrips />
         </div>
       </section>
-    </>
+    </div>
   );
 }

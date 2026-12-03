@@ -37,6 +37,7 @@ import type {
   OlympiaMatchResult,
   OlympiaPeriod,
   OlympiaRecord,
+  OlympiaStage,
   Partner,
   Person,
   Placement,
@@ -1103,6 +1104,25 @@ export function championCards() {
   return [...map.values()];
 }
 
+/**
+ * Hall of Fame theo dòng mùa (v0.29): đi mùa 1 → mùa cuối, lấy Quán quân Chung kết; các mùa liền nhau cùng một người
+ * gộp thành một ô. `start` = mùa đầu (cột lưới), `span` = số mùa liền (số cột). Không dùng thay `championCards()`.
+ */
+export function championRuns() {
+  const runs: { person: Person; start: number; span: number; seasons: number[] }[] = [];
+  championsList().forEach(({ season, champions }) =>
+    champions.forEach((c) => {
+      const n = season.season;
+      const last = runs[runs.length - 1];
+      if (last && last.person.id === c.person.id && last.start + last.span === n) {
+        last.span += 1;
+        last.seasons.push(n);
+      } else runs.push({ person: c.person, start: n, span: 1, seasons: [n] });
+    }),
+  );
+  return runs;
+}
+
 /** Mốc của biểu đồ "Diễn biến điểm số" (trục ngang). */
 export const CLIMB_STEPS = ["Xuất phát", "Khởi động", "Vượt chướng ngại vật", "Tăng tốc", "Về đích"] as const;
 
@@ -1210,6 +1230,54 @@ export function olympiaPeople(school: StatScope = "all", period: OlympiaPeriod =
       };
     })
     .sort((a, b) => a.years[0] - b.years[0] || (a.ossSeason ?? 0) - (b.ossSeason ?? 0) || byVietnameseName(a.person, b.person));
+}
+
+export const OLYMPIA_STAGES: { id: OlympiaStage; label: string; short: string }[] = [
+  { id: "tuan", label: "Tuần", short: "Tuần" },
+  { id: "thang", label: "Tháng", short: "Tháng" },
+  { id: "quy", label: "Quý", short: "Quý" },
+  { id: "nam", label: "Chung kết năm", short: "Chung kết" },
+];
+
+/** Thứ tự kết quả Đường lên đỉnh Olympia (nhỏ = cao hơn), dùng chọn kết quả cao nhất của một chặng. */
+const OLYMPIA_RESULT_RANK: Record<string, number> = {
+  "Quán quân": 0,
+  "Giải Nhất": 0,
+  "Á quân": 1,
+  "Giải Nhì": 1,
+  "Quý quân": 2,
+  "Giải Ba": 2,
+};
+
+/**
+ * Bảng "Đường lên đỉnh" ở Bảng vàng (v0.29): mỗi hàng là một người trong một năm thi (người dự 2 năm thì 2 hàng),
+ * năm tăng dần; mỗi chặng lấy kết quả cao nhất trong năm đó (null = chưa thi chặng này).
+ */
+export function olympiaStageRows(school: StatScope = "soc-son", period: OlympiaPeriod = "all") {
+  return olympiaPeople(school, period)
+    .flatMap(({ person, records, years, isOss }) =>
+      years.map((year) => {
+        const stages = Object.fromEntries(
+          OLYMPIA_STAGES.map(({ id }) => {
+            const best = records
+              .filter((r) => r.year === year && r.stage === id)
+              .sort((a, b) => (OLYMPIA_RESULT_RANK[a.result] ?? 9) - (OLYMPIA_RESULT_RANK[b.result] ?? 9))[0];
+            return [id, best?.result ?? null];
+          }),
+        ) as Record<OlympiaStage, string | null>;
+        return { person, year, isOss, stages };
+      }),
+    )
+    .sort((a, b) => a.year - b.year);
+}
+
+/**
+ * Link cho người chỉ dự Đường lên đỉnh Olympia (không có hồ sơ OSSPEDIA): bài Human of OSS của họ nếu có, không thì undefined.
+ * Thí sinh OSS dùng `personPath`.
+ */
+export function olympiaOnlyStoryPath(personId: string) {
+  const story = humans.find((h) => h.person === personId);
+  return story ? humanPath(story.slug) : undefined;
 }
 
 /** Các mùa OSS mà thí sinh dự thi (theo qualifying.json), tăng dần. Người không thi OSS → []. */

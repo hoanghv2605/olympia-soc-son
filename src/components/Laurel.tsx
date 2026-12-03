@@ -59,7 +59,8 @@ const BRANCHES = [false, true].map((mirror) => ({ stem: stem(mirror), leaves: br
 
 /**
  * Vòng nguyệt quế tự vẽ bằng SVG: 2 nhành đối xứng mọc từ dưới giữa, uốn quanh ảnh, để hở phía trên (~60°).
- * Mỗi nhành ~12 lá bầu dục nhọn xếp so le, cuống mảnh, tô chuyển màu vàng #F2D27A → #B8860B. Không ruy băng.
+ * Mỗi nhành ~12 lá bầu dục nhọn xếp so le, cuống mảnh, tô chuyển màu `--laurel-from` → `--laurel-to`
+ * (sáng #F2D27A → #B8860B, tối #4A3A12 → #241A05). Không ruy băng.
  * Phủ kín khung vuông cha (absolute), ảnh tròn đặt chồng ở giữa. Trang trí (aria-hidden).
  */
 export default function Laurel({ className = "" }: { className?: string }) {
@@ -68,8 +69,9 @@ export default function Laurel({ className = "" }: { className?: string }) {
     <svg viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden focusable="false" className={className}>
       <defs>
         <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2={SIZE}>
-          <stop offset="0" stopColor="#F2D27A" />
-          <stop offset="1" stopColor="#B8860B" />
+          {/* Màu theo chế độ (v0.29): --laurel-from / --laurel-to trong index.css (tối: vàng nâu đậm trên nền vàng) */}
+          <stop offset="0" style={{ stopColor: "var(--laurel-from)" }} />
+          <stop offset="1" style={{ stopColor: "var(--laurel-to)" }} />
         </linearGradient>
       </defs>
       {BRANCHES.map((b, i) => (

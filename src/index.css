@@ -560,17 +560,7 @@
     }
   }
 
-  /* ===== Hộp nổi ===== */
-  .modal {
-    margin: auto;
-    width: min(40rem, calc(100% - 2rem));
-    max-width: none;
-    max-height: calc(100dvh - 4rem);
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: var(--color-ink);
-  }
+  /* ===== Hộp nổi (Lightbox; `.modal-panel` dùng cho hộp tìm kiếm) ===== */
   .lightbox {
     margin: 0;
     width: 100%;
@@ -584,9 +574,6 @@
   .lightbox::backdrop {
     background: rgb(15 12 25 / 0.88);
   }
-  .modal::backdrop {
-    background: rgb(31 27 46 / 0.55);
-  }
   .modal-panel {
     position: relative;
     max-height: calc(100dvh - 4rem);
@@ -597,12 +584,6 @@
     box-shadow: 0 30px 60px -20px rgb(31 27 46 / 0.5);
   }
   @media (max-width: 767px) {
-    .modal {
-      width: 100%;
-      height: 100dvh;
-      max-height: 100dvh;
-      margin: 0;
-    }
     .modal-panel {
       height: 100%;
       max-height: none;
@@ -794,35 +775,6 @@
       grid-column: 3;
       grid-row: 1 / -1;
       align-self: center;
-    }
-  }
-  /* Hall of Fame: ảnh tròn + vòng nguyệt quế. Rê chuột / focus: ảnh phóng nhẹ, nguyệt quế sáng lên */
-  .hof-photo {
-    transition: transform 200ms ease;
-  }
-  .hof-laurel {
-    transition: filter 200ms ease;
-  }
-  .hof-card:hover .hof-photo,
-  .hof-card:focus-visible .hof-photo {
-    transform: scale(1.03);
-  }
-  .hof-card:hover .hof-laurel,
-  .hof-card:focus-visible .hof-laurel {
-    filter: drop-shadow(0 0 8px rgba(242, 210, 122, 0.75));
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .hof-photo,
-    .hof-laurel {
-      transition: none;
-    }
-    .hof-card:hover .hof-photo,
-    .hof-card:focus-visible .hof-photo {
-      transform: none;
-    }
-    .hof-card:hover .hof-laurel,
-    .hof-card:focus-visible .hof-laurel {
-      filter: brightness(1.25); /* giảm chuyển động: chỉ đổi độ sáng */
     }
   }
 
@@ -1514,7 +1466,7 @@
   outline: none;
 }
 .strips.has-active .strip:not(.is-active) {
-  filter: brightness(0.6) saturate(0.8);
+  filter: brightness(0.62) saturate(0.8);
 }
 /* lớp trong nghiêng ngược lại để ảnh và chữ không bị méo; rộng hơn dải để phủ kín 2 góc nghiêng */
 .strip-inner {
@@ -3012,4 +2964,665 @@
   .search-modal[open] .search-panel {
     animation: none;
   }
+}
+
+/* ===== Bảng vàng (v0.29, `HallOfFamePage`) ===== */
+/* Vòng nguyệt quế (`Laurel`) theo chế độ: tối là vàng nâu đậm để thấy trên nền `hof` vàng */
+:root {
+  --laurel-from: #f2d27a;
+  --laurel-to: #b8860b;
+}
+:root[data-theme="dark"] {
+  --laurel-from: #4a3a12;
+  --laurel-to: #241a05;
+}
+.board-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 28px;
+}
+.board-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--color-line-2);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 14.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    border-color 150ms ease,
+    color 150ms ease;
+}
+.board-jump:hover {
+  border-color: var(--color-oss);
+  color: var(--color-oss);
+}
+.board-jump-icon {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  color: var(--color-oss);
+}
+.board-sec {
+  margin-top: 80px;
+  scroll-margin-top: calc(var(--header-h) + 24px);
+}
+#hall-of-fame.board-sec {
+  margin-top: 48px;
+}
+@media (max-width: 767px) {
+  .board-sec {
+    margin-top: 64px;
+  }
+}
+.board-h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 2.8vw, 2.3rem);
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: var(--color-ink);
+}
+.board-h2 > span {
+  gap: 12px;
+}
+.board-note {
+  margin-top: 10px;
+  font-size: 15px;
+  color: var(--color-ink-muted);
+}
+
+/* Hall of Fame: thẻ `hof`, lưới theo dòng mùa */
+.hof-board {
+  border-radius: 24px;
+  background: var(--color-hof);
+  border: 1px solid var(--color-hof-line);
+  padding: 38px 30px 34px;
+}
+.hof-board-h {
+  display: flex;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: var(--color-hof-ink);
+}
+.hof-board-h > span {
+  gap: 12px;
+}
+.hof-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--hof-cols), minmax(0, 1fr));
+  row-gap: 22px;
+  margin-top: 30px;
+}
+.hof-grid > li {
+  display: flex;
+  grid-column: var(--hof-col);
+}
+.hof-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 4px 4px 16px;
+  border-radius: 16px;
+  color: var(--color-hof-ink);
+}
+/* Gạch dưới ô: dài theo độ rộng ô (vô địch 2 mùa thì gấp đôi) */
+.hof-cell::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--color-hof-ink);
+  opacity: 0.4;
+}
+.hof-cell:focus-visible {
+  outline: 2px solid var(--color-hof-ink);
+  outline-offset: 2px;
+}
+.hof-lr {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 96px;
+  height: 96px;
+}
+.hof-laurel {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: filter 200ms ease;
+}
+.hof-photo {
+  position: absolute;
+  inset: 19%;
+  overflow: hidden;
+  border-radius: 999px;
+  box-shadow: 0 0 0 2px var(--color-hof-ring);
+  transition: transform 200ms ease;
+}
+.hof-cell:hover .hof-photo,
+.hof-cell:focus-visible .hof-photo {
+  transform: scale(1.04);
+}
+.hof-cell:hover .hof-laurel,
+.hof-cell:focus-visible .hof-laurel {
+  filter: drop-shadow(0 0 7px rgba(242, 210, 122, 0.7));
+}
+.hof-name {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  font-size: 14.5px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+.hof-name > span {
+  white-space: nowrap;
+}
+.hof-seasons {
+  display: none;
+  font-size: 12.5px;
+  color: var(--color-hof-text);
+}
+/* Hàng số mùa: cùng số cột với lưới, đường nối từ tâm cột đầu tới tâm cột cuối */
+.hof-tl {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--hof-cols), minmax(0, 1fr));
+  margin-top: 16px;
+}
+.hof-tl::before {
+  content: "";
+  position: absolute;
+  left: calc(50% / var(--hof-cols));
+  right: calc(50% / var(--hof-cols));
+  top: 50%;
+  height: 1px;
+  background: var(--color-hof-ink);
+  opacity: 0.3;
+}
+.hof-tl > li {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+.hof-tl span {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--color-hof);
+  box-shadow: inset 0 0 0 1px var(--color-hof-ink);
+  color: var(--color-hof-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+.hof-cap {
+  margin-top: 12px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--color-hof-text);
+}
+@media (max-width: 1099px) {
+  .hof-board {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+  .hof-lr {
+    width: 80px;
+    height: 80px;
+  }
+  .hof-name {
+    font-size: 13px;
+  }
+}
+@media (max-width: 899px) {
+  .hof-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .hof-grid > li {
+    grid-column: auto;
+  }
+  .hof-cell::after,
+  .hof-tl,
+  .hof-cap {
+    display: none;
+  }
+  .hof-seasons {
+    display: block;
+  }
+}
+@media (max-width: 519px) {
+  .hof-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hof-lr {
+    width: 88px;
+    height: 88px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hof-photo,
+  .hof-laurel {
+    transition: none;
+  }
+  .hof-cell:hover .hof-photo,
+  .hof-cell:focus-visible .hof-photo {
+    transform: none;
+  }
+}
+
+/* Đường lên đỉnh Olympia: bảng 4 chặng */
+.board-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+}
+.stage-box {
+  margin-top: 16px;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+}
+.stage-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.stage-table thead th {
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--color-line-2);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-ink-muted);
+  text-align: center;
+}
+.stage-table thead th.stage-who {
+  width: 34%;
+  padding-left: 20px;
+  text-align: left;
+}
+.stage-table tbody td,
+.stage-table tbody th {
+  padding: 14px 8px;
+  border-bottom: 1px solid var(--color-line);
+  vertical-align: middle;
+}
+.stage-table tbody tr:last-child td,
+.stage-table tbody tr:last-child th {
+  border-bottom: 0;
+}
+.stage-table tbody th {
+  padding-left: 20px;
+  text-align: left;
+  font-weight: 400;
+}
+.stage-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--color-ink);
+}
+.stage-name {
+  display: block;
+  font-size: 15.5px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.stage-person.is-link:hover .stage-name {
+  color: var(--color-oss);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.stage-sub {
+  display: block;
+  font-size: 13px;
+  color: var(--color-ink-muted);
+}
+.stage-cell {
+  position: relative;
+  text-align: center;
+}
+.stage-cell > * {
+  position: relative;
+  z-index: 1;
+}
+.stage-cell .result-badge {
+  height: 26px;
+  padding: 0 11px;
+  font-size: 12.5px;
+}
+/* Vệt nối từ chặng đầu tới chặng cuối có kết quả: bắt đầu / dừng ở giữa ô đầu / cuối */
+.stage-cell[data-track]::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 6px;
+  margin-top: -3px;
+  background: var(--color-oss-soft);
+}
+:root[data-theme="dark"] .stage-cell[data-track]::before {
+  background: color-mix(in oklab, var(--color-oss) 20%, transparent);
+}
+.stage-cell[data-track="start"]::before {
+  left: 50%;
+}
+.stage-cell[data-track="end"]::before {
+  right: 50%;
+}
+.stage-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 99px;
+  box-shadow: inset 0 0 0 1.5px var(--color-line-2);
+}
+@media (max-width: 767px) {
+  .stage-table,
+  .stage-table tbody {
+    display: block;
+  }
+  .stage-table thead {
+    display: none;
+  }
+  .stage-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px 6px;
+    padding: 14px 12px;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .stage-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+  .stage-table tbody th {
+    grid-column: 1 / -1;
+    padding: 0;
+    border: 0;
+  }
+  .stage-table tbody td {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    border: 0;
+  }
+  .stage-table tbody td::after {
+    content: attr(data-label);
+    order: -1;
+    font-size: 11.5px;
+    color: var(--color-ink-muted);
+  }
+  .stage-cell[data-track]::before {
+    display: none;
+  }
+  .stage-cell .result-badge {
+    height: 22px;
+    padding: 0 8px;
+    font-size: 11px;
+  }
+}
+
+/* Kỷ lục: 6 ô một hàng + bảng top 10 */
+.record-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 22px;
+}
+.record-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  height: 100%;
+  padding: 16px 16px 15px;
+  border-radius: 18px;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  text-align: left;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+.record-tile:hover {
+  border-color: var(--color-oss);
+}
+.record-tile-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 35px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--color-ink-soft);
+}
+.record-tile-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--color-oss);
+}
+.record-tile-value {
+  margin-top: 8px;
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--color-oss);
+  font-variant-numeric: tabular-nums;
+}
+.record-tile-holders {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--color-ink);
+}
+.record-tile[aria-expanded="true"] {
+  background: var(--color-oss);
+  border-color: var(--color-oss);
+}
+.record-tile[aria-expanded="true"] .record-tile-label,
+.record-tile[aria-expanded="true"] .record-tile-icon,
+.record-tile[aria-expanded="true"] .record-tile-value,
+.record-tile[aria-expanded="true"] .record-tile-holders {
+  color: var(--color-on-oss);
+}
+.record-box {
+  margin-top: 16px;
+  overflow-x: auto;
+  border-radius: 20px;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+}
+.record-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.record-table caption {
+  padding: 16px 18px 6px;
+  text-align: left;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+.record-table th,
+.record-table td {
+  padding: 12px 18px;
+  text-align: left;
+  vertical-align: middle;
+}
+.record-table thead th {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-ink-muted);
+  border-bottom: 1px solid var(--color-line);
+}
+.record-table tbody td {
+  border-bottom: 1px solid var(--color-line);
+  font-size: 15px;
+  color: var(--color-ink);
+}
+.record-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.record-table .record-rank-col {
+  width: 76px;
+}
+.record-table th.record-season-col {
+  width: 16%;
+}
+.record-table th.record-match-col {
+  width: 20%;
+}
+.record-table .record-value-col {
+  width: 90px;
+  text-align: right;
+}
+.record-table .record-value {
+  text-align: right;
+  font-size: 16px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.record-rank {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 4px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 750;
+  color: var(--color-ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.record-rank.is-gold,
+.record-rank.is-silver,
+.record-rank.is-bronze {
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
+}
+.record-rank.is-gold {
+  background: var(--badge-gold);
+}
+.record-rank.is-silver {
+  background: var(--badge-silver);
+}
+.record-rank.is-bronze {
+  background: var(--badge-bronze);
+}
+.record-match-link {
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--color-oss);
+}
+.record-match-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.record-sub {
+  display: none;
+}
+@media (max-width: 1099px) {
+  .record-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 639px) {
+  .record-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .record-tile-value {
+    font-size: 34px;
+  }
+  .record-table th,
+  .record-table td {
+    padding: 10px;
+  }
+  .record-table .record-rank-col {
+    width: 44px;
+  }
+  .record-table .record-value-col {
+    width: 56px;
+  }
+  .record-table .record-season-col,
+  .record-table .record-match-col {
+    display: none;
+  }
+  .record-sub {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 6px;
+    font-size: 14px;
+    color: var(--color-ink-soft);
+  }
+}
+
+/* Chung kết 2 năm liên tiếp: chú thích dải đang mở */
+.strip-name {
+  display: block;
+  font-size: 20px;
+  font-weight: 750;
+  line-height: 1.2;
+}
+.strip-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+.strip-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.strip-badge.is-plain {
+  background: var(--color-ink-muted);
+  color: #fff;
+}
+.strip-arrow {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: rgb(255 255 255 / 0.8);
 }

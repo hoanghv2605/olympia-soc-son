@@ -14,6 +14,7 @@ import {
   humanPath,
   humans,
   olympiaOnlyPeople,
+  olympiaOnlyStoryPath,
   olympiaYearsOf,
   participationsOf,
   people,
@@ -79,7 +80,7 @@ const PEOPLE = [...people, ...olympiaOnlyPeople].sort(byVietnameseName).map((p) 
   const seasons = participationsOf(p.id).map((s) => s.season);
   const top = titleBadges(p.id)[0]?.placement;
   // Người chỉ dự Đường lên đỉnh Olympia không có hồ sơ: dẫn tới bài Human of OSS của họ, không có thì mục Olympia ở Bảng vàng
-  const story = seasons.length ? undefined : humans.find((h) => h.person === p.id);
+  const storyPath = seasons.length ? undefined : olympiaOnlyStoryPath(p.id);
   const second = seasons.length ? `Mùa ${seasons.join(", ")}` : `Đường lên đỉnh Olympia năm ${olympiaYearsOf(p.id).join(", ")}`;
   return {
     key,
@@ -89,7 +90,7 @@ const PEOPLE = [...people, ...olympiaOnlyPeople].sort(byVietnameseName).map((p) 
     result: {
       id: p.id,
       kind: "person" as const,
-      to: seasons.length ? personPath(p.id) : story ? humanPath(story.slug) : boardPath("olympia"),
+      to: seasons.length ? personPath(p.id) : (storyPath ?? boardPath("olympia")),
       title: p.name,
       subtitle: [schoolName(p.school), second].filter(Boolean).join(" · "),
       personId: p.id,
