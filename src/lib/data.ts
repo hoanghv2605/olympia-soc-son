@@ -12,6 +12,7 @@ import seasonsJson from "../data/seasons.json";
 import qualifyingJson from "../data/qualifying.json";
 import matchesJson from "../data/matches.json";
 import olympiaJson from "../data/olympia.json";
+import olympiaMatchesJson from "../data/olympia-tran.json";
 import milestonesJson from "../data/milestones.json";
 import statsJson from "../data/stats.json";
 import departmentsJson from "../data/departments.json";
@@ -32,6 +33,8 @@ import type {
   Match,
   MatchResult,
   Milestone,
+  OlympiaMatch,
+  OlympiaMatchResult,
   OlympiaPeriod,
   OlympiaRecord,
   Partner,
@@ -73,6 +76,41 @@ export const matches = (matchesJson as Match[])
   .slice()
   .sort((a, b) => a.season - b.season || roundOrder(a) - roundOrder(b));
 export const olympia = olympiaJson as OlympiaRecord[];
+
+/** Trận Đường lên đỉnh Olympia có thí sinh OSS (mỗi trận 4 người, `results` theo `pos`). */
+export const olympiaMatches: OlympiaMatch[] = (olympiaMatchesJson as OlympiaMatch[]).map((m) => ({
+  ...m,
+  results: m.results.slice().sort((a, b) => a.pos - b.pos),
+}));
+const olympiaMatchById = new Map(olympiaMatches.map((m) => [m.id, m]));
+
+/** Trận của một dòng `olympia.json` (qua `match`), không có thì `undefined`. */
+export function olympiaMatchOf(record: OlympiaRecord): OlympiaMatch | undefined {
+  return record.match ? olympiaMatchById.get(record.match) : undefined;
+}
+
+export interface OlympiaTie {
+  /** Những người cùng `total`, theo hạng rồi vị trí đứng */
+  people: OlympiaMatchResult[];
+  total: number;
+  /** true = cùng hạng (cùng giải); false = câu hỏi phụ tách hạng, người đầu tiên thắng */
+  sameRank: boolean;
+  /** Giải chung khi `sameRank` */
+  award: string;
+}
+
+/** Các nhóm ≥ 2 người bằng `total` trong trận. */
+export function olympiaTieInfo(match: OlympiaMatch): OlympiaTie[] {
+  const groups = new Map<number, OlympiaMatchResult[]>();
+  for (const r of match.results) groups.set(r.total, [...(groups.get(r.total) ?? []), r]);
+  return [...groups.entries()]
+    .filter(([, list]) => list.length > 1)
+    .map(([total, list]) => {
+      const people = list.slice().sort((a, b) => a.rank - b.rank || a.pos - b.pos);
+      return { people, total, sameRank: people.every((p) => p.rank === people[0].rank), award: people[0].award };
+    })
+    .sort((a, b) => a.people[0].rank - b.people[0].rank);
+}
 /** Số liệu đăng kí dự thi (chỉ số đếm). Khai báo ở đầu file vì "Con số ấn tượng" bên dưới cần tới. */
 const registration = registrationJson as unknown as RegistrationData;
 export const departments = departmentsJson as Department[];

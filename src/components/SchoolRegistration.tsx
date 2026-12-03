@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import ChartLegend from "./ChartLegend";
 import { useChartTooltip, type TooltipContent } from "./ChartTooltip";
 import { matchPath, schoolRegistration, SCHOOL_STAGES, type SchoolStageCounts } from "../lib/data";
 import { formatDecimalVi, percent } from "../lib/format";
@@ -100,14 +101,11 @@ export default function SchoolRegistration({ school }: { school: School }) {
         ))}
       </ul>
 
-      <ul aria-label="Chú thích" className="mt-5 flex flex-wrap gap-x-4 gap-y-1.5 text-sm">
-        {SCHOOL_STAGES.map((s) => (
-          <li key={s.id} className="inline-flex items-center gap-1.5">
-            <span aria-hidden className="size-3 shrink-0 rounded-[3px]" style={{ backgroundColor: STAGE_COLOR[s.id] }} />
-            {s.label}
-          </li>
-        ))}
-      </ul>
+      <ChartLegend
+        label="Chú thích"
+        className="mt-5 gap-x-4 gap-y-1.5 text-sm"
+        items={SCHOOL_STAGES.map((s) => ({ key: s.id, label: s.label, swatch: STAGE_COLOR[s.id] }))}
+      />
       {tooltip}
     </section>
   );

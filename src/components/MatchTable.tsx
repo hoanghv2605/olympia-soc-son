@@ -4,7 +4,7 @@ import ScrollTable from "./ScrollTable";
 import { useCompetition } from "../lib/competitionContext";
 import { PLACEMENT_LABEL, tiebreakInfo } from "../lib/data";
 import { formatScore, joinViText, noBreakRange, scoreAria } from "../lib/format";
-import { MEDAL_BADGE } from "../lib/medal";
+import { MEDAL_SWATCH } from "../lib/medal";
 import type { Match, MatchResult } from "../types";
 
 /** Nhì cao điểm nhất: người hạng Nhì vẫn được vào Chung kết. */
@@ -53,10 +53,10 @@ function ScoreLegendLine() {
 export function SemiLegendBody() {
   return (
     <>
-      <ul className="space-y-2">
+      <ul className="chart-legend flex-col gap-2">
         {Object.values(SEMI_TONE).map((t) => (
-          <li key={t.label} className="flex items-center gap-2">
-            <span className={`size-4 shrink-0 rounded-sm ${t.swatch}`} aria-hidden />
+          <li key={t.label} className="legend-item gap-2">
+            <span className={`legend-swatch size-4 rounded-sm ${t.swatch}`} aria-hidden />
             {t.label}
           </li>
         ))}
@@ -75,10 +75,10 @@ export function FinalLegendBody() {
   ] as const;
   return (
     <>
-      <ul className="space-y-2">
+      <ul className="chart-legend flex-col gap-2">
         {items.map((it) => (
-          <li key={it.medal} className="flex items-center gap-2">
-            <span className={`size-4 shrink-0 rounded-sm border ${MEDAL_BADGE[it.medal]}`} aria-hidden />
+          <li key={it.medal} className="legend-item gap-2">
+            <span className="legend-swatch size-4 rounded-sm" style={MEDAL_SWATCH[it.medal]} aria-hidden />
             {it.label}
           </li>
         ))}

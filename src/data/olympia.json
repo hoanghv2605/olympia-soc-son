@@ -7,7 +7,8 @@
     "round": "Tuần 1 - Tháng 2 - Quý 2",
     "result": "Giải Ba",
     "note": null,
-    "date": "2017-12-31"
+    "date": "2017-12-31",
+    "match": "o18-tuan-1-thang-2-quy-2"
   },
   {
     "person": "truong-tan-dung",
@@ -16,7 +17,9 @@
     "stage": "tuan",
     "round": "Tuần 3 - Tháng 1 - Quý 3",
     "result": "Giải Nhì",
-    "note": null
+    "note": null,
+    "date": "2018-03-18",
+    "match": "o18-tuan-3-thang-1-quy-3"
   },
   {
     "person": "truong-tan-dung",
@@ -25,7 +28,9 @@
     "stage": "thang",
     "round": "Tháng 1 - Quý 3",
     "result": "Giải Ba",
-    "note": null
+    "note": null,
+    "date": "2018-03-25",
+    "match": "o18-thang-1-quy-3"
   },
   {
     "person": "chu-duc-huy",
@@ -35,7 +40,8 @@
     "round": "Tuần 3 - Tháng 1 - Quý 3",
     "result": "Giải Nhất",
     "note": null,
-    "date": "2019-03-31"
+    "date": "2019-03-31",
+    "match": "o19-tuan-3-thang-1-quy-3"
   },
   {
     "person": "chu-duc-huy",
@@ -44,7 +50,9 @@
     "stage": "thang",
     "round": "Tháng 1 - Quý 3",
     "result": "Giải Nhì",
-    "note": null
+    "note": null,
+    "date": "2019-04-07",
+    "match": "o19-thang-1-quy-3"
   },
   {
     "person": "tran-hai-linh",
@@ -54,7 +62,8 @@
     "round": "Tuần 3 - Tháng 1 - Quý 3",
     "result": "Giải Nhì",
     "note": null,
-    "date": "2020-04-05"
+    "date": "2020-04-05",
+    "match": "o20-tuan-3-thang-1-quy-3"
   },
   {
     "person": "nguyen-thuy-duong",
@@ -64,7 +73,8 @@
     "round": "Tuần 3 - Tháng 3 - Quý 2",
     "result": "Giải Ba",
     "note": null,
-    "date": "2021-03-07"
+    "date": "2021-03-07",
+    "match": "o21-tuan-3-thang-3-quy-2"
   },
   {
     "person": "nguyen-viet-thanh",
@@ -73,7 +83,9 @@
     "stage": "tuan",
     "round": "Tuần 3 - Tháng 3 - Quý 1",
     "result": "Giải Nhất",
-    "note": null
+    "note": null,
+    "date": "2022-12-18",
+    "match": "o23-tuan-3-thang-3-quy-1"
   },
   {
     "person": "nguyen-viet-thanh",
@@ -82,7 +94,9 @@
     "stage": "thang",
     "round": "Tháng 3 - Quý 1",
     "result": "Giải Nhất",
-    "note": null
+    "note": null,
+    "date": "2022-12-25",
+    "match": "o23-thang-3-quy-1"
   },
   {
     "person": "nguyen-viet-thanh",
@@ -92,7 +106,8 @@
     "round": "Quý 1",
     "result": "Giải Nhất",
     "note": "Cầu Truyền hình Chung kết Đường lên đỉnh Olympia lần thứ 2 của THPT Sóc Sơn",
-    "date": "2023-01-01"
+    "date": "2023-01-01",
+    "match": "o23-quy-1"
   },
   {
     "person": "nguyen-viet-thanh",
@@ -102,7 +117,8 @@
     "round": "Chung kết năm",
     "result": "Quý quân",
     "note": null,
-    "date": "2023-10-08"
+    "date": "2023-10-08",
+    "match": "o23-chung-ket-nam"
   },
   {
     "person": "dong-minh-duong",
@@ -111,7 +127,9 @@
     "stage": "tuan",
     "round": "Tuần 2 - Tháng 2 - Quý 2",
     "result": "Giải Nhất",
-    "note": null
+    "note": null,
+    "date": "2023-02-12",
+    "match": "o23-tuan-2-thang-2-quy-2"
   },
   {
     "person": "dong-minh-duong",
@@ -120,7 +138,9 @@
     "stage": "thang",
     "round": "Tháng 2 - Quý 2",
     "result": "Giải Ba",
-    "note": null
+    "note": null,
+    "date": "2023-02-26",
+    "match": "o23-thang-2-quy-2"
   },
   {
     "person": "le-tra-my",
@@ -130,7 +150,8 @@
     "round": "Tuần 3 - Tháng 3 - Quý 2",
     "result": "Giải Nhất",
     "note": null,
-    "date": "2024-03-24"
+    "date": "2024-03-24",
+    "match": "o24-tuan-3-thang-3-quy-2"
   },
   {
     "person": "le-tra-my",
@@ -139,7 +160,9 @@
     "stage": "thang",
     "round": "Tháng 3 - Quý 2",
     "result": "Giải Ba",
-    "note": null
+    "note": null,
+    "date": "2024-03-31",
+    "match": "o24-thang-3-quy-2"
   },
   {
     "person": "do-thi-quynh-huong",
@@ -148,7 +171,9 @@
     "stage": "tuan",
     "round": "Tuần 3 - Tháng 2 - Quý 4",
     "result": "Giải Nhất",
-    "note": null
+    "note": null,
+    "date": "2024-08-25",
+    "match": "o24-tuan-3-thang-2-quy-4"
   },
   {
     "person": "do-thi-quynh-huong",
@@ -157,7 +182,9 @@
     "stage": "thang",
     "round": "Tháng 2 - Quý 4",
     "result": "Giải Nhì",
-    "note": null
+    "note": null,
+    "date": "2024-09-01",
+    "match": "o24-thang-2-quy-4"
   },
   {
     "person": "do-thi-quynh-huong",
@@ -166,7 +193,9 @@
     "stage": "quy",
     "round": "Quý 4",
     "result": "Giải Nhì",
-    "note": null
+    "note": null,
+    "date": "2024-10-06",
+    "match": "o24-quy-4"
   },
   {
     "person": "le-minh-khoi",
@@ -175,7 +204,9 @@
     "stage": "tuan",
     "round": "Tuần 3 - Tháng 1 - Quý 3",
     "result": "Giải Nhất",
-    "note": null
+    "note": null,
+    "date": "2024-04-28",
+    "match": "o24-tuan-3-thang-1-quy-3"
   },
   {
     "person": "le-minh-khoi",
@@ -184,7 +215,9 @@
     "stage": "thang",
     "round": "Tháng 1 - Quý 3",
     "result": "Giải Ba",
-    "note": null
+    "note": null,
+    "date": "2024-05-05",
+    "match": "o24-thang-1-quy-3"
   },
   {
     "person": "do-thi-quynh-ngan",
@@ -193,7 +226,9 @@
     "stage": "tuan",
     "round": "Tuần 2 - Tháng 2 - Quý 3",
     "result": "Giải Ba",
-    "note": null
+    "note": null,
+    "date": "2025-06-01",
+    "match": "o25-tuan-2-thang-2-quy-3"
   },
   {
     "person": "nghiem-trung-duc",
@@ -203,7 +238,8 @@
     "round": "Tuần 1 - Tháng 1 - Quý 2",
     "result": "Giải Nhất",
     "note": null,
-    "date": "2026-02-01"
+    "date": "2026-02-01",
+    "match": "o26-tuan-1-thang-1-quy-2"
   },
   {
     "person": "nghiem-trung-duc",
@@ -212,7 +248,9 @@
     "stage": "thang",
     "round": "Tháng 1 - Quý 2",
     "result": "Giải Nhì",
-    "note": null
+    "note": null,
+    "date": "2026-02-22",
+    "match": "o26-thang-1-quy-2"
   },
   {
     "person": "nguyen-thi-ngoc-anh-xuan16",
@@ -222,7 +260,9 @@
     "round": "Tuần 3 - Tháng 3 - Quý 1",
     "result": "Giải Ba",
     "note": null,
-    "beforeOss": true
+    "beforeOss": true,
+    "date": "2017-11-12",
+    "match": "o18-tuan-3-thang-3-quy-1"
   },
   {
     "person": "phan-huy-cuong",
@@ -231,7 +271,9 @@
     "stage": "tuan",
     "round": "Tuần 2 - Tháng 1 - Quý 2",
     "result": "Giải Nhất",
-    "note": null
+    "note": null,
+    "date": "2022-01-09",
+    "match": "o22-tuan-2-thang-1-quy-2"
   },
   {
     "person": "phan-huy-cuong",
@@ -240,16 +282,19 @@
     "stage": "thang",
     "round": "Tháng 1 - Quý 2",
     "result": "Giải Ba",
-    "note": null
+    "note": null,
+    "date": "2022-01-23",
+    "match": "o22-thang-1-quy-2"
   },
   {
     "person": "dang-hong-thai",
     "ossSeason": null,
     "year": 7,
     "stage": "tuan",
-    "round": null,
+    "round": "Tuần 2 - Tháng 1 - Quý 2",
     "result": "Giải Ba",
-    "note": null
+    "note": null,
+    "date": "2006-07-09"
   },
   {
     "person": "nguyen-hoang-phi",
@@ -258,7 +303,9 @@
     "stage": "tuan",
     "round": "Tuần 2 - Tháng 1 - Quý 4",
     "result": "Giải Ba",
-    "note": null
+    "note": null,
+    "date": "2013-04-07",
+    "match": "o13-tuan-2-thang-1-quy-4"
   },
   {
     "person": "ha-viet-hoang",
@@ -267,7 +314,9 @@
     "stage": "tuan",
     "round": "Tuần 3 - Tháng 1 - Quý 2",
     "result": "Giải Nhất",
-    "note": null
+    "note": null,
+    "date": "2016-12-11",
+    "match": "o17-tuan-3-thang-1-quy-2"
   },
   {
     "person": "ha-viet-hoang",
@@ -276,7 +325,9 @@
     "stage": "thang",
     "round": "Tháng 1 - Quý 2",
     "result": "Giải Nhất",
-    "note": null
+    "note": null,
+    "date": "2016-12-18",
+    "match": "o17-thang-1-quy-2"
   },
   {
     "person": "ha-viet-hoang",
@@ -285,7 +336,9 @@
     "stage": "quy",
     "round": "Quý 2",
     "result": "Giải Nhất",
-    "note": "Cầu truyền hình Chung kết Đường lên đỉnh Olympia lần đầu tiên của THPT Sóc Sơn"
+    "note": "Cầu truyền hình Chung kết Đường lên đỉnh Olympia lần đầu tiên của THPT Sóc Sơn",
+    "date": "2017-02-19",
+    "match": "o17-quy-2"
   },
   {
     "person": "ha-viet-hoang",
@@ -294,6 +347,8 @@
     "stage": "nam",
     "round": "Chung kết năm",
     "result": "Quý quân",
-    "note": null
+    "note": null,
+    "date": "2017-08-27",
+    "match": "o17-chung-ket-nam"
   }
 ]

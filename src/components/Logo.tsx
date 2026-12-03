@@ -11,6 +11,6 @@ const LOGO_CANDIDATES = ["logo-oss.svg", "logo-oss.png", "logo-oss-tam.svg"];
 /** File logo đang dùng: file đầu tiên có trong danh sách ảnh có sẵn (mặc định logo tạm). */
 export const LOGO_FILE = pickImage(LOGO_CANDIDATES) ?? "logo-oss-tam.svg";
 
-export default function Logo({ className = "" }: { className?: string }) {
-  return <img src={asset(LOGO_FILE)} alt="" className={className} />;
+export default function Logo({ className = "", alt = "" }: { className?: string; alt?: string }) {
+  return <img src={asset(LOGO_FILE)} alt={alt} className={className} />;
 }

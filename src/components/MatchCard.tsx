@@ -37,7 +37,11 @@ export function ZoomPhoto({
 
 /**
  * Ô một trận (v0.26): nền `surface`, viền `line`, bo 20px; `h3` 22px trong ô (kèm ngày nếu có).
- * Từ 1100px: ảnh trái (0,8 phần) | bảng phải (1,45 phần), ảnh cao bằng bảng; dưới 1100px ảnh trên (3:2), bảng dưới.
+ * - `layout="match"` (mặc định, Bán kết): từ 1100px ảnh trái (0,8 phần) | bảng phải (1,45 phần), ảnh cao bằng bảng;
+ *   dưới 1100px ảnh trên (3:2), bảng dưới.
+ * - `layout="award"` (v0.27, ảnh trao giải: sự kiện 1 trận, đội, Chung kết DOC): từ 1100px danh sách / bảng ~38% | ảnh ~62%
+ *   giữ đúng 3:2; cột danh sách `flex-col`, con trực tiếp `flex-1` để các hàng giãn đều cao bằng ảnh.
+ *   Dưới 1100px ảnh trên (3:2, rộng hết ô), danh sách dưới.
  * Không có ảnh thật (`photo` undefined) thì không có ô ảnh, bảng rộng hết ô. `footer` (Câu chuyện liên quan) ở cuối ô.
  */
 export default function MatchCard({
@@ -45,21 +49,21 @@ export default function MatchCard({
   title,
   date,
   photo,
-  photoSide = "start",
+  layout = "match",
   children,
   footer,
 }: {
   id?: string;
   /** `h3` trong ô; bỏ trống khi `h2` của mục đã là tên trận */
   title?: ReactNode;
-  /** Ảnh bên trái (mặc định, trận đấu) hay bên phải (ảnh trao giải cạnh danh sách / bảng sự kiện) */
-  photoSide?: "start" | "end";
   /** Chữ ngày đã định dạng, vd "Ngày 18/10/2026" */
   date?: string;
   photo?: { src: string; caption: string };
+  layout?: "match" | "award";
   children: ReactNode;
   footer?: ReactNode;
 }) {
+  const award = layout === "award";
   return (
     <section id={id} className="section-anchor rounded-[20px] border border-line bg-surface p-5 md:p-[22px]">
       {(title || date) && (
@@ -71,8 +75,8 @@ export default function MatchCard({
       <div
         className={`grid gap-[22px] ${
           photo
-            ? photoSide === "end"
-              ? "min-[1100px]:grid-cols-[minmax(0,1.45fr)_minmax(0,0.8fr)]"
+            ? award
+              ? "min-[1100px]:grid-cols-[minmax(0,1fr)_minmax(0,1.63fr)]"
               : "min-[1100px]:grid-cols-[minmax(0,0.8fr)_minmax(0,1.45fr)]"
             : ""
         }`}
@@ -81,12 +85,14 @@ export default function MatchCard({
           <ZoomPhoto
             src={photo.src}
             caption={photo.caption}
-            className={`aspect-[3/2] max-h-[440px] min-[1100px]:aspect-auto min-[1100px]:h-full min-[1100px]:max-h-none min-[1100px]:min-h-[220px] ${
-              photoSide === "end" ? "order-last" : ""
-            }`}
+            className={
+              award
+                ? "aspect-[3/2] self-start min-[1100px]:order-last"
+                : "aspect-[3/2] max-h-[440px] min-[1100px]:aspect-auto min-[1100px]:h-full min-[1100px]:max-h-none min-[1100px]:min-h-[220px]"
+            }
           />
         )}
-        <div className="min-w-0">{children}</div>
+        <div className={`min-w-0 ${award && photo ? "flex flex-col *:flex-1" : ""}`}>{children}</div>
       </div>
       {footer}
     </section>

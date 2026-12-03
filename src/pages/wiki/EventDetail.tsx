@@ -38,7 +38,7 @@ import {
   personPath,
 } from "../../lib/data";
 import { formatSchoolYear } from "../../lib/format";
-import { MEDAL_BADGE } from "../../lib/medal";
+import { MEDAL_SWATCH } from "../../lib/medal";
 import type { EventParticipant, SiteEvent } from "../../types";
 import { usePageTitle } from "../../lib/hooks";
 
@@ -122,10 +122,10 @@ function ResultLegendBody() {
   ] as const;
   return (
     <>
-      <ul className="space-y-2">
+      <ul className="chart-legend flex-col gap-2">
         {legend.map((it) => (
-          <li key={it.medal} className="flex items-center gap-2">
-            <span className={`size-4 shrink-0 rounded-sm border ${MEDAL_BADGE[it.medal]}`} aria-hidden />
+          <li key={it.medal} className="legend-item gap-2">
+            <span className="legend-swatch size-4 rounded-sm" style={MEDAL_SWATCH[it.medal]} aria-hidden />
             {it.label}
           </li>
         ))}
@@ -149,7 +149,7 @@ function ParticipantList({ event, list }: { event: SiteEvent; list: EventPartici
         return (
           <li
             key={p.name}
-            className={`flex items-center gap-3 rounded-[14px] border px-3.5 py-2.5 ${medal ? "medal-row on-light" : "border-line bg-surface-2 text-ink"}`}
+            className={`flex flex-1 items-center gap-3 rounded-[14px] border px-3.5 py-2.5 ${medal ? "medal-row on-light" : "border-line bg-surface-2 text-ink"}`}
             data-medal={medal}
             style={medal ? { borderColor: `var(--fill-${medal}-line)` } : undefined}
           >
@@ -184,7 +184,7 @@ function RankingSection({ event, award }: { event: SiteEvent; award?: { src: str
       <section id="ket-qua" className="section-anchor">
         <SectionHead title={list[0].title} legend={resultLegend} date={dayText(event)} />
         <div className="mt-5">
-          <MatchCard photo={award} photoSide="end">
+          <MatchCard photo={award} layout="award">
             <ParticipantList event={event} list={list[0].participants} />
           </MatchCard>
         </div>
@@ -214,9 +214,9 @@ function TeamsSection({ event, award }: { event: SiteEvent; award?: { src: strin
     <section id="ket-qua" className="section-anchor">
       <SectionHead title={event.sectionTitle ?? "Kết quả"} legend={resultLegend} date={dayText(event)} />
       <div className="mt-5">
-        <MatchCard photo={award} photoSide="end">
-          <ScrollTable>
-            <table className="card-table is-medal">
+        <MatchCard photo={award} layout="award">
+          <ScrollTable className="flex flex-col [&>div]:flex-1">
+            <table className="card-table is-medal h-full">
               <thead>
                 <tr>
                   <th scope="col">Đội</th>
@@ -244,29 +244,29 @@ function TeamsSection({ event, award }: { event: SiteEvent; award?: { src: strin
   );
 }
 
-/** Ảnh trao giải đứng riêng (sự kiện không có phần riêng, hoặc dưới lưới người chơi): trong ô, rộng tối đa 760px. */
+/** Ảnh trao giải đứng riêng (sự kiện không có phần riêng, hoặc dưới lưới người chơi): trong ô, rộng tối đa 760px, căn giữa. */
 function AwardBox({ award }: { award: { src: string; caption: string } }) {
   return (
-    <div className="max-w-[760px] rounded-[20px] border border-line bg-surface p-3">
+    <div className="mx-auto max-w-[760px] rounded-[20px] border border-line bg-surface p-3">
       <ZoomPhoto src={award.src} caption={award.caption} className="aspect-[3/2]" />
     </div>
   );
 }
 
-/** "nguoi-choi": lưới thẻ 4 / 2 cột (ảnh 3:4, tên, lớp - trường, kết quả), ảnh trao giải dưới lưới. */
+/** "nguoi-choi" (v0.27): thẻ ngang, lưới 2 cột (điện thoại 1 cột): ảnh vuông 120px | tên, lớp - trường, kết quả, ghi chú; ảnh trao giải dưới lưới. */
 function PlayersSection({ event, award }: { event: SiteEvent; award?: { src: string; caption: string } }) {
   const list = event.participants ?? [];
   return (
     <section id="ket-qua" className="section-anchor">
       <SectionHead title={event.sectionTitle ?? "Người chơi"} date={dayText(event)} />
-      <ul className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5">
+      <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:gap-5">
         {list.map((p) => (
-          <li key={p.name} className="rounded-[20px] border border-line bg-surface p-3">
-            <PersonPhoto src={eventParticipantPhoto(event, p)} seed={p.person ?? p.name} name={p.name} className="aspect-[3/4] w-full rounded-[14px]" />
-            <div className="px-1 pt-3 pb-1">
+          <li key={p.name} className="flex items-center gap-4 rounded-[20px] border border-line bg-surface p-3">
+            <PersonPhoto src={eventParticipantPhoto(event, p)} seed={p.person ?? p.name} name={p.name} className="size-[120px] shrink-0 rounded-[14px]" />
+            <div className="min-w-0">
               <ParticipantName p={p} className="font-semibold text-oss" />
               {classSchool(p) && <p className="mt-0.5 text-[13px] text-ink-muted">{classSchool(p)}</p>}
-              {p.result && <p className="mt-1 text-sm font-semibold text-ink">{EVENT_RESULT_LABEL[p.result]}</p>}
+              {p.result && <p className="mt-1 text-sm font-bold text-ink">{EVENT_RESULT_LABEL[p.result]}</p>}
               {p.note && <p className="mt-0.5 text-sm text-ink-soft">{p.note}</p>}
             </div>
           </li>

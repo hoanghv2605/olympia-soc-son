@@ -1,4 +1,5 @@
 import RatioBar from "./RatioBar";
+import ChartLegend from "./ChartLegend";
 import SeasonColumnChart from "./SeasonColumnChart";
 import { genderFunnel, registrationOverview } from "../lib/data";
 import { ratioSegments } from "../lib/ratio";
@@ -34,14 +35,11 @@ export default function RegistrationOverview() {
         })}
       </ol>
       {/* Một chú thích chung cho cả 4 thanh */}
-      <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-        {ratioSegments("gender", {}, { nam: 1, nu: 1 }).map((g) => (
-          <li key={g.key} className="inline-flex items-center gap-1.5">
-            <span aria-hidden className="size-3 shrink-0 rounded-[3px]" style={{ backgroundColor: g.color }} />
-            {g.label}
-          </li>
-        ))}
-      </ul>
+      <ChartLegend
+        label="Chú thích"
+        className="mt-5 gap-x-5 gap-y-1 text-sm"
+        items={ratioSegments("gender", {}, { nam: 1, nu: 1 }).map((g) => ({ key: g.key, label: g.label, swatch: g.color }))}
+      />
       <p className="mt-2 text-xs text-ink-soft">Tính theo lượt: một người vào top 12 ở hai mùa được tính hai lượt.</p>
     </section>
   );

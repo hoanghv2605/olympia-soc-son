@@ -113,6 +113,34 @@ export interface OlympiaRecord {
   date?: string;
   note?: string | null;
   beforeOss?: boolean; // true = tham gia Đường lên đỉnh Olympia trước khi dự thi OSS
+  match?: string; // id trận trong olympia-tran.json; không có trận thì bỏ trống
+}
+
+/** Một người trong trận Đường lên đỉnh Olympia (olympia-tran.json). */
+export interface OlympiaMatchResult {
+  pos: number; // vị trí đứng trên sân khấu, 1–4
+  person: string | null; // chỉ thí sinh OSS; KHÔNG BAO GIỜ nối hồ sơ theo tên
+  name: string;
+  school: string; // nguyên văn
+  province: string; // nguyên văn, địa giới hiện nay
+  kd: number;
+  vcnv: number;
+  tt: number;
+  vd: number;
+  total: number;
+  rank: number; // hạng chốt sau câu hỏi phụ; bằng điểm có thể cùng hạng
+  award: string; // tuần / tháng / quý: Giải Nhất / Nhì / Ba (hạng 3, 4); năm: Quán quân / Á quân / Quý quân (hạng 3, 4)
+}
+
+/** Một trận Đường lên đỉnh Olympia có thí sinh OSS; `results` xếp theo `pos`. */
+export interface OlympiaMatch {
+  id: string;
+  year: number;
+  stage: OlympiaStage;
+  round: string;
+  date: string;
+  note: string | null;
+  results: OlympiaMatchResult[];
 }
 
 /** Phạm vi thời gian khi tính thành tích Đường lên đỉnh Olympia: "oss" = từ OSS (ossSeason khác null, không beforeOss); "all" = toàn bộ. */

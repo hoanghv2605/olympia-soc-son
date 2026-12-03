@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import ChartLegend from "./ChartLegend";
 import { useChartTooltip } from "./ChartTooltip";
 import { matchPath } from "../lib/data";
 import { formatDecimalVi } from "../lib/format";
@@ -62,14 +63,11 @@ export default function SeasonColumnChart({ rows, max }: { rows: Row[]; max: num
           })}
         </ol>
       </div>
-      <ul aria-label="Chú thích" className="mt-2 flex justify-center gap-4 text-sm">
-        {legend.map((g) => (
-          <li key={g.key} className="inline-flex items-center gap-1.5">
-            <span aria-hidden className="size-3 rounded-[3px]" style={{ backgroundColor: g.color }} />
-            {g.label}
-          </li>
-        ))}
-      </ul>
+      <ChartLegend
+        label="Chú thích"
+        className="mt-2 justify-center gap-x-4 gap-y-1 text-sm"
+        items={legend.map((g) => ({ key: g.key, label: g.label, swatch: g.color }))}
+      />
       {tooltip}
     </div>
   );

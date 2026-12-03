@@ -11,6 +11,7 @@ import WinnerBand from "./WinnerBand";
 import { useCompetition } from "../lib/competitionContext";
 import { matchCode, matchPhoto, roundLabel } from "../lib/data";
 import { formatDate, formatSchoolYear, noBreakRange } from "../lib/format";
+import { useMediaQuery } from "../lib/hooks";
 import type { Match, QualifyingEntry } from "../types";
 
 function Pending() {
@@ -152,6 +153,7 @@ export default function CompetitionSections({
   const semiDates = new Set(semis.map((m) => m.date ?? ""));
   const semiSameDay = semiDates.size === 1 && !semiDates.has("");
   const finalPhoto = final ? matchPhoto(final.id) : undefined;
+  const wide = useMediaQuery("(min-width: 1000px)");
 
   return (
     <>
@@ -252,12 +254,22 @@ export default function CompetitionSections({
           <div className="table-box mt-5">
             <MatchTable match={final} boxed />
           </div>
-          <div className={`mt-5 grid gap-5 ${finalPhoto ? "min-[1000px]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" : ""}`}>
-            <div className="rounded-[20px] border border-line bg-surface p-5 md:p-[22px]">
-              <ClimbChart match={final} />
-            </div>
+          {/* v0.27: biểu đồ ~38% (dạng hẹp-cao) | ảnh ~62% giữ đúng 3:2 để không mất mặt thí sinh ở 2 mép; dưới 1000px xếp dọc */}
+          <div className={`mt-5 grid gap-5 ${finalPhoto ? "min-[1000px]:grid-cols-[minmax(0,2fr)_minmax(0,3.2fr)]" : ""}`}>
+            {finalPhoto && wide ? (
+              // Ô biểu đồ cao đúng bằng ảnh 3:2: nội dung đặt tuyệt đối, biểu đồ co theo chỗ còn lại
+              <div className="relative rounded-[20px] border border-line bg-surface">
+                <div className="absolute inset-[22px]">
+                  <ClimbChart match={final} tall />
+                </div>
+              </div>
+            ) : (
+              <div className="rounded-[20px] border border-line bg-surface p-5 md:p-[22px]">
+                <ClimbChart match={final} />
+              </div>
+            )}
             {finalPhoto && (
-              <ZoomPhoto src={finalPhoto} caption={finalCaption} rounded="rounded-[20px]" className="aspect-[3/2] max-h-[440px] min-[1000px]:aspect-auto min-[1000px]:h-full min-[1000px]:max-h-none" />
+              <ZoomPhoto src={finalPhoto} caption={finalCaption} rounded="rounded-[20px]" className="aspect-[3/2] self-start" />
             )}
           </div>
           <RelatedStories season={final.season} code={matchCode(final)} />

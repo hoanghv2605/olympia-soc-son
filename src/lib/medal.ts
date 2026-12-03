@@ -1,3 +1,4 @@
+import type React from "react";
 import type { Placement } from "../types";
 
 export type Medal = "gold" | "silver" | "bronze";
@@ -21,11 +22,18 @@ export function medalOf(x: number | Placement | string | null | undefined): Meda
   return x ? (BY_KEY[x] ?? null) : null;
 }
 
-/** Viên nhãn: nền nhạt, viền, chữ đậm. */
+/** Viên nhãn (v0.27): nền đặc `--badge-*`, chữ trắng đậm (lớp `.result-badge` trong index.css). */
 export const MEDAL_BADGE: Record<Medal, string> = {
-  gold: "on-light border-gold bg-gold-bg text-gold-ink",
-  silver: "on-light border-silver bg-silver-bg text-silver-ink",
-  bronze: "on-light border-bronze bg-bronze-bg text-bronze-ink",
+  gold: "result-badge is-gold",
+  silver: "result-badge is-silver",
+  bronze: "result-badge is-bronze",
+};
+
+/** Ô màu trong chú thích ⓘ: màu hàng tô huy chương (`--fill-*` + viền `--fill-*-line`), không phải màu nhãn. */
+export const MEDAL_SWATCH: Record<Medal, React.CSSProperties> = {
+  gold: { background: "var(--fill-gold)", border: "1px solid var(--fill-gold-line)" },
+  silver: { background: "var(--fill-silver)", border: "1px solid var(--fill-silver-line)" },
+  bronze: { background: "var(--fill-bronze)", border: "1px solid var(--fill-bronze-line)" },
 };
 
 /** Tô nền dòng bảng. */

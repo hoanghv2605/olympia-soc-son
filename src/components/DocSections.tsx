@@ -7,7 +7,7 @@ import ScrollTable from "./ScrollTable";
 import SectionHead from "./SectionHead";
 import { EVENT_RESULT_LABEL, eventParticipantPhoto, eventResultMedal, getPerson, schoolName } from "../lib/data";
 import { formatDate, formatScoreVi } from "../lib/format";
-import { MEDAL_BADGE } from "../lib/medal";
+import { MEDAL_SWATCH } from "../lib/medal";
 import type { DocData, DocResult, SiteEvent } from "../types";
 
 const dayLabel = (date?: string | null) => (date ? `Ngày ${formatDate(date)}` : undefined);
@@ -59,10 +59,10 @@ function PersonCell({
 function SemiLegend() {
   return (
     <>
-      <ul className="space-y-2">
+      <ul className="chart-legend flex-col gap-2">
         {Object.values(SEMI_TONE).map((t) => (
-          <li key={t.label} className="flex items-center gap-2">
-            <span className={`size-4 shrink-0 rounded-sm ${t.swatch}`} aria-hidden />
+          <li key={t.label} className="legend-item gap-2">
+            <span className={`legend-swatch size-4 rounded-sm ${t.swatch}`} aria-hidden />
             {t.label}
           </li>
         ))}
@@ -81,10 +81,10 @@ function FinalLegend() {
   ] as const;
   return (
     <>
-      <ul className="space-y-2">
+      <ul className="chart-legend flex-col gap-2">
         {items.map((it) => (
-          <li key={it.medal} className="flex items-center gap-2">
-            <span className={`size-4 shrink-0 rounded-sm border ${MEDAL_BADGE[it.medal]}`} aria-hidden />
+          <li key={it.medal} className="legend-item gap-2">
+            <span className="legend-swatch size-4 rounded-sm" style={MEDAL_SWATCH[it.medal]} aria-hidden />
             {it.label}
           </li>
         ))}
@@ -217,9 +217,9 @@ export default function DocSections({ event, doc, award }: { event: SiteEvent; d
         <section id="chung-ket" className="section-anchor">
           <SectionHead title="Trận Chung kết" legend={{ label: "Chú thích bảng Chung kết", body: <FinalLegend /> }} date={dayLabel(doc.final.date)} />
           <div className="mt-5">
-            <MatchCard photo={award}>
-              <ScrollTable>
-                <table className="card-table is-medal">
+            <MatchCard photo={award} layout="award">
+              <ScrollTable className="flex flex-col [&>div]:flex-1">
+                <table className="card-table is-medal h-full">
                   <thead>{resultHead}</thead>
                   <tbody>
                     {doc.final.results.map((r) => {
