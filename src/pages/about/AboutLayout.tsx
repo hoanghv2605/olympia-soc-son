@@ -1,5 +1,4 @@
 import { NavLink, Outlet } from "react-router";
-import PageHeader from "../../components/PageHeader";
 import { usePageTitle } from "../../lib/hooks";
 
 const TABS = [
@@ -7,28 +6,33 @@ const TABS = [
   { to: "/ve-chung-toi/co-cau-to-chuc", label: "Cơ cấu tổ chức" },
 ];
 
+/** Khung chung của Về chúng tôi (v0.30): h1 cỡ lớn như OSSPEDIA, dòng mô tả 2 cụm, 2 tab dạng viên (không dính). */
 export default function AboutLayout() {
   usePageTitle("Về chúng tôi · Olympia Sóc Sơn");
   return (
     <>
-      <div className="sticky top-[var(--header-h,4rem)] z-30 border-b border-line bg-surface/45 backdrop-blur-md">
-        <nav aria-label="Về chúng tôi" className="mx-auto max-w-6xl overflow-x-auto px-5">
-          <ul className="flex h-12 items-center justify-end gap-5 whitespace-nowrap md:gap-7">
+      <header className="mx-auto max-w-6xl px-5 pt-12 md:pt-16">
+        <h1 className="osspedia-h1 text-ink">Về chúng tôi</h1>
+        {/* Chỉ xuống dòng giữa 2 cụm */}
+        <p className="mt-5 text-[18px] leading-[1.6] text-ink-soft">
+          <span className="inline-block">Câu chuyện, chặng đường</span>{" "}
+          <span className="inline-block">và bộ máy tổ chức của Olympia Sóc Sơn.</span>
+        </p>
+        <nav aria-label="Về chúng tôi" className="mt-7">
+          <ul className="about-tabs">
             {TABS.map((t) => (
               <li key={t.to}>
-                <NavLink end={t.end} to={t.to} className={({ isActive }) => `nav-link${isActive ? " is-active" : ""}`}>
+                <NavLink end={t.end} to={t.to} className="about-tab">
                   {t.label}
                 </NavLink>
               </li>
             ))}
           </ul>
         </nav>
+      </header>
+      <div className="mt-12">
+        <Outlet />
       </div>
-      <PageHeader
-        title="Về chúng tôi"
-        description="Câu chuyện, chặng đường và bộ máy tổ chức của Olympia Sóc Sơn."
-      />
-      <Outlet />
     </>
   );
 }

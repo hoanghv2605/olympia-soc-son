@@ -10,6 +10,7 @@ import SeasonCover from "../../components/SeasonCover";
 import SectionNav from "../../components/SectionNav";
 import NotFound from "../NotFound";
 import {
+  championSeasonPhoto,
   coverPhoto,
   finalOf,
   getSchool,
@@ -202,7 +203,13 @@ export default function SeasonDetail() {
             startDate={season.startDate}
             finalDate={season.finalDate}
             hosts={season.hosts}
-            champions={champions.map((c) => ({ id: c.person.id, class: c.result.class, school: c.result.school, season: n }))}
+            champions={champions.map((c) => ({
+              id: c.person.id,
+              class: c.result.class,
+              school: c.result.school,
+              season: n,
+              photo: championSeasonPhoto(c.person.id, n),
+            }))}
           />
         </section>
 

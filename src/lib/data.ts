@@ -557,12 +557,21 @@ export function personPhoto(personId: string, opts: PhotoOptions = {}): string |
   return personPhotos(personId, opts)[0];
 }
 
-/** Ảnh Hall of Fame của Quán quân: `…-win.jpg` của mùa vô địch gần nhất → ảnh mùa đó → ảnh mùa khác. */
+/** Ảnh Hall of Fame của Quán quân: `…-win.jpg` của mùa vô địch gần nhất (mùa lớn nhất) → ảnh mùa đó → ảnh mùa khác. */
 export function championPhoto(personId: string): string | undefined {
-  const win = photoFilesByPerson.get(personId)?.find((f) => f.kind === "win");
+  const wins = (photoFilesByPerson.get(personId) ?? []).filter((f) => f.kind === "win");
+  const win = wins.reduce<(typeof wins)[number] | undefined>((best, f) => (!best || (f.season ?? 0) > (best.season ?? 0) ? f : best), undefined);
   const winPath = win && `images/thi-sinh/${win.file}`;
   if (winPath && hasImage(winPath)) return winPath;
   return personPhoto(personId, { season: win?.season });
+}
+
+/** Ảnh Quán quân ở khung thông tin trang mùa: `…-win.jpg` đúng mùa đó (có thật) → ảnh mùa đó (`personPhoto`). */
+export function championSeasonPhoto(personId: string, season: number): string | undefined {
+  const win = photoFilesByPerson.get(personId)?.find((f) => f.kind === "win" && f.season === season);
+  const winPath = win && `images/thi-sinh/${win.file}`;
+  if (winPath && hasImage(winPath)) return winPath;
+  return personPhoto(personId, { season });
 }
 
 /** Ảnh Đường lên đỉnh Olympia đúng năm đó (không lùi về năm khác); dùng ở hồ sơ thí sinh khi chọn "O{năm}". */

@@ -1,8 +1,7 @@
-import { Fragment, useMemo, useState, type MouseEvent } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router";
-import { PiCamera } from "react-icons/pi";
 import Lightbox from "./Lightbox";
-import MilestonePhoto from "./MilestonePhoto";
+import Photo from "./Photo";
 import type { TimelineItem } from "../types";
 import { asset, formatDate, sentenceParts, sentenceText, yearOf } from "../lib/format";
 import { hasImage } from "../lib/images";
@@ -10,36 +9,31 @@ import { milestonePhoto, personPath } from "../lib/data";
 
 const dotClass = (m: TimelineItem) => `tl-dot${m.kind === "olympia" ? " is-olympia" : m.kind === "event" ? " is-event" : ""}`;
 
-function Text({ m, linkPerson }: { m: TimelineItem; linkPerson: boolean }) {
+function Text({ m }: { m: TimelineItem }) {
   const { lead } = sentenceParts(m.personName, m.action, m.highlight);
   return (
     <>
-      <p className="tl-text text-[15px] leading-snug">
+      <p className="tl-text">
         {m.personName &&
-          (m.personId && linkPerson ? (
-            <Link
-              to={personPath(m.personId)}
-              data-person-preview={m.personId}
-              className="font-semibold text-ink hover:text-oss hover:underline"
-            >
+          (m.personId ? (
+            <Link to={personPath(m.personId)} data-person-preview={m.personId} className="tl-name hover:text-oss hover:underline">
               {m.personName}
             </Link>
           ) : (
-            <strong className="font-semibold text-ink">{m.personName}</strong>
+            <strong className="tl-name">{m.personName}</strong>
           ))}
         {lead}
-        <strong className="font-semibold text-oss">{m.highlight}</strong>
+        <strong className={`tl-highlight${m.kind === "olympia" ? " is-olympia" : ""}`}>{m.highlight}</strong>
       </p>
       {m.detail &&
         (m.detailTo ? (
-          // Chỉ ở hồ sơ thí sinh: dòng phụ dẫn tới trang sự kiện hoặc đúng trận
-          <p className="mt-0.5 text-sm">
-            <Link to={m.detailTo} className="text-ink-soft hover:text-oss hover:underline">
+          <p className="tl-sub">
+            <Link to={m.detailTo} className="hover:text-oss hover:underline">
               {m.detail}
             </Link>
           </p>
         ) : (
-          <p className="mt-0.5 text-sm text-ink-soft">{m.detail}</p>
+          <p className="tl-sub">{m.detail}</p>
         ))}
       {m.note && <p className="mt-1 text-sm font-semibold text-cube-pink">{m.note}</p>}
     </>
@@ -54,17 +48,15 @@ function photoCaption(m: TimelineItem) {
   return `${formatDate(m.date)} · ${sentenceText(m.personName, m.action, m.highlight)}`;
 }
 
-const CAN_HOVER = "(hover: hover) and (pointer: fine)";
+/** "2017-07-26" → "26/07" (năm đã ở cột trái). */
+const dayMonth = (iso: string) => formatDate(iso).slice(0, 5);
 
 /**
- * Dòng thời gian dọc (cũ → mới).
- * - Bản đầy đủ (trang Giới thiệu): so le trái/phải trên máy tính, có vạch chia năm. CHỈ cột mốc có ảnh thật
- *   mới có tương tác: nút máy ảnh cạnh ngày, rê chuột (thiết bị có chuột) hiện ảnh xem trước ở phía cột ngày,
- *   bấm nút / ảnh xem trước / vùng trống của dòng mở hộp xem ảnh lớn (`Lightbox`) gồm mọi ảnh cột mốc.
- * Hồ sơ thí sinh dùng `ProfileTimeline` riêng (v0.27).
+ * Dòng thời gian trang Giới thiệu (v0.30), cũ → mới, nhóm theo năm: mỗi năm một `section` (năm dính khi cuộn bên trái,
+ * danh sách bên phải). Mỗi cột mốc: ngày "dd/mm" | chấm | câu | ảnh nhỏ (chỉ khi có ảnh thật; bấm mở `Lightbox`
+ * gồm mọi ảnh cột mốc theo thứ tự thời gian). Hồ sơ thí sinh dùng `ProfileTimeline` riêng.
  */
 export default function Timeline({ items }: { items: TimelineItem[] }) {
-  const [active, setActive] = useState<number | null>(null);
   const [zoom, setZoom] = useState<number | null>(null);
 
   // Ảnh cột mốc có thật, theo thứ tự thời gian (items đã sắp cũ → mới)
@@ -80,68 +72,61 @@ export default function Timeline({ items }: { items: TimelineItem[] }) {
     return { index, images };
   }, [items]);
 
-  const canHover = typeof window !== "undefined" && window.matchMedia(CAN_HOVER).matches;
-  const open = (i: number) => {
-    const g = gallery.index.get(i);
-    if (g !== undefined) setZoom(g);
-  };
-  // Bấm vùng trống của dòng (không phải link tên hay nút) mở hộp xem ảnh
-  const onRowClick = (e: MouseEvent<HTMLLIElement>, i: number) => {
-    const t = e.target as HTMLElement;
-    if (t.closest("a, button")) return;
-    open(i);
-  };
+  // Nhóm theo năm, giữ chỉ số gốc để tra ảnh
+  const years = useMemo(() => {
+    const out: { year: string; entries: { m: TimelineItem; i: number }[] }[] = [];
+    items.forEach((m, i) => {
+      const year = yearOf(m.date);
+      const last = out[out.length - 1];
+      if (last && last.year === year) last.entries.push({ m, i });
+      else out.push({ year, entries: [{ m, i }] });
+    });
+    return out;
+  }, [items]);
 
   return (
     <>
-      <ol className={`timeline mx-auto max-w-5xl${active !== null ? " has-active" : ""}`}>
-        {items.map((m, i) => {
-          const year = yearOf(m.date);
-          const newYear = i === 0 || yearOf(items[i - 1].date) !== year;
-          const side = i % 2 === 0 ? "tl-right" : "tl-left";
-          const photo = gallery.index.has(i);
-          return (
-            <Fragment key={`${m.date}-${i}`}>
-              {newYear && (
-                <li className="tl-year">
-                  <span>{year}</span>
-                </li>
-              )}
-              <li
-                className={`tl-item ${side}${photo ? " is-interactive" : ""}${photo && active === i ? " is-active" : ""}`}
-                onMouseEnter={photo ? () => setActive(i) : undefined}
-                onMouseLeave={photo ? () => setActive((a) => (a === i ? null : a)) : undefined}
-                onFocus={photo ? () => setActive(i) : undefined}
-                onBlur={photo ? () => setActive((a) => (a === i ? null : a)) : undefined}
-                onClick={photo ? (e) => onRowClick(e, i) : undefined}
-              >
-                <div className="tl-date">
-                  <time dateTime={m.date}>{formatDate(m.date)}</time>
-                  {photo && (
-                    <button
-                      type="button"
-                      onClick={() => open(i)}
-                      aria-label={`Xem ảnh cột mốc ${formatDate(m.date)}`}
-                      className="tl-camera"
-                    >
-                      <PiCamera className="size-4" aria-hidden />
-                    </button>
-                  )}
-                </div>
-                <span className={dotClass(m)} aria-hidden />
-                <div className="tl-body">
-                  <Text m={m} linkPerson />
-                </div>
-                {photo && canHover && active === i && (
-                  <span className="tl-photo" aria-hidden onClick={() => open(i)}>
-                    <MilestonePhoto src={milestonePhoto(m.date)} alt="" className="size-full" />
-                  </span>
-                )}
-              </li>
-            </Fragment>
-          );
-        })}
-      </ol>
+      <div className="flex flex-col gap-2">
+        {years.map(({ year, entries }) => (
+          <section key={year} aria-label={`Năm ${year}`} className="tl-year">
+            <h3 className="tl-year-label">{year}</h3>
+            <ol className="tl-list">
+              {entries.map(({ m, i }) => {
+                const g = gallery.index.get(i);
+                return (
+                  <li key={`${m.date}-${i}`} className="tl-item">
+                    <time dateTime={m.date} className="tl-date">
+                      {dayMonth(m.date)}
+                    </time>
+                    <span className={dotClass(m)} aria-hidden />
+                    <div className="min-w-0">
+                      <Text m={m} />
+                    </div>
+                    {g !== undefined ? (
+                      <button
+                        type="button"
+                        onClick={() => setZoom(g)}
+                        aria-label={`Xem ảnh cột mốc ${formatDate(m.date)}`}
+                        className="tl-thumb"
+                      >
+                        <Photo
+                          decorative
+                          src={milestonePhoto(m.date)}
+                          alt=""
+                          className="size-full"
+                          fallback={<span aria-hidden className="absolute inset-0 bg-oss-soft" />}
+                        />
+                      </button>
+                    ) : (
+                      <span aria-hidden />
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+        ))}
+      </div>
       <Lightbox open={zoom !== null} onClose={() => setZoom(null)} images={gallery.images} start={zoom ?? 0} />
     </>
   );

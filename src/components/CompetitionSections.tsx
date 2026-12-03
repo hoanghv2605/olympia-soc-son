@@ -10,7 +10,7 @@ import SectionHead from "./SectionHead";
 import WinnerBand from "./WinnerBand";
 import { useCompetition } from "../lib/competitionContext";
 import { matchCode, matchPhoto, roundLabel } from "../lib/data";
-import { formatDate, formatSchoolYear, noBreakRange } from "../lib/format";
+import { formatDate, formatSchoolYear } from "../lib/format";
 import { useMediaQuery } from "../lib/hooks";
 import type { Match, QualifyingEntry } from "../types";
 
@@ -25,6 +25,8 @@ export interface InfoChampion {
   school: string;
   /** Mùa (để lấy ảnh đúng mùa) */
   season?: number;
+  /** Ảnh riêng cho dải Quán quân (trang mùa: ảnh win đúng mùa, `championSeasonPhoto`) */
+  photo?: string;
 }
 
 /** "Tên (Bán kết + Chung kết)" → tên + phần trong ngoặc "(Bán kết, Chung kết)" chữ thường màu `ink-muted`. */
@@ -88,7 +90,7 @@ export function SeasonInfobox({
       name={comp.personName(c.id)}
       detail={`Lớp ${c.class} · ${comp.schoolName(c.school)}`}
       to={comp.personTo(c.id)}
-      photo={comp.avatar(c.id, c.season)}
+      photo={c.photo ?? comp.avatar(c.id, c.season)}
       seed={c.id}
     />
   ));
@@ -118,6 +120,30 @@ export function SeasonInfobox({
         ...(extraRows ?? []),
       ]}
     />
+  );
+}
+
+/**
+ * Đoạn văn chỉ được ngắt giữa các cụm: mỗi cụm `nowrap`, giữa các cụm là dấu cách thường.
+ * Từ `sm` mỗi phần (`lines[i]`) là một dòng riêng; dưới `sm` các phần nối nhau bằng dấu cách.
+ */
+function ChunkedLines({ lines, className = "" }: { lines: string[][]; className?: string }) {
+  return (
+    <p className={className}>
+      {lines.map((chunks, i) => (
+        <Fragment key={i}>
+          {i > 0 && " "}
+          <span className="sm:block">
+            {chunks.map((c, j) => (
+              <Fragment key={j}>
+                {j > 0 && " "}
+                <span className="whitespace-nowrap">{c}</span>
+              </Fragment>
+            ))}
+          </span>
+        </Fragment>
+      ))}
+    </p>
   );
 }
 
@@ -160,13 +186,18 @@ export default function CompetitionSections({
       {quals.length > 0 && (
         <section id="vong-loai" className="section-anchor">
           <SectionHead title="Vòng loại" date={dayLabel(qualifyingDate)} />
-          <p className="text-pretty mt-3 max-w-[820px] text-ink-soft">
-            {quals.length} thí sinh có kết quả cao nhất vào vòng Bán kết.
-            {seededDraw &&
-              noBreakRange(
-                " Các thí sinh được chia vào 3 trận Bán kết bằng bốc thăm theo nhóm hạt giống: nhóm 1 gồm hạng 1–3, nhóm 2 hạng 4–6, nhóm 3 hạng 7–9, nhóm 4 hạng 10–12.",
-              )}
-          </p>
+          <ChunkedLines
+            className="mt-3 max-w-[820px] text-ink-soft"
+            lines={[
+              [`${quals.length} thí sinh có kết quả cao nhất`, "vào vòng Bán kết."],
+              ...(seededDraw
+                ? [
+                    ["Các thí sinh được chia vào 3 trận Bán kết", "bằng bốc thăm theo nhóm hạt giống:"],
+                    ["nhóm 1 gồm hạng 1–3,", "nhóm 2 hạng 4–6,", "nhóm 3 hạng 7–9,", "nhóm 4 hạng 10–12."],
+                  ]
+                : []),
+            ]}
+          />
           {qualifyingExtra}
           <div className="table-box mt-5">
             <ScrollTable>
