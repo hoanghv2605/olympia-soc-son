@@ -2352,3 +2352,383 @@
     transform: none;
   }
 }
+
+/* ===== Các mùa giải (v0.28, `SeasonList`, `SeasonCard`, `RegistrationOverview`) ===== */
+.stat-pill {
+  display: inline-flex;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  font-size: 14px;
+  color: var(--color-ink-soft);
+  white-space: nowrap;
+}
+.season-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+}
+@media (max-width: 1099px) {
+  .season-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 767px) {
+  .season-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+@media (max-width: 639px) {
+  .season-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.season-card {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 20px;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+/* Viền trong 1px `line` vẽ đè lên ảnh */
+.season-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--color-line);
+  pointer-events: none;
+}
+.season-card:hover,
+.season-card:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 32px -18px rgb(26 27 58 / 0.55);
+}
+.season-card-pills {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.season-card-no {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 15px;
+  font-weight: 750;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px -6px rgb(0 0 0 / 0.35);
+}
+.season-card-year {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: rgb(15 16 34 / 0.62);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 639px) {
+  .season-card-pills {
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    gap: 4px;
+  }
+  .season-card-no {
+    height: 26px;
+    padding: 0 10px;
+    font-size: 13.5px;
+  }
+  .season-card-year {
+    height: 24px;
+    padding: 0 8px;
+    font-size: 11.5px;
+  }
+}
+.overview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 20px;
+  margin-top: 24px;
+}
+@media (max-width: 999px) {
+  .overview-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.overview-box {
+  border-radius: 20px;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  padding: 22px 24px;
+}
+@media (max-width: 639px) {
+  .overview-box {
+    padding: 18px 18px;
+  }
+}
+.overview-h3 {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--color-ink);
+}
+.funnel-row {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 14px;
+}
+@media (max-width: 639px) {
+  .funnel-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.ratio-bar-label {
+  padding: 0 8px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ===== Các trường (v0.28, `SchoolList`) ===== */
+.school-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1.1fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 22px;
+  padding: 18px 22px;
+  border-radius: 20px;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  transition: border-color 150ms ease;
+}
+.school-row:hover {
+  border-color: var(--color-oss);
+}
+.school-row-name {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--color-ink);
+}
+.school-row-link {
+  transition: color 150ms ease;
+}
+.school-row:hover .school-row-link,
+.school-row-link:focus-visible {
+  color: var(--color-oss);
+}
+.school-row-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+}
+.school-row-link:focus-visible {
+  outline: none;
+}
+.school-row-link:focus-visible::after {
+  outline: 2px solid var(--color-oss);
+  outline-offset: 3px;
+}
+:root[data-input="pointer"] .school-row-link:focus-visible::after {
+  outline: none;
+}
+.school-medals {
+  display: flex;
+}
+.school-medal {
+  display: flex;
+  width: 72px;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.school-medal[data-zero] {
+  visibility: hidden;
+}
+.school-medal-ring {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+.school-medal-ring.is-gold {
+  background: var(--badge-gold);
+}
+.school-medal-ring.is-silver {
+  background: var(--badge-silver);
+}
+.school-medal-ring.is-bronze {
+  background: var(--badge-bronze);
+}
+.school-medal-label {
+  font-size: 12px;
+  color: var(--color-ink-muted);
+  white-space: nowrap;
+}
+@media (max-width: 899px) {
+  .school-row {
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 14px 16px;
+    padding: 18px;
+  }
+  .school-row-bar,
+  .school-medals {
+    grid-column: 1 / -1;
+  }
+  .school-medals {
+    gap: 18px;
+  }
+  .school-medal {
+    width: auto;
+  }
+  .school-medal[data-zero],
+  .school-medals[data-empty] {
+    display: none;
+  }
+}
+
+/* ===== Sự kiện khác (v0.28, `EventList`, `EventCard`) ===== */
+.event-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+}
+@media (max-width: 1099px) {
+  .event-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 767px) {
+  .event-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+.event-card {
+  position: relative;
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  transition:
+    border-color 150ms ease,
+    transform 150ms ease;
+}
+.event-card:hover,
+.event-card:has(.event-card-link:focus-visible) {
+  border-color: var(--color-oss);
+  transform: translateY(-2px);
+}
+.event-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 12px 13px 13px;
+}
+.event-card-chip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--color-oss-soft);
+  color: var(--color-oss);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.event-card-name {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--color-ink);
+}
+.event-card-link {
+  transition: color 150ms ease;
+}
+.event-card:hover .event-card-link {
+  color: var(--color-oss);
+}
+.event-card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+}
+.event-card-link:focus-visible {
+  outline: none;
+}
+.event-card-link:focus-visible::after {
+  outline: 2px solid var(--color-oss);
+  outline-offset: -2px;
+}
+:root[data-input="pointer"] .event-card-link:focus-visible::after {
+  outline: none;
+}
+.event-card-library {
+  position: relative;
+  z-index: 1;
+  margin-top: auto;
+  padding-top: 4px;
+  font-size: 13px;
+}
+@media (max-width: 767px) {
+  .event-card-name {
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .season-card,
+  .event-card {
+    transition: none;
+  }
+  .season-card:hover,
+  .season-card:focus-visible,
+  .event-card:hover,
+  .event-card:has(.event-card-link:focus-visible) {
+    transform: none;
+  }
+}

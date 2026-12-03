@@ -4,63 +4,63 @@ import SchoolBadge from "../../components/SchoolBadge";
 import { schoolPath, schoolStats, type SchoolStat } from "../../lib/data";
 import { usePageTitle } from "../../lib/hooks";
 
-const MEDAL_CELLS = [
-  { key: "champions", label: "Quán quân", ring: "on-light border-gold bg-gold-bg text-gold-ink" },
-  { key: "runnersUp", label: "Á quân", ring: "on-light border-silver bg-silver-bg text-silver-ink" },
-  { key: "thirds", label: "Quý quân", ring: "on-light border-bronze bg-bronze-bg text-bronze-ink" },
+const MEDALS = [
+  { key: "champions", label: "Quán quân", tone: "is-gold" },
+  { key: "runnersUp", label: "Á quân", tone: "is-silver" },
+  { key: "thirds", label: "Quý quân", tone: "is-bronze" },
 ] as const;
 
-function SchoolCard({ stat }: { stat: SchoolStat }) {
+/**
+ * Một hàng trường (v0.28): logo | tên + số | thanh lượt vào top 12 | 3 vòng huy chương.
+ * Cả hàng là 1 link (link ở tên, `::after` phủ hàng). Vòng bằng 0 thì ẩn (máy tính giữ chỗ để các cột thẳng hàng).
+ */
+function SchoolRow({ stat }: { stat: SchoolStat }) {
   const { school } = stat;
+  const anyMedal = MEDALS.some((m) => stat[m.key] > 0);
   return (
-    <Link
-      to={schoolPath(school.id)}
-      className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-4 rounded-2xl border border-oss/15 bg-surface/80 p-4 transition duration-200 hover:-translate-y-0.5 hover:border-oss focus-visible:-translate-y-0.5 focus-visible:border-oss motion-reduce:transition-colors motion-reduce:hover:translate-y-0 motion-reduce:focus-visible:translate-y-0 md:grid-cols-[auto_minmax(0,1fr)_auto] md:p-5"
-    >
-      <SchoolBadge school={school} className="size-11 md:size-14" textClass="text-sm md:text-base" />
-
-      <span className="min-w-0">
-        <span className="block text-lg leading-snug font-bold text-ink">{school.name}</span>
-        <span className="block text-sm text-ink-soft">
-          <span className="tabular-nums">{stat.people.length}</span> thí sinh ·{" "}
-          <span className="tabular-nums">{stat.top12}</span> lượt vào top 12
-        </span>
-      </span>
-
-      {/* 3 ô huy chương: căn phải trên máy tính, thành 1 hàng riêng trên điện thoại */}
-      <span className="col-span-2 grid grid-cols-3 gap-2 md:col-span-1 md:flex md:gap-4">
-        {MEDAL_CELLS.map((m) => {
-          const value = stat[m.key];
-          return (
-            <span
-              key={m.key}
-              role="img"
-              aria-label={`${value} ${m.label}`}
-              className={`flex flex-col items-center gap-1 md:w-[4.5rem] ${value === 0 ? "opacity-35" : ""}`}
-            >
-              <span className={`grid size-10 place-items-center rounded-full border-2 font-bold tabular-nums ${m.ring}`}>
-                {value}
-              </span>
-              <span className="text-xs text-ink-soft">{m.label}</span>
-            </span>
-          );
-        })}
-      </span>
-
-      {/* Thanh tỉ lệ lượt vào top 12 */}
-      <span className="col-span-full flex items-center gap-3">
+    <div className="school-row">
+      <SchoolBadge school={school} className="size-14 min-[900px]:size-16" textClass="text-lg" />
+      <div className="min-w-0">
+        <h2 className="school-row-name">
+          <Link to={schoolPath(school.id)} className="school-row-link">
+            {school.name}
+          </Link>
+        </h2>
+        <p className="mt-0.5 text-sm text-ink-muted">
+          <strong className="font-bold text-ink-soft tabular-nums">{stat.people.length}</strong> thí sinh ·{" "}
+          <strong className="font-bold text-ink-soft tabular-nums">{stat.top12}</strong> lượt top 12
+        </p>
+      </div>
+      <div className="school-row-bar">
+        <p className="flex items-baseline justify-between gap-3">
+          <span className="text-[13px] text-ink-muted">Lượt vào top 12</span>
+          <span className="text-sm font-bold text-ink tabular-nums">{`${stat.share}%`}</span>
+        </p>
         <span
           role="img"
           aria-label={`Chiếm ${stat.share}% trong ${stat.totalTop12} lượt vào top 12`}
-          className="h-1.5 flex-1 overflow-hidden rounded-full bg-oss-soft"
+          className="mt-2 block h-2 overflow-hidden rounded-full bg-oss-soft"
         >
           <span className="block h-full rounded-full bg-oss" style={{ width: `${(stat.top12 / stat.totalTop12) * 100}%` }} />
         </span>
-        <span className="w-9 text-right text-xs font-semibold text-ink-soft tabular-nums" aria-hidden="true">
-          {stat.share}%
-        </span>
-      </span>
-    </Link>
+      </div>
+      <ul className="school-medals" data-empty={!anyMedal || undefined} aria-hidden={!anyMedal || undefined}>
+        {MEDALS.map((m) => {
+          const value = stat[m.key];
+          return (
+            <li key={m.key} className="school-medal" data-zero={value === 0 || undefined} aria-hidden={value === 0 || undefined}>
+              <span className={`school-medal-ring ${m.tone}`} aria-hidden>
+                {value}
+              </span>
+              <span className="school-medal-label" aria-hidden>
+                {m.label}
+              </span>
+              <span className="sr-only">{`${value} ${m.label}`}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 
@@ -74,7 +74,7 @@ export default function SchoolList() {
         <ul className="space-y-3.5">
           {stats.map((s) => (
             <li key={s.school.id}>
-              <SchoolCard stat={s} />
+              <SchoolRow stat={s} />
             </li>
           ))}
         </ul>
