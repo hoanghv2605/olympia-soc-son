@@ -11,7 +11,7 @@ const RING = "size-20 shrink-0 rounded-full ring-2 ring-oss ring-offset-[3px] ri
 
 /** Khung thẻ ngang: thẻ lẻ ảnh trái / sát trái, thẻ chẵn ảnh phải / sát phải (máy tính rộng ~80%). */
 function cardShell(even: boolean, extra: string) {
-  return `flex w-full items-center gap-4 rounded-3xl bg-white p-4 md:w-4/5 md:gap-6 md:p-6 ${
+  return `flex w-full items-center gap-4 rounded-3xl bg-surface p-4 md:w-4/5 md:gap-6 md:p-6 ${
     even ? "flex-row-reverse md:ml-auto" : "md:mr-auto"
   } ${extra}`;
 }
@@ -53,7 +53,7 @@ function ComingSoon({ index, number }: { index: number; number: number }) {
   const tone = placeholderTone(`human-slot-${index}`);
   const even = number % 2 === 0;
   return (
-    <div aria-hidden="true" className={cardShell(even, "border border-dashed border-oss/30 bg-white/40")}>
+    <div aria-hidden="true" className={cardShell(even, "border border-dashed border-oss/30 bg-surface/40")}>
       <span
         className={`grid place-items-center opacity-70 ${RING}`}
         style={{ backgroundColor: tone.bg, color: tone.ink }}

@@ -5,9 +5,9 @@ import { schoolPath, schoolStats, schoolsOverview, type SchoolStat } from "../..
 import { usePageTitle } from "../../lib/hooks";
 
 const MEDAL_CELLS = [
-  { key: "champions", label: "Quán quân", ring: "border-gold bg-gold-bg text-gold-ink" },
-  { key: "runnersUp", label: "Á quân", ring: "border-silver bg-silver-bg text-silver-ink" },
-  { key: "thirds", label: "Quý quân", ring: "border-bronze bg-bronze-bg text-bronze-ink" },
+  { key: "champions", label: "Quán quân", ring: "on-light border-gold bg-gold-bg text-gold-ink" },
+  { key: "runnersUp", label: "Á quân", ring: "on-light border-silver bg-silver-bg text-silver-ink" },
+  { key: "thirds", label: "Quý quân", ring: "on-light border-bronze bg-bronze-bg text-bronze-ink" },
 ] as const;
 
 function SchoolCard({ stat }: { stat: SchoolStat }) {
@@ -15,7 +15,7 @@ function SchoolCard({ stat }: { stat: SchoolStat }) {
   return (
     <Link
       to={schoolPath(school.id)}
-      className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-4 rounded-2xl border border-oss/15 bg-white/80 p-4 transition duration-200 hover:-translate-y-0.5 hover:border-oss focus-visible:-translate-y-0.5 focus-visible:border-oss motion-reduce:transition-colors motion-reduce:hover:translate-y-0 motion-reduce:focus-visible:translate-y-0 md:grid-cols-[auto_minmax(0,1fr)_auto] md:p-5"
+      className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-4 rounded-2xl border border-oss/15 bg-surface/80 p-4 transition duration-200 hover:-translate-y-0.5 hover:border-oss focus-visible:-translate-y-0.5 focus-visible:border-oss motion-reduce:transition-colors motion-reduce:hover:translate-y-0 motion-reduce:focus-visible:translate-y-0 md:grid-cols-[auto_minmax(0,1fr)_auto] md:p-5"
     >
       <SchoolBadge school={school} className="size-11 md:size-14" textClass="text-sm md:text-base" />
 

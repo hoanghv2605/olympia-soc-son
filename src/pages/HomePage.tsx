@@ -137,7 +137,7 @@ export default function HomePage() {
             <div className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex flex-col items-start gap-2 md:inset-x-5 md:bottom-4 md:flex-row-reverse md:items-end md:justify-between md:gap-4">
               {latest && (
                 <div className="pointer-events-auto flex flex-wrap gap-2">
-                  <Link to={seasonPath(latest)} className={`${HERO_BUTTON} border-white bg-white text-oss hover:bg-oss-soft`}>
+                  <Link to={seasonPath(latest)} className={`${HERO_BUTTON} border-surface bg-surface text-oss hover:bg-oss-soft`}>
                     Xem kết quả mùa {latest}
                   </Link>
                   <Link to="/wiki/thi-sinh" className={`${HERO_BUTTON} border-white/80 bg-black/55 text-white hover:bg-black/75`}>

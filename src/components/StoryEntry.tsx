@@ -43,11 +43,11 @@ export default function StoryEntry() {
       )}
       <div className="mt-auto flex flex-wrap gap-2 pt-4">
         {story && (
-          <Link to={humanPath(story.slug)} className={`${BUTTON} border-oss bg-oss text-white hover:bg-oss-deep`}>
+          <Link to={humanPath(story.slug)} className={`${BUTTON} border-oss bg-oss text-on-oss hover:bg-oss-deep`}>
             Đọc câu chuyện
           </Link>
         )}
-        <Link to="/human-of-oss" className={`${BUTTON} border-oss/30 bg-white text-oss hover:border-oss hover:bg-oss-soft`}>
+        <Link to="/human-of-oss" className={`${BUTTON} border-oss/30 bg-surface text-oss hover:border-oss hover:bg-oss-soft`}>
           Tất cả câu chuyện
         </Link>
       </div>

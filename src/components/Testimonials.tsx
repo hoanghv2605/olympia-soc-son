@@ -113,7 +113,7 @@ export default function Testimonials() {
       onKeyDown={onKeyDown}
     >
       <div
-        className="testimonial-stage grid touch-pan-y rounded-3xl border border-white/10 bg-white/95 px-5 py-6 md:px-8 md:py-7"
+        className="testimonial-stage grid touch-pan-y rounded-3xl border border-white/10 bg-surface/95 px-5 py-6 md:px-8 md:py-7"
         aria-live={running ? "off" : "polite"}
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}

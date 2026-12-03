@@ -11,7 +11,7 @@ export default function AboutLayout() {
   usePageTitle("Về chúng tôi · Olympia Sóc Sơn");
   return (
     <>
-      <div className="sticky top-[var(--header-h,4rem)] z-30 border-b border-white/70 bg-white/45 backdrop-blur-md">
+      <div className="sticky top-[var(--header-h,4rem)] z-30 border-b border-line bg-surface/45 backdrop-blur-md">
         <nav aria-label="Về chúng tôi" className="mx-auto max-w-6xl overflow-x-auto px-5">
           <ul className="flex h-12 items-center justify-end gap-5 whitespace-nowrap md:gap-7">
             {TABS.map((t) => (

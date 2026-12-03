@@ -12,7 +12,7 @@ export default function PhotoGrid({ photos, emptyTitle }: { photos: { src: strin
   const [zoom, setZoom] = useState<number | null>(null);
   if (photos.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-oss/30 bg-white/50 px-6 py-14 text-center">
+      <div className="rounded-2xl border border-dashed border-oss/30 bg-surface/50 px-6 py-14 text-center">
         <p className="text-lg font-semibold text-ink">{emptyTitle}</p>
         <p className="mx-auto mt-2 max-w-[52ch] text-ink-soft">Bạn có thể xem ảnh và video trên fanpage của Olympia Sóc Sơn.</p>
         <a href={site.facebook} target="_blank" rel="noreferrer" className="btn-primary mt-7">

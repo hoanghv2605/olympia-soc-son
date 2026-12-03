@@ -38,7 +38,7 @@ function WikiEntry() {
           <li key={sc.to}>
             <Link
               to={sc.to}
-              className="inline-flex min-h-9 items-center rounded-full border border-oss/30 bg-white px-3.5 text-sm font-semibold text-oss hover:border-oss hover:bg-oss-soft"
+              className="inline-flex min-h-9 items-center rounded-full border border-oss/30 bg-surface px-3.5 text-sm font-semibold text-oss hover:border-oss hover:bg-oss-soft"
             >
               {sc.label}
             </Link>

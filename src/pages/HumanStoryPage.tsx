@@ -59,7 +59,7 @@ export default function HumanStoryPage() {
         )}
 
         {related.length > 0 && (
-          <section aria-labelledby="tran-lien-quan" className="mx-auto mt-10 max-w-[68ch] rounded-2xl border border-oss/15 bg-white/70 px-5 py-4">
+          <section aria-labelledby="tran-lien-quan" className="mx-auto mt-10 max-w-[68ch] rounded-2xl border border-oss/15 bg-surface/70 px-5 py-4">
             <h2 id="tran-lien-quan" className="h3 text-ink">
               Trận đấu được nhắc tới trong bài
             </h2>

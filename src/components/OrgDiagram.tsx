@@ -198,12 +198,12 @@ export default function OrgDiagram() {
             type="button"
             onClick={back}
             aria-label="Quay về sơ đồ cơ cấu tổ chức"
-            className="grid size-full cursor-pointer place-items-center rounded-full bg-white shadow-[0_18px_40px_-18px_rgba(109,40,217,0.55)] ring-8 ring-white/60 transition-shadow hover:ring-oss/20"
+            className="grid size-full cursor-pointer place-items-center rounded-full bg-white shadow-[0_18px_40px_-18px_rgba(109,40,217,0.55)] ring-8 ring-surface/60 transition-shadow hover:ring-oss/20"
           >
             <Logo className="w-[56%]" />
           </button>
         ) : (
-          <div className="grid size-full place-items-center rounded-full bg-white shadow-[0_18px_40px_-18px_rgba(109,40,217,0.55)] ring-8 ring-white/60">
+          <div className="grid size-full place-items-center rounded-full bg-white shadow-[0_18px_40px_-18px_rgba(109,40,217,0.55)] ring-8 ring-surface/60">
             <Logo className="w-[56%]" />
           </div>
         )}
@@ -239,7 +239,7 @@ export default function OrgDiagram() {
         <div id={PANEL_ID} className="org-panel w-full max-w-xl lg:max-w-none" role="region" aria-labelledby={`dept-name-${active.id}`}>
           <div key={active.id} className={panelAnim === "enter" && isLg ? "org-panel-enter" : "org-panel-swap"}>
             <Photo src={departmentPhoto(active)} alt={`Thành viên ${active.name}`} className="aspect-[4/3] w-full rounded-2xl" />
-            <div className="relative mx-4 -mt-10 rounded-xl border-l-4 border-oss bg-white p-5 shadow-[0_16px_40px_-20px_rgba(31,27,46,0.45)]">
+            <div className="relative mx-4 -mt-10 rounded-xl border-l-4 border-oss bg-surface p-5 shadow-[0_16px_40px_-20px_rgba(31,27,46,0.45)]">
               <h3 id={`dept-name-${active.id}`} className="h3 text-oss">
                 {active.name}
               </h3>

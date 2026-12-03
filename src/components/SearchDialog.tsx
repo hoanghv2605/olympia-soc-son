@@ -88,7 +88,7 @@ export default function SearchDialog({ open, onClose }: { open: boolean; onClose
               setActive(0);
             }}
             onKeyDown={onKeyDown}
-            className="min-w-0 flex-1 bg-transparent py-1.5 text-base outline-none placeholder:text-ink-soft/70"
+            className="min-w-0 flex-1 bg-transparent py-1.5 text-base outline-none placeholder:text-ink-muted"
           />
           <button
             type="button"

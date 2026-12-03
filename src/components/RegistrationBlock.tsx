@@ -33,23 +33,23 @@ export default function RegistrationBlock({ season }: { season: number }) {
     <div className="mt-5 mb-8">
       <ul className="grid grid-cols-2 gap-4">
         {numbers.map((n) => (
-          <li key={n.label} className="rounded-xl border border-oss/15 bg-white/75 p-4 text-center">
+          <li key={n.label} className="rounded-xl border border-oss/15 bg-surface/75 p-4 text-center">
             <span className="block text-3xl font-extrabold text-oss tabular-nums">{n.value}</span>{" "}
             <span className="mt-1 block text-sm text-ink-soft">{n.label}</span>
           </li>
         ))}
       </ul>
 
-      <div className="mt-4 rounded-xl border border-oss/15 bg-white/75 p-4 sm:p-5">
+      <div className="mt-4 rounded-xl border border-oss/15 bg-surface/75 p-4 sm:p-5">
         <div className="flex justify-center">
-          <div role="group" aria-label="Số liệu hiển thị" className="inline-flex rounded-full border border-oss/25 bg-white p-1 text-sm font-semibold">
+          <div role="group" aria-label="Số liệu hiển thị" className="inline-flex rounded-full border border-oss/25 bg-surface p-1 text-sm font-semibold">
             {MODES.map((m) => (
               <button
                 key={m.id}
                 type="button"
                 aria-pressed={mode === m.id}
                 onClick={() => setMode(m.id)}
-                className="min-h-9 rounded-full px-4 text-oss aria-pressed:bg-oss aria-pressed:text-white"
+                className="min-h-9 rounded-full px-4 text-oss aria-pressed:bg-oss aria-pressed:text-on-oss"
               >
                 {m.label}
               </button>

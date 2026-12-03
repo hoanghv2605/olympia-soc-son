@@ -106,7 +106,7 @@ export function useChartTooltip(): { bind: (content: TooltipContent) => object; 
         ref={boxRef}
         aria-hidden
         data-chart-tooltip
-        className="pointer-events-none fixed top-0 left-0 z-50 w-max max-w-[17rem] rounded-lg border border-oss/20 bg-white px-3 py-2 text-[13px] leading-snug text-ink shadow-[0_12px_28px_-16px_rgba(31,27,46,0.5)]"
+        className="pointer-events-none fixed top-0 left-0 z-50 w-max max-w-[17rem] rounded-lg border border-oss/20 bg-surface px-3 py-2 text-[13px] leading-snug text-ink shadow-[0_12px_28px_-16px_rgba(31,27,46,0.5)]"
       >
         <p className="font-bold">{tip.content.title}</p>
         {tip.content.lines.map((line) => (

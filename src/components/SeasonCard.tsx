@@ -28,10 +28,10 @@ export default function SeasonCard({ season }: { season: Season }) {
   const names = (list: typeof champions) => list.map((c) => c.person.name).join(", ");
 
   return (
-    <article className="group relative flex w-full flex-col overflow-hidden rounded-2xl border border-oss/15 bg-white/80 transition duration-200 hover:-translate-y-0.5 hover:border-oss focus-within:-translate-y-0.5 focus-within:border-oss">
+    <article className="group relative flex w-full flex-col overflow-hidden rounded-2xl border border-oss/15 bg-surface/80 transition duration-200 hover:-translate-y-0.5 hover:border-oss focus-within:-translate-y-0.5 focus-within:border-oss">
       <div className="relative">
         <SeasonCover season={n} src={photo} />
-        <span className="absolute bottom-3 left-3 rounded-full bg-white/90 px-3 py-1 text-sm font-semibold text-oss shadow-sm">Mùa {n}</span>
+        <span className="absolute bottom-3 left-3 rounded-full bg-surface/90 px-3 py-1 text-sm font-semibold text-oss shadow-sm">Mùa {n}</span>
       </div>
       <div className="flex flex-1 flex-col p-5">
         <ul className="space-y-2 text-[15px] text-ink">

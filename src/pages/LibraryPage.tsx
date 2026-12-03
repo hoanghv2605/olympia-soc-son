@@ -10,7 +10,7 @@ import { usePageTitle } from "../lib/hooks";
 
 /** Ô thư viện: có ảnh thì là link; chưa có ảnh thì mờ, "Chưa có ảnh", không phải link. */
 function Tile({ to, has, children }: { to: string; has: boolean; children: ReactNode }) {
-  const base = "block h-full overflow-hidden rounded-2xl border border-oss/15 bg-white/80";
+  const base = "block h-full overflow-hidden rounded-2xl border border-oss/15 bg-surface/80";
   if (!has) return <div className={`${base} opacity-55`}>{children}</div>;
   return (
     <Link
@@ -76,7 +76,7 @@ export default function LibraryPage() {
             </li>
           ))}
         </ul>
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-oss/15 bg-white/60 px-6 py-5">
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-oss/15 bg-surface/60 px-6 py-5">
           <p className="text-ink">Xem thêm ảnh và video trên fanpage Olympia Sóc Sơn</p>
           <a href={site.facebook} target="_blank" rel="noreferrer" className="btn-primary">
             Mở fanpage Olympia Sóc Sơn

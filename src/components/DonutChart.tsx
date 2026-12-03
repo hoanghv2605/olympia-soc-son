@@ -79,7 +79,7 @@ export default function DonutChart({
               role="img"
               aria-label={`${s.label}: ${s.count} ${unit}, ${share}%`}
               style={{ fill: s.color }}
-              className="stroke-white stroke-2 focus-visible:stroke-ink"
+              className="stroke-surface stroke-2 focus-visible:stroke-ink"
               {...bind({ title: s.label, lines: [`${s.count} ${unit} · ${share}%`] })}
             />
           );

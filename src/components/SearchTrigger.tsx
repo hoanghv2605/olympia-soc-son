@@ -18,7 +18,7 @@ export default function SearchTrigger({
       type="button"
       onClick={(e) => open(e.currentTarget)}
       aria-haspopup="dialog"
-      className={`flex w-full items-center gap-3 rounded-full border border-oss/20 bg-white/80 px-5 py-3 text-left text-[15px] text-ink-soft/80 transition-colors hover:border-oss ${className}`}
+      className={`flex w-full items-center gap-3 rounded-full border border-oss/20 bg-surface/80 px-5 py-3 text-left text-[15px] text-ink-muted transition-colors hover:border-oss ${className}`}
     >
       <PiMagnifyingGlass className="size-5 shrink-0 text-oss" aria-hidden />
       {shortLabel ? (

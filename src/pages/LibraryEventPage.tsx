@@ -6,7 +6,7 @@ import { eventLibraryCount, eventLibraryPath, eventNeighbors, eventPath, eventPh
 import { usePageTitle } from "../lib/hooks";
 
 const pill =
-  "rounded-full border border-oss/25 bg-white/70 px-3.5 py-1.5 text-sm font-semibold text-oss hover:border-oss";
+  "rounded-full border border-oss/25 bg-surface/70 px-3.5 py-1.5 text-sm font-semibold text-oss hover:border-oss";
 
 export default function LibraryEventPage() {
   const { id } = useParams();

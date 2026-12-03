@@ -28,7 +28,7 @@ export default function LatestSeason() {
           {champ && (
             <Link
               to={personPath(champ.person.id)}
-              className="group flex items-center gap-5 rounded-2xl border border-gold/50 bg-white/80 p-4 hover:border-gold"
+              className="group flex items-center gap-5 rounded-2xl border border-gold/50 bg-surface/80 p-4 hover:border-gold"
             >
               <PersonPhoto
                 src={personPhoto(champ.person.id, { season: n })}
@@ -40,7 +40,7 @@ export default function LatestSeason() {
                 <span className="font-display block text-xl font-bold text-ink group-hover:text-oss">
                   {champ.person.name}
                 </span>
-                <span className="mt-1 block font-semibold text-gold-ink">
+                <span className="mt-1 block font-semibold text-gold-ink dark:text-gold-text">
                   Quán quân · {formatScore(champ.result.total)} điểm
                 </span>
               </span>

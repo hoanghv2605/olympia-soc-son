@@ -37,7 +37,7 @@ import type { EventParticipant, SiteEvent } from "../../types";
 import { usePageTitle } from "../../lib/hooks";
 
 const pillLink =
-  "rounded-full border border-oss/25 bg-white/70 px-3.5 py-1.5 font-semibold text-oss hover:border-oss";
+  "rounded-full border border-oss/25 bg-surface/70 px-3.5 py-1.5 font-semibold text-oss hover:border-oss";
 
 /** Tên người chơi: link hồ sơ nếu có hồ sơ OSSPEDIA, còn lại là chữ thường. */
 function ParticipantName({ p, className = "" }: { p: EventParticipant; className?: string }) {
@@ -213,7 +213,7 @@ function PlayersSection({ event }: { event: SiteEvent }) {
       <h2 className="h2 text-ink">{event.sectionTitle ?? "Người chơi"}</h2>
       <ul className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5">
         {list.map((p) => (
-          <li key={p.name} className="overflow-hidden rounded-2xl border border-oss/15 bg-white/80">
+          <li key={p.name} className="overflow-hidden rounded-2xl border border-oss/15 bg-surface/80">
             <PersonPhoto
               src={eventParticipantPhoto(event, p)}
               seed={p.person ?? p.name}
@@ -306,7 +306,7 @@ export default function EventDetail() {
             {photos > 0 && (
               <Link
                 to={eventLibraryPath(event.id)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-oss/25 bg-white/70 px-3.5 py-1.5 text-sm font-semibold text-oss hover:border-oss"
+                className="inline-flex items-center gap-1.5 rounded-full border border-oss/25 bg-surface/70 px-3.5 py-1.5 text-sm font-semibold text-oss hover:border-oss"
               >
                 <PiImages className="size-4" aria-hidden />
                 Thư viện ảnh

@@ -128,7 +128,7 @@ export default function PersonPreview() {
     <div
       ref={cardRef}
       aria-hidden="true"
-      className={`person-preview fixed z-50 flex gap-3 rounded-xl border border-oss/15 bg-white p-3 shadow-[0_18px_40px_-16px_rgba(46,16,101,0.45)] ${
+      className={`person-preview fixed z-50 flex gap-3 rounded-xl border border-oss/15 bg-surface p-3 shadow-[0_18px_40px_-16px_rgba(46,16,101,0.45)] ${
         visible ? "opacity-100" : "pointer-events-none opacity-0"
       }`}
       style={{ top: pos.top, left: pos.left, width: WIDTH }}

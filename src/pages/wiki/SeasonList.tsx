@@ -53,14 +53,14 @@ export default function SeasonList() {
             {seasons.length} mùa · {people.length} thí sinh ·{" "}
             {championCards().length} Quán quân
           </p>
-          <div className="inline-flex rounded-full border border-oss/25 bg-white/70 p-1 text-sm font-semibold">
+          <div className="inline-flex rounded-full border border-oss/25 bg-surface/70 p-1 text-sm font-semibold">
             {(["cards", "table"] as const).map((v) => (
               <button
                 key={v}
                 type="button"
                 aria-pressed={view === v}
                 onClick={() => choose(v)}
-                className="min-h-9 rounded-full px-4 text-oss aria-pressed:bg-oss aria-pressed:text-white"
+                className="min-h-9 rounded-full px-4 text-oss aria-pressed:bg-oss aria-pressed:text-on-oss"
               >
                 {v === "cards" ? "Thẻ" : "Bảng"}
               </button>

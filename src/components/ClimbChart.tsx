@@ -4,13 +4,14 @@ import { CLIMB_STEPS, climbSeries, type ClimbLine } from "../lib/data";
 import { prefersReducedMotion, useInViewOnce, useMediaQuery } from "../lib/hooks";
 import type { Match, Placement } from "../types";
 
-/** Màu / độ dày đường theo danh hiệu Chung kết. */
+/** Màu / độ dày đường theo danh hiệu Chung kết. Màu là biến CSS (`--climb-*` ở index.css, đổi theo chế độ sáng / tối),
+ *  nên trong SVG phải gán qua `style`, không qua thuộc tính `fill` / `stroke`. */
 const LINE_STYLE: Record<Placement, { color: string; width: number }> = {
-  "vo-dich": { color: "#B08600", width: 3 },
-  "a-quan": { color: "#6B7280", width: 2 },
-  "giai-ba": { color: "#A0612F", width: 2 },
+  "vo-dich": { color: "var(--climb-gold)", width: 3 },
+  "a-quan": { color: "var(--climb-silver)", width: 2 },
+  "giai-ba": { color: "var(--climb-bronze)", width: 2 },
 };
-const DEFAULT_STYLE = { color: "#6B7280", width: 2 };
+const DEFAULT_STYLE = { color: "var(--climb-silver)", width: 2 };
 const styleOf = (l: ClimbLine) => (l.placement ? LINE_STYLE[l.placement] : DEFAULT_STYLE);
 
 const DRAW_MS = 900;
@@ -132,8 +133,8 @@ export default function ClimbChart({ match, compact = false }: { match: Match; c
         {/* Lưới ngang + nhãn trục dọc */}
         {ticks.map((t) => (
           <g key={t}>
-            <line x1={M.left} x2={M.left + plotW} y1={y(t)} y2={y(t)} stroke="#1f1b2e" strokeOpacity={t === 0 ? 0.25 : 0.08} />
-            <text x={M.left - 8} y={y(t)} dy="0.32em" textAnchor="end" fontSize={12} fill="#5a5670" className="tabular-nums">
+            <line x1={M.left} x2={M.left + plotW} y1={y(t)} y2={y(t)} className="stroke-ink" strokeOpacity={t === 0 ? 0.25 : 0.08} />
+            <text x={M.left - 8} y={y(t)} dy="0.32em" textAnchor="end" fontSize={12} className="fill-ink-muted tabular-nums">
               {t}
             </text>
           </g>
@@ -147,7 +148,7 @@ export default function ClimbChart({ match, compact = false }: { match: Match; c
             x={x(i)}
             y={M.top + plotH + 20}
             fontSize={narrow ? 11 : 12}
-            fill="#5a5670"
+            className="fill-ink-muted"
             textAnchor={i === 0 ? "start" : i === CLIMB_STEPS.length - 1 ? "end" : "middle"}
           >
             {(STEP_LINES[s] ?? [s]).map((part, k, all) => (
@@ -168,7 +169,6 @@ export default function ClimbChart({ match, compact = false }: { match: Match; c
               <path
                 d={d}
                 fill="none"
-                stroke={st.color}
                 strokeWidth={active === l.person ? st.width + 1 : st.width}
                 strokeLinejoin="round"
                 strokeLinecap="round"
@@ -176,7 +176,7 @@ export default function ClimbChart({ match, compact = false }: { match: Match; c
                 strokeDasharray={1}
                 strokeDashoffset={drawn ? 0 : 1}
                 className="climb-line"
-                style={{ transitionDuration: `${DRAW_MS}ms` }}
+                style={{ stroke: st.color, transitionDuration: `${DRAW_MS}ms` }}
               />
               {/* vùng bắt chuột rộng hơn nét vẽ */}
               <path
@@ -190,9 +190,9 @@ export default function ClimbChart({ match, compact = false }: { match: Match; c
               {l.points.map((v, i) =>
                 v === null ? null : (
                   <g key={i} className="climb-fade" style={{ opacity: drawn ? 1 : 0, transitionDelay: drawn && !reduced ? `${DRAW_MS}ms` : "0ms" }}>
-                    <circle cx={x(i)} cy={y(v)} r={st.width + 1.5} fill="#fff" stroke={st.color} strokeWidth={st.width} />
+                    <circle cx={x(i)} cy={y(v)} r={st.width + 1.5} className="fill-surface" style={{ stroke: st.color }} strokeWidth={st.width} />
                     {active === l.person && (
-                      <text x={x(i)} y={y(v) - 10} textAnchor="middle" fontSize={12} fontWeight={700} fill={st.color} className="tabular-nums">
+                      <text x={x(i)} y={y(v) - 10} textAnchor="middle" fontSize={12} fontWeight={700} style={{ fill: st.color }} className="tabular-nums">
                         {v}
                       </text>
                     )}
@@ -214,9 +214,9 @@ export default function ClimbChart({ match, compact = false }: { match: Match; c
                 y={labelYs[i]}
                 dy="0.32em"
                 fontSize={13}
-                fill={st.color}
                 className="climb-fade cursor-default"
                 style={{
+                  fill: st.color,
                   opacity: drawn ? dim(l) : 0,
                   transitionDelay: drawn && !reduced && !active ? `${DRAW_MS}ms` : "0ms",
                 }}
@@ -242,7 +242,7 @@ export default function ClimbChart({ match, compact = false }: { match: Match; c
                     type="button"
                     aria-pressed={pressed}
                     onClick={() => setActive(pressed ? null : l.person)}
-                    className={`flex min-h-10 w-full items-center gap-3 rounded-lg px-2 text-left ${pressed ? "bg-white/80" : ""}`}
+                    className={`flex min-h-10 w-full items-center gap-3 rounded-lg px-2 text-left ${pressed ? "bg-surface/80" : ""}`}
                   >
                     <span aria-hidden className="h-[3px] w-6 shrink-0 rounded-full" style={{ backgroundColor: st.color }} />
                     <span className="flex-1 font-semibold text-ink">{l.name}</span>

@@ -33,7 +33,7 @@ function loadView(): View {
   }
 }
 
-const selectCls = "w-full rounded-full border border-oss/20 bg-white/80 px-4 py-2 text-[15px] outline-none focus:border-oss";
+const selectCls = "w-full rounded-full border border-oss/20 bg-surface/80 px-4 py-2 text-[15px] outline-none focus:border-oss";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -50,7 +50,7 @@ function Card({ r, mua }: { r: Row; mua: number | null }) {
   return (
     <Link
       to={personPath(r.person.id)}
-      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-oss/15 bg-white/80 transition duration-200 hover:-translate-y-0.5 hover:border-oss focus-visible:-translate-y-0.5 focus-visible:border-oss motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-oss/15 bg-surface/80 transition duration-200 hover:-translate-y-0.5 hover:border-oss focus-visible:-translate-y-0.5 focus-visible:border-oss motion-reduce:transition-none motion-reduce:hover:translate-y-0"
     >
       <PersonPhoto
         decorative
@@ -106,7 +106,7 @@ export default function ContestantList() {
       />
       <section className="mx-auto max-w-6xl px-5 pb-12 md:pb-16">
         <div className="flex flex-wrap items-center gap-3">
-          <label className="flex min-w-0 flex-1 items-center gap-3 rounded-full border border-oss/20 bg-white/80 px-5 py-2.5 focus-within:border-oss sm:min-w-[16rem]">
+          <label className="flex min-w-0 flex-1 items-center gap-3 rounded-full border border-oss/20 bg-surface/80 px-5 py-2.5 focus-within:border-oss sm:min-w-[16rem]">
             <PiMagnifyingGlassBold className="size-5 shrink-0 text-oss" aria-hidden />
             <span className="sr-only">Tìm thí sinh</span>
             <input
@@ -114,7 +114,7 @@ export default function ContestantList() {
               value={filters.q}
               onChange={(e) => update({ q: e.target.value })}
               placeholder="Tìm tên, gõ không dấu cũng được"
-              className="w-full bg-transparent text-[15px] outline-none placeholder:text-ink-soft/70"
+              className="w-full bg-transparent text-[15px] outline-none placeholder:text-ink-muted"
             />
           </label>
           <button
@@ -122,19 +122,19 @@ export default function ContestantList() {
             aria-expanded={panel}
             aria-controls="contestant-filters"
             onClick={() => setPanel((o) => !o)}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-oss/25 bg-white/70 px-4 text-sm font-semibold text-oss md:hidden"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-oss/25 bg-surface/70 px-4 text-sm font-semibold text-oss md:hidden"
           >
             <PiFunnel className="size-4" aria-hidden />
             Bộ lọc{active > 0 ? ` (${active})` : ""}
           </button>
-          <div className="inline-flex rounded-full border border-oss/25 bg-white/70 p-1 text-sm font-semibold">
+          <div className="inline-flex rounded-full border border-oss/25 bg-surface/70 p-1 text-sm font-semibold">
             {(["cards", "table"] as const).map((v) => (
               <button
                 key={v}
                 type="button"
                 aria-pressed={view === v}
                 onClick={() => choose(v)}
-                className="min-h-9 rounded-full px-4 text-oss aria-pressed:bg-oss aria-pressed:text-white"
+                className="min-h-9 rounded-full px-4 text-oss aria-pressed:bg-oss aria-pressed:text-on-oss"
               >
                 {v === "cards" ? "Thẻ" : "Bảng"}
               </button>
@@ -204,7 +204,7 @@ export default function ContestantList() {
         </div>
 
         {rows.length === 0 ? (
-          <div className="mt-6 rounded-2xl border border-dashed border-oss/30 bg-white/50 px-6 py-12 text-center">
+          <div className="mt-6 rounded-2xl border border-dashed border-oss/30 bg-surface/50 px-6 py-12 text-center">
             <p className="text-ink">Không có thí sinh nào khớp bộ lọc.</p>
             <button type="button" onClick={clear} className="btn-primary mt-5">
               Xoá bộ lọc

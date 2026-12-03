@@ -77,7 +77,7 @@ export default function SeasonPhotoSwitcher({
               aria-pressed={!!current && keyOf(p) === keyOf(current)}
               aria-label={p.kind === "o" ? `Đường lên đỉnh Olympia năm thứ ${p.n}` : undefined}
               onClick={() => pick(p)}
-              className="min-h-9 rounded-full border border-oss/25 bg-white/70 px-3.5 text-sm font-semibold text-oss hover:border-oss aria-pressed:border-oss aria-pressed:bg-oss aria-pressed:text-white"
+              className="min-h-9 rounded-full border border-oss/25 bg-surface/70 px-3.5 text-sm font-semibold text-oss hover:border-oss aria-pressed:border-oss aria-pressed:bg-oss aria-pressed:text-on-oss"
             >
               {p.kind === "e" ? p.label : p.kind === "o" ? `O${p.n}` : `Mùa ${p.n}`}
             </button>

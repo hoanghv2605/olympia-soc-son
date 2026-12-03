@@ -128,7 +128,7 @@ function OlympiaSection() {
   }
 
   return (
-    <section id="olympia" className="scroll-mt-16 border-y border-oss/10 bg-white/40">
+    <section id="olympia" className="scroll-mt-16 border-y border-oss/10 bg-surface/40">
       <div className="section-band mx-auto max-w-6xl px-5">
         <h2 className="section-title">
           <IconLabel icon={PiTelevisionSimple} iconClass={TITLE_ICON}>
@@ -136,7 +136,7 @@ function OlympiaSection() {
           </IconLabel>
         </h2>
 
-        <div className="mt-5 inline-flex rounded-full border border-oss/20 bg-white/80 p-1" role="group" aria-label="Phạm vi thí sinh">
+        <div className="mt-5 inline-flex rounded-full border border-oss/20 bg-surface/80 p-1" role="group" aria-label="Phạm vi thí sinh">
           {PERIODS.map((p) => (
             <button
               key={p.id}
@@ -144,7 +144,7 @@ function OlympiaSection() {
               aria-pressed={period === p.id}
               onClick={() => setPeriod(p.id)}
               className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${
-                period === p.id ? "bg-oss text-white" : "text-oss hover:bg-oss-soft"
+                period === p.id ? "bg-oss text-on-oss" : "text-oss hover:bg-oss-soft"
               }`}
             >
               {p.label}
@@ -288,18 +288,18 @@ function RecordsSection({ linked }: { linked: { key: string; field: RecordField 
                 aria-controls="record-panel"
                 onClick={() => setOpenField(expanded ? null : f)}
                 className={`flex h-full w-full flex-col rounded-xl border p-4 text-left transition-colors md:p-5 ${
-                  expanded ? "border-oss bg-oss text-white" : "border-oss/15 bg-white/80 hover:border-oss/50"
+                  expanded ? "border-oss bg-oss text-on-oss" : "border-oss/15 bg-surface/80 hover:border-oss/50"
                 }`}
               >
-                <span className={`text-sm font-semibold ${expanded ? "text-white/80" : "text-ink-soft"}`}>
-                  <IconLabel icon={RECORD_ICON[f]} iconClass={`size-5 ${expanded ? "text-white" : "text-oss"}`}>
+                <span className={`text-sm font-semibold ${expanded ? "text-on-oss/80" : "text-ink-soft"}`}>
+                  <IconLabel icon={RECORD_ICON[f]} iconClass={`size-5 ${expanded ? "text-on-oss" : "text-oss"}`}>
                     {RECORD_LABEL[f]}
                   </IconLabel>
                 </span>
-                <span className={`font-display mt-1 text-4xl font-extrabold tabular-nums ${expanded ? "text-white" : "text-oss"}`}>
+                <span className={`font-display mt-1 text-4xl font-extrabold tabular-nums ${expanded ? "text-on-oss" : "text-oss"}`}>
                   {holders[0]?.value ?? "–"}
                 </span>
-                <span className={`mt-1 text-sm leading-snug ${expanded ? "text-white" : "text-ink"}`}>
+                <span className={`mt-1 text-sm leading-snug ${expanded ? "text-on-oss" : "text-ink"}`}>
                   {shown.join(", ")}
                   {holders.length > 2 && ` +${holders.length - 2}`}
                 </span>

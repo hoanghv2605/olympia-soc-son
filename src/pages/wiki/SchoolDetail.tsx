@@ -37,7 +37,7 @@ export default function SchoolDetail() {
       <article className="mx-auto max-w-6xl px-5 pb-12 md:pb-16">
         <ul className="grid grid-cols-2 gap-4 sm:grid-cols-5">
           {numbers.map((n) => (
-            <li key={n.label} className="rounded-xl border border-oss/15 bg-white/75 p-4 text-center">
+            <li key={n.label} className="rounded-xl border border-oss/15 bg-surface/75 p-4 text-center">
               <span className="block text-3xl font-extrabold text-oss tabular-nums">{n.value}</span>
               <span className="mt-1 block text-sm text-ink-soft">{n.label}</span>
             </li>

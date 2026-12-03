@@ -1,23 +1,51 @@
 @import "tailwindcss";
 
-/* ===== Bảng màu & font (theo file Canva + logo OSS) ===== */
-@theme {
+/* ===== Bảng màu & font (v0.25: giao diện mới, có chế độ tối) =====
+   Giá trị chế độ sáng ở @theme; chế độ tối ghi đè ở :root[data-theme="dark"] ngay bên dưới.
+   `static`: luôn sinh đủ biến CSS (kể cả biến chỉ được gọi bằng var()). Không dùng `@theme inline`. */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+@theme static {
   --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   /* Font tiêu đề, số lớn, chữ O-S-S (đã chốt ở v0.7: Bricolage Grotesque, nạp trong index.html) */
   --font-display: "Bricolage Grotesque", "Be Vietnam Pro", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Chữ trích dẫn (Human of OSS, Cảm nhận): Newsreader nghiêng */
+  --font-quote: "Newsreader", Georgia, serif;
 
-  --color-mist: #f5f2fc; /* nền tím nhạt */
-  --color-oss: #6d28d9; /* tím chủ đạo */
-  --color-oss-deep: #5520b0;
-  --color-oss-soft: #ece5fd;
-  --color-ink: #1f1b2e; /* chữ chính */
-  --color-ink-soft: #5a5670; /* chữ phụ */
-  --color-charcoal: #29272c; /* nền "giấy đen" */
+  /* Nền, chữ, viền: đổi theo chế độ sáng / tối */
+  --color-mist: #f6f7fb; /* nền trang */
+  --color-surface: #ffffff; /* nền thẻ, ô, bảng, hộp nổi */
+  --color-surface-2: #eef0f8; /* nền phụ: ô tìm kiếm, ô trường chưa có logo, dòng bảng xen kẽ */
+  --color-line: #e1e3ee; /* viền thẻ, đường kẻ bảng */
+  --color-line-2: #d9dceb; /* viền nút, ô nhập */
+  --color-ink: #1a1b3a; /* chữ chính */
+  --color-ink-soft: #55577a; /* chữ phụ */
+  --color-ink-muted: #6b6e8f; /* chữ nhỏ xám: nhãn, ngày, trục biểu đồ */
+  --color-oss: #4b32c8; /* tím chủ đạo: link, icon, viền nhấn, nền nút chính */
+  --color-oss-deep: #3a25a8; /* hover của nút nền oss */
+  --color-oss-soft: #f1eefd; /* nền nhạt tím */
+  --color-on-oss: #ffffff; /* chữ trên nền oss */
+  --color-band: #1a1b3a; /* khối nền tối tràn ngang (paper-dark) */
+  --color-foot: #15142b; /* chân trang */
+  --color-contour: #e3e1f2; /* họa tiết đường đồng mức */
+  /* Dãy núi ở mép dưới ảnh lớn trang chủ (chỉ dùng ở đó) */
+  --color-mtn-1: #e8e5f7;
+  --color-mtn-1s: #ddd8f3;
+  --color-mtn-2: #d3ccf1;
+  --color-mtn-2s: #c3b9eb;
+  /* Khối "Chân dung những nhà vô địch" (trang chủ) */
+  --color-hof: #17162b;
+  --color-hof-line: #17162b;
+  --color-hof-ink: #e6c36f;
+  --color-hof-text: #c9c6e0;
+  --color-hof-ring: #c9a24c;
+
+  /* Giữ nguyên ở cả 2 chế độ */
   --color-cube-blue: #3d7bf2;
   --color-cube-pink: #e0457b;
   --color-teal: #0f766e; /* cột mốc "Sự kiện khác" */
 
-  /* Huy chương: nền nhạt / viền-điểm nhấn / chữ */
+  /* Huy chương: nền nhạt / viền-điểm nhấn / chữ. Mỗi cặp nền + chữ tự đủ: ở chế độ tối vẫn đặt chữ `-ink` cho phần tử dùng nền `-bg`. */
   --color-gold-bg: #fbf1c7;
   --color-gold: #c9a227;
   --color-gold-ink: #7a5c00;
@@ -30,7 +58,82 @@
   --color-bronze-ink: #7a4520;
 }
 
-/* ===== Nền chung: màu nước tím – xanh – hồng như Canva ===== */
+:root {
+  color-scheme: light;
+  /* Tô theo huy chương ở khối "Chung kết mùa n" (gradient nên để ngoài @theme) */
+  --fill-gold: linear-gradient(135deg, #f8eabb, #e5c468);
+  --fill-gold-line: #d6b04f;
+  --fill-gold-ink: #3a2905;
+  --fill-silver: linear-gradient(135deg, #f4f5f8, #cbd0da);
+  --fill-silver-line: #bcc2cf;
+  --fill-silver-ink: #1e2333;
+  --fill-bronze: linear-gradient(135deg, #f6ddc8, #d29c70);
+  --fill-bronze-line: #c68a5b;
+  --fill-bronze-ink: #3a1e0a;
+  /* Đường biểu đồ "Diễn biến điểm số" theo huy chương (chữ số / tên cùng màu) */
+  --climb-gold: #b08600;
+  --climb-silver: #6b7280;
+  --climb-bronze: #a0612f;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-mist: #0f1022;
+  --color-surface: #181a33;
+  --color-surface-2: #22254a;
+  --color-line: #2a2d52;
+  --color-line-2: #363a6b;
+  --color-ink: #ecebfa;
+  --color-ink-soft: #b4b3d3;
+  --color-ink-muted: #9493b6;
+  --color-oss: #b3a8ff;
+  --color-oss-deep: #cfc7ff;
+  --color-oss-soft: #262350;
+  --color-on-oss: #15142b;
+  --color-band: #2c236e;
+  --color-foot: #0a0b18;
+  --color-contour: #1c1e3e;
+  --color-mtn-1: #171936;
+  --color-mtn-1s: #13152e;
+  --color-mtn-2: #21235a;
+  --color-mtn-2s: #1a1c4a;
+  --color-hof: #d9b45a;
+  --color-hof-line: #e8c976;
+  --color-hof-ink: #241a05;
+  --color-hof-text: #3a2c0a;
+  --color-hof-ring: #241a05;
+  --fill-gold: linear-gradient(135deg, #ebd283, #c59c3d);
+  --fill-gold-line: #e8c976;
+  --fill-gold-ink: #241a05;
+  --fill-silver: linear-gradient(135deg, #dce0e8, #a4abb9);
+  --fill-silver-line: #cbd0db;
+  --fill-silver-ink: #161a26;
+  --fill-bronze: linear-gradient(135deg, #e6ba95, #aa6c40);
+  --fill-bronze-line: #d9a57c;
+  --fill-bronze-ink: #2a1405;
+  --climb-gold: var(--color-gold);
+  --climb-silver: var(--color-silver);
+  --climb-bronze: var(--color-bronze);
+}
+
+/* Vùng nền sáng cố định (nền huy chương `-bg`, ảnh giữ chỗ): ở chế độ tối vẫn dùng chữ / link của chế độ sáng */
+:root[data-theme="dark"] .on-light {
+  --color-ink: #1a1b3a;
+  --color-ink-soft: #55577a;
+  --color-ink-muted: #6b6e8f;
+  --color-oss: #4b32c8;
+  --color-oss-deep: #3a25a8;
+  --color-oss-soft: #f1eefd;
+  --color-on-oss: #ffffff;
+  --color-surface: #ffffff;
+  --color-line: #e1e3ee;
+  color-scheme: light;
+}
+.on-light {
+  color: var(--color-ink);
+}
+
+/* ===== Nền chung: màu phẳng `mist` + họa tiết đường đồng mức (.topo-bg, đặt ở SiteLayout) ===== */
 @layer base {
   html {
     -webkit-font-smoothing: antialiased;
@@ -39,24 +142,22 @@
   body {
     @apply font-sans text-ink;
     background-color: var(--color-mist);
+    /* Đổi chế độ sáng / tối: chỉ nền và chữ của body chuyển dần */
+    transition:
+      background-color 250ms ease,
+      color 250ms ease;
   }
-  /* Lớp nền cố định (dùng pseudo-element thay cho background-attachment: fixed để mượt trên iPhone) */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background-image:
-      radial-gradient(55rem 38rem at 8% -8%, #e2d8fb 0%, transparent 62%),
-      radial-gradient(48rem 36rem at 100% 12%, #dbe5fc 0%, transparent 58%),
-      radial-gradient(42rem 30rem at 72% 104%, #f6dcec 0%, transparent 62%);
+  @media (prefers-reduced-motion: reduce) {
+    body {
+      transition: none;
+    }
   }
   :focus-visible {
     outline: 2px solid var(--color-oss);
     outline-offset: 3px;
     border-radius: 4px;
   }
+  /* Vòng focus sáng trên nền tối cố định (chủ ý, không đổi theo chế độ) */
   .paper-dark :focus-visible {
     outline-color: #c4b2fb;
   }
@@ -77,7 +178,8 @@
 @layer components {
   /* Nền "giấy đen" có vân nhẹ */
   .paper-dark {
-    background-color: var(--color-charcoal);
+    background-color: var(--color-band);
+    color: #fff;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
@@ -116,14 +218,19 @@
       font-size: 1.25rem;
     }
   }
-  /* Tiêu đề mục màu tím (cùng cỡ .h2) */
+  /* Tiêu đề mục (cùng cỡ .h2), màu chữ chính như bản mẫu */
   .section-title {
     font-family: var(--font-display);
     line-height: 1.25;
-    color: var(--color-oss);
+    color: var(--color-ink);
   }
   .font-display {
     font-family: var(--font-display);
+  }
+  /* Chữ trích dẫn: nghiêng */
+  .font-quote {
+    font-family: var(--font-quote);
+    font-style: italic;
   }
 
   /* ===== Nhịp khoảng cách: 2 mức ===== */
@@ -175,7 +282,7 @@
   }
 
   .btn-primary {
-    @apply inline-flex items-center gap-2 rounded-full bg-oss px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-oss-deep;
+    @apply inline-flex items-center gap-2 rounded-full bg-oss px-5 py-2.5 text-sm font-semibold text-on-oss transition-colors hover:bg-oss-deep;
   }
   .link-strong {
     @apply font-semibold text-oss underline decoration-oss/30 underline-offset-4 transition-colors hover:decoration-oss;
@@ -189,8 +296,8 @@
   .photo-fallback {
     @apply flex flex-col items-center justify-center text-center text-oss;
     background:
-      radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.7), transparent 60%),
-      linear-gradient(135deg, #e6ddfb, #dfe6fc 55%, #f6dcec);
+      radial-gradient(circle at 30% 20%, color-mix(in oklab, var(--color-surface) 70%, transparent), transparent 60%),
+      linear-gradient(135deg, var(--color-oss-soft), var(--color-surface-2));
   }
 
   /* ===== Hero: chữ O-S-S lồng ảnh ===== */
@@ -217,7 +324,7 @@
     transform: translateY(-50%);
     white-space: nowrap;
     border-radius: 9999px;
-    background: white;
+    background: var(--color-surface);
     padding: 0.25rem 0.75rem;
     font-size: 0.75rem;
     font-weight: 600;
@@ -340,7 +447,7 @@
     padding: 0.15rem 0.7rem;
     font-size: 0.8125rem;
     font-weight: 700;
-    color: white;
+    color: var(--color-on-oss);
     font-variant-numeric: tabular-nums;
     box-shadow: 0 0 0 4px var(--color-mist);
   }
@@ -447,7 +554,7 @@
     max-height: calc(100dvh - 4rem);
     overflow-y: auto;
     border-radius: 1rem;
-    background: white;
+    background: var(--color-surface);
     padding: 1.5rem;
     box-shadow: 0 30px 60px -20px rgb(31 27 46 / 0.5);
   }
@@ -562,16 +669,16 @@
 
   /* ===== Cơ cấu tổ chức: các nút ban ===== */
   .dept-pill {
-    @apply flex w-full items-center gap-3 rounded-full border border-oss/20 bg-white/80 py-1.5 pr-4 pl-1.5 text-left text-sm font-semibold text-oss transition-colors hover:border-oss/50 md:pr-6;
+    @apply flex w-full items-center gap-3 rounded-full border border-oss/20 bg-surface/80 py-1.5 pr-4 pl-1.5 text-left text-sm font-semibold text-oss transition-colors hover:border-oss/50 md:pr-6;
   }
   .dept-pill .dept-icon {
     @apply grid size-9 shrink-0 place-items-center rounded-full bg-oss-soft text-oss;
   }
   .dept-pill[aria-expanded="true"] {
-    @apply border-oss bg-oss text-white;
+    @apply border-oss bg-oss text-on-oss;
   }
   .dept-pill[aria-expanded="true"] .dept-icon {
-    @apply bg-white text-oss;
+    @apply bg-surface text-oss;
   }
 
   /* Cơ cấu tổ chức. Dưới lg: logo giữa, Ban Tổ chức một hàng, 4 ban còn lại lưới 2×2, khung thông tin bên dưới. */
@@ -716,7 +823,7 @@
 
   /* ===== OSSPEDIA ===== */
   .infobox {
-    @apply rounded-xl border border-oss/15 bg-white/75 p-5 text-sm;
+    @apply rounded-xl border border-oss/15 bg-surface/75 p-5 text-sm;
   }
   .infobox dt {
     @apply text-ink-soft;
@@ -734,7 +841,7 @@
     @apply border-b border-oss/10 px-3 py-3 align-top;
   }
   .data-table tbody tr:not([data-tone]):hover {
-    @apply bg-white/60;
+    @apply bg-surface/60;
   }
   /* Bảng kết quả không có cột điểm (trận giao hữu, Bán kết / Chung kết DOC): dưới 640px cột Kết quả ẩn (hiện dưới tên),
      ô hẹp lại để vừa khung điện thoại, không cuộn ngang; chữ xuống dòng, không cắt */
@@ -756,7 +863,7 @@
   /* ===== Bán kết: Nhất trận (nền oss, chữ trắng) / Nhì cao điểm nhất (viền oss 2px) ===== */
   .data-table tr[data-tone="winner"] {
     background-color: var(--color-oss);
-    color: white;
+    color: var(--color-on-oss);
   }
   /* viền bằng box-shadow inset trên từng ô (outline trên <tr> không ổn định ở Safari) */
   .data-table tr[data-tone="outline"] > td {
@@ -957,9 +1064,9 @@
   place-items: center;
   border-radius: 9999px;
   border: 1px solid color-mix(in oklab, var(--color-oss) 25%, transparent);
-  background: rgb(255 255 255 / 0.92);
+  background: color-mix(in oklab, var(--color-surface) 92%, transparent);
   color: var(--color-oss);
-  box-shadow: 0 8px 20px -10px rgb(46 16 101 / 0.5);
+  box-shadow: 0 8px 20px -10px rgb(26 27 58 / 0.5);
   transform: translateY(-50%);
   transition: opacity 200ms ease;
 }
@@ -1011,7 +1118,7 @@
   top: 33%;
   width: 34%;
   height: 34%;
-  box-shadow: 0 0 0 3px rgba(245, 242, 252, 0.9);
+  box-shadow: 0 0 0 3px var(--color-mist);
 }
 @keyframes tile-flip {
   from {
@@ -1108,7 +1215,7 @@
 }
 /* Ô tối (.paper-dark) giữ nền giấy đen */
 .entry-card:not(.paper-dark) {
-  background: rgb(255 255 255 / 0.8);
+  background: color-mix(in oklab, var(--color-surface) 80%, transparent);
 }
 .entry-link::after {
   content: "";
@@ -1210,10 +1317,10 @@
 @keyframes deep-flash {
   0%,
   45% {
-    background-color: rgb(109 40 217 / 0.09);
+    background-color: color-mix(in oklab, var(--color-oss) 9%, transparent);
     box-shadow:
-      0 0 0 8px rgb(109 40 217 / 0.09),
-      0 0 0 10px rgb(109 40 217 / 0.45);
+      0 0 0 8px color-mix(in oklab, var(--color-oss) 9%, transparent),
+      0 0 0 10px color-mix(in oklab, var(--color-oss) 45%, transparent);
   }
   100% {
     background-color: transparent;
@@ -1226,7 +1333,7 @@
 @media (prefers-reduced-motion: reduce) {
   .deep-flash {
     animation: none;
-    box-shadow: 0 0 0 3px rgb(109 40 217 / 0.45);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-oss) 45%, transparent);
   }
 }
 
@@ -1235,4 +1342,54 @@
   font-size: 0.75rem;
   color: var(--color-ink-soft);
   margin-bottom: 0.375rem;
+}
+
+/* ===== Họa tiết đường đồng mức (v0.25): mask từ src/assets/duong-dong-muc.svg, tô màu token `contour`, cuộn theo trang ===== */
+.topo-bg {
+  background-color: var(--color-contour);
+  -webkit-mask-image: url("./assets/duong-dong-muc.svg");
+  mask-image: url("./assets/duong-dong-muc.svg");
+  -webkit-mask-size: 2560px auto;
+  mask-size: 2560px auto;
+  -webkit-mask-repeat: repeat-y;
+  mask-repeat: repeat-y;
+  -webkit-mask-position: top center;
+  mask-position: top center;
+}
+
+/* ===== Nút lên đầu trang: hiện / ẩn từ từ ===== */
+.back-to-top {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition:
+    opacity 200ms ease,
+    transform 200ms ease,
+    visibility 0s linear 200ms,
+    background-color 150ms ease,
+    color 150ms ease;
+}
+.back-to-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 200ms ease,
+    transform 200ms ease,
+    visibility 0s,
+    background-color 150ms ease,
+    color 150ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .back-to-top {
+    transform: none;
+    transition:
+      opacity 200ms ease,
+      visibility 0s linear 200ms;
+  }
+  .back-to-top.is-visible {
+    transition:
+      opacity 200ms ease,
+      visibility 0s;
+  }
 }

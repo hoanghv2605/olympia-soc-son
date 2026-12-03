@@ -23,7 +23,7 @@ export default function MapSection() {
           href={site.mapLink}
           target="_blank"
           rel="noreferrer"
-          className="mt-5 inline-flex min-h-11 items-center rounded-full bg-oss px-5 text-sm font-semibold text-white hover:bg-oss/90"
+          className="mt-5 inline-flex min-h-11 items-center rounded-full bg-oss px-5 text-sm font-semibold text-on-oss hover:bg-oss/90"
         >
           Mở trong Google Maps
         </a>

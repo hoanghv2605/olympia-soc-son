@@ -23,16 +23,16 @@ export function medalOf(x: number | Placement | string | null | undefined): Meda
 
 /** Viên nhãn: nền nhạt, viền, chữ đậm. */
 export const MEDAL_BADGE: Record<Medal, string> = {
-  gold: "border-gold bg-gold-bg text-gold-ink",
-  silver: "border-silver bg-silver-bg text-silver-ink",
-  bronze: "border-bronze bg-bronze-bg text-bronze-ink",
+  gold: "on-light border-gold bg-gold-bg text-gold-ink",
+  silver: "on-light border-silver bg-silver-bg text-silver-ink",
+  bronze: "on-light border-bronze bg-bronze-bg text-bronze-ink",
 };
 
 /** Tô nền dòng bảng. */
 export const MEDAL_ROW: Record<Medal, string> = {
-  gold: "bg-gold-bg",
-  silver: "bg-silver-bg",
-  bronze: "bg-bronze-bg",
+  gold: "on-light bg-gold-bg",
+  silver: "on-light bg-silver-bg",
+  bronze: "on-light bg-bronze-bg",
 };
 
 /** Chấm tròn màu huy chương. */

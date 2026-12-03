@@ -52,12 +52,12 @@ function SeasonNav({ n, className = "", spread = false }: { n: number; className
     <nav aria-label="Chuyển mùa" className={`flex items-center gap-2 text-sm ${className}`}>
       {spread && !prev && <span />}
       {prev && (
-        <Link to={seasonPath(prev.season)} className="rounded-full border border-oss/25 bg-white/70 px-3.5 py-1.5 font-semibold text-oss hover:border-oss">
+        <Link to={seasonPath(prev.season)} className="rounded-full border border-oss/25 bg-surface/70 px-3.5 py-1.5 font-semibold text-oss hover:border-oss">
           ‹ Mùa {prev.season}
         </Link>
       )}
       {next && (
-        <Link to={seasonPath(next.season)} className="rounded-full border border-oss/25 bg-white/70 px-3.5 py-1.5 font-semibold text-oss hover:border-oss">
+        <Link to={seasonPath(next.season)} className="rounded-full border border-oss/25 bg-surface/70 px-3.5 py-1.5 font-semibold text-oss hover:border-oss">
           Mùa {next.season} ›
         </Link>
       )}
@@ -108,7 +108,7 @@ export default function SeasonDetail() {
             {libraryCount(n) > 0 && (
               <Link
                 to={libraryPath(n)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-oss/25 bg-white/70 px-3.5 py-1.5 text-sm font-semibold text-oss hover:border-oss"
+                className="inline-flex items-center gap-1.5 rounded-full border border-oss/25 bg-surface/70 px-3.5 py-1.5 text-sm font-semibold text-oss hover:border-oss"
               >
                 <PiImages className="size-4" aria-hidden />
                 Thư viện ảnh
@@ -167,7 +167,7 @@ export default function SeasonDetail() {
             )}
 
             {toc.length > 0 && (
-              <nav aria-label="Mục lục" className="inline-block rounded-xl border border-oss/15 bg-white/75 px-5 py-4 text-[15px]">
+              <nav aria-label="Mục lục" className="inline-block rounded-xl border border-oss/15 bg-surface/75 px-5 py-4 text-[15px]">
                 <p className="text-sm font-semibold text-ink-soft">Mục lục</p>
                 <ol className="mt-2 space-y-1">
                   {toc.map((t, i) => (

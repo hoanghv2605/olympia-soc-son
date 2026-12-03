@@ -142,15 +142,15 @@ export default function MatchTable({ match, id, photo, footer }: { match: Match;
                       <div className="min-w-[7.5rem]">
                         <PersonLink
                           id={r.person}
-                          className={onDark ? "font-bold !text-white decoration-white focus-visible:outline-white" : ""}
+                          className={onDark ? "font-bold !text-on-oss decoration-on-oss focus-visible:outline-on-oss" : ""}
                         />
                         {tiebreak?.winner === r.person && (
-                          <span aria-hidden className={onDark ? "text-white" : undefined}>
+                          <span aria-hidden className={onDark ? "text-on-oss" : undefined}>
                             *
                           </span>
                         )}
                         {tone && <span className="sr-only">. {tone.label}</span>}
-                        <span className={`block text-xs ${onDark ? "text-white/80" : "text-ink-soft"}`}>
+                        <span className={`block text-xs ${onDark ? "text-on-oss/80" : "text-ink-soft"}`}>
                           {r.class} - {comp.schoolName(r.school)}
                         </span>
                       </div>

@@ -8,7 +8,7 @@ import type { SiteEvent } from "../types";
 export default function EventCard({ event }: { event: SiteEvent }) {
   const photos = eventLibraryCount(event.id);
   return (
-    <article className="group relative flex w-full flex-col overflow-hidden rounded-2xl border border-oss/15 bg-white/80 transition duration-200 hover:-translate-y-0.5 hover:border-oss focus-within:-translate-y-0.5 focus-within:border-oss motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+    <article className="group relative flex w-full flex-col overflow-hidden rounded-2xl border border-oss/15 bg-surface/80 transition duration-200 hover:-translate-y-0.5 hover:border-oss focus-within:-translate-y-0.5 focus-within:border-oss motion-reduce:transition-none motion-reduce:hover:translate-y-0">
       <EventCover type={event.type} index={event.stt} src={eventImage(event.id)} />
       <div className="flex flex-1 flex-col p-3 md:p-3.5">
         <div className="[&>span]:max-w-full [&>span]:px-2.5 [&>span]:py-0.5 [&>span]:text-[0.8rem]">

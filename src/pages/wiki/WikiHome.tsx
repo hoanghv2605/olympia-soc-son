@@ -31,7 +31,7 @@ function Tile({
   return (
     <Link
       to={to}
-      className="group flex h-full flex-col rounded-2xl border border-oss/15 bg-white/80 p-6 transition duration-200 hover:-translate-y-0.5 hover:border-oss focus-visible:-translate-y-0.5 focus-visible:border-oss motion-reduce:transition-none motion-reduce:hover:translate-y-0 md:p-7"
+      className="group flex h-full flex-col rounded-2xl border border-oss/15 bg-surface/80 p-6 transition duration-200 hover:-translate-y-0.5 hover:border-oss focus-visible:-translate-y-0.5 focus-visible:border-oss motion-reduce:transition-none motion-reduce:hover:translate-y-0 md:p-7"
     >
       <span aria-hidden className="grid size-14 place-items-center rounded-full bg-oss-soft text-oss">
         <Icon className="size-10" />
@@ -107,7 +107,7 @@ export default function WikiHome() {
                     src={personPhoto(c.id, { season: c.season })}
                     seed={c.id}
                     name={c.name}
-                    className={`size-10 shrink-0 rounded-full ring-2 ring-white ${i > 0 ? "-ml-3" : ""}`}
+                    className={`size-10 shrink-0 rounded-full ring-2 ring-surface ${i > 0 ? "-ml-3" : ""}`}
                   />
                 ))}
                 <span className="ml-3 text-sm font-semibold text-oss tabular-nums">+{Math.max(people.length - recent.length, 0)}</span>
@@ -123,7 +123,7 @@ export default function WikiHome() {
             preview={
               <span className="flex flex-wrap items-center gap-y-2">
                 {schools.slice(0, SHOWN).map((s, i) => (
-                  <span key={s.id} className={`rounded-full bg-white ring-2 ring-white ${i > 0 ? "-ml-2" : ""}`}>
+                  <span key={s.id} className={`rounded-full bg-white ring-2 ring-surface ${i > 0 ? "-ml-2" : ""}`}>
                     <SchoolBadge school={s} className="size-8" textClass="text-[10px]" />
                   </span>
                 ))}

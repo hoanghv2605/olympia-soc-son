@@ -14,7 +14,7 @@ export default function PersonAvatar({ id, photo, ring = false }: { id: string; 
       src={comp.avatar(id, photo?.season)}
       seed={id}
       name={comp.personName(id)}
-      className={`size-7 shrink-0 rounded-full md:size-9 ${ring ? "ring-2 ring-white" : ""}`}
+      className={`size-7 shrink-0 rounded-full md:size-9 ${ring ? "ring-2 ring-on-oss" : ""}`}
     />
   );
 }

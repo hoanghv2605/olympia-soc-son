@@ -9,7 +9,7 @@ import Logo from "./Logo";
 export default function SiteFooter() {
   const now = new Date().getFullYear();
   return (
-    <footer className="paper-dark border-t border-white/10 text-white/80">
+    <footer className="paper-dark bg-foot border-t border-white/10 text-white/80">
       <div className="mx-auto grid max-w-6xl gap-10 px-5 py-12 sm:grid-cols-2 lg:grid-cols-[auto_1fr_1.1fr_0.8fr] lg:gap-6 xl:gap-10">
         <div>
           <div className="flex items-center gap-4">

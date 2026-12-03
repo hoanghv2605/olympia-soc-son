@@ -109,13 +109,34 @@ Chỉ hiển thị họ tên, lớp, trường, kết quả thi, và giới tín
 Cuối mỗi hồ sơ thí sinh có dòng chữ nhỏ mời liên hệ `site.email` (`mailto:`) để sửa hoặc gỡ thông tin, hình ảnh (v0.19).
 
 ## Thiết kế
-Hiện đại, chất "học thuật", nền sáng tím nhạt kiểu màu nước, chữ tối (`ink`), màu chủ đạo tím `oss` (#6d28d9), điểm nhấn xanh/hồng lấy từ logo khối lập phương. Các mảng tối dùng lớp `paper-dark`. Font Be Vietnam Pro. Hiệu ứng chuyển động tiết chế, tôn trọng `prefers-reduced-motion`. Không nhồi chi tiết thừa. Giữ các token màu và lớp dùng chung trong `src/index.css` thay vì viết màu cứng.
+Hiện đại, chất "học thuật", có **chế độ sáng / tối** (v0.25). Nền phẳng `mist` + họa tiết đường đồng mức rất nhạt (không còn nền màu nước `body::before`), chữ `ink`, màu chủ đạo tím `oss`, điểm nhấn xanh/hồng lấy từ logo khối lập phương. Các mảng tối tràn ngang dùng lớp `paper-dark` (nền `band`). Font Be Vietnam Pro. Hiệu ứng chuyển động tiết chế, tôn trọng `prefers-reduced-motion`. Không nhồi chi tiết thừa. Giữ các token màu và lớp dùng chung trong `src/index.css` thay vì viết màu cứng; **không thêm màu ngoài bảng token**.
+- **Token màu (v0.25)** (`@theme static` ở `src/index.css`, giá trị tối ở `:root[data-theme="dark"]`; không dùng `@theme inline`):
+
+  | Token | Sáng | Tối | Dùng cho |
+  |---|---|---|---|
+  | `mist` | #F6F7FB | #0F1022 | nền trang |
+  | `surface` | #FFFFFF | #181A33 | nền thẻ, ô, bảng, hộp nổi |
+  | `surface-2` | #EEF0F8 | #22254A | nền phụ |
+  | `line` / `line-2` | #E1E3EE / #D9DCEB | #2A2D52 / #363A6B | viền thẻ, kẻ bảng / viền nút, ô nhập |
+  | `ink` / `ink-soft` / `ink-muted` | #1A1B3A / #55577A / #6B6E8F | #ECEBFA / #B4B3D3 / #9493B6 | chữ chính / phụ / nhỏ xám (nhãn, ngày, trục biểu đồ) |
+  | `oss` / `oss-deep` / `oss-soft` | #4B32C8 / #3A25A8 / #F1EEFD | #B3A8FF / #CFC7FF / #262350 | tím chủ đạo / hover nút nền oss / nền nhạt |
+  | `on-oss` | #FFFFFF | #15142B | chữ trên nền `oss` |
+  | `band` / `foot` | #1A1B3A / #15142B | #2C236E / #0A0B18 | khối tối tràn ngang / chân trang |
+  | `contour` | #E3E1F2 | #1C1E3E | họa tiết đường đồng mức |
+
+  Token cho trang chủ (Đợt B): `mtn-1`, `mtn-1s`, `mtn-2`, `mtn-2s`, `hof`, `hof-line`, `hof-ink`, `hof-text`, `hof-ring`, và gradient `--fill-gold|silver|bronze` (+ `-line`, `-ink`, ngoài `@theme`). **Giữ nguyên ở cả 2 chế độ:** huy chương `gold-*`, `silver-*`, `bronze-*`, `gold-text`, `cube-*`, `teal`, `--ratio-*`, `--stage-*`.
+- **Quy tắc màu (v0.25):** nền thẻ / ô / hộp dùng `bg-surface` (giữ độ trong, vd `bg-surface/80`), không `bg-white`; chữ trên nền `oss` dùng `text-on-oss` (cả `aria-pressed:text-on-oss`, `ring-on-oss` cho ảnh trong dòng Nhất trận); `text-white` / `bg-white` chỉ giữ ở chỗ nằm trên ảnh, trên `paper-dark` / chân trang, Lightbox, và **ô logo đối tác, logo trường** (luôn nền trắng). Màu trong SVG: class Tailwind (`fill-ink-muted`, `stroke-ink`, `fill-surface`, `stroke-surface`) hoặc `style={{ fill: "var(--…)" }}`; thuộc tính `fill` / `stroke` không nhận `var()`. Đường `ClimbChart` dùng `--climb-gold|silver|bronze` (tối: `gold` / `silver` / `bronze`). Ảnh giữ chỗ (`placeholder.ts`) là cặp nền + chữ tự đủ, giữ nguyên.
+- **Nền huy chương ở chế độ tối:** nền `-bg` sáng nên phần tử có nền này phải mang lớp `.on-light` (đặt lại `ink`, `oss`… về giá trị sáng bên trong); `MEDAL_BADGE`, `MEDAL_ROW` (`medal.ts`) và vòng huy chương ở Các trường đã có sẵn. Thêm chỗ dùng nền `-bg` mới thì thêm `on-light`.
+- **Chế độ tối (v0.25):** `data-theme="light" | "dark"` trên `<html>`; script trong `<head>` của `index.html` đặt trước khi vẽ trang (không nháy): đọc `localStorage` khóa `oss-theme` (`"light"` / `"dark"`), không có thì theo `prefers-color-scheme`. Logic ở `src/lib/theme.ts` (`useTheme()`: `theme`, `toggle`): chưa tự chọn thì đổi theo máy; bấm thì lưu khóa trên (try/catch) và cập nhật 2 thẻ `meta theme-color` (#F6F7FB / #0F1022). `@custom-variant dark` để dùng `dark:` khi thật cần (vd `text-gold-ink dark:text-gold-text`). `color-scheme` đổi theo. Nút tròn `PiMoon` / `PiSun` trên header giữa nút tìm kiếm và nút menu, `aria-label` "Chuyển sang giao diện tối" / "Chuyển sang giao diện sáng". Đổi chế độ: chỉ nền và chữ `body` chuyển 250ms (giảm chuyển động thì tức thì).
+- **Họa tiết đường đồng mức (v0.25):** `SiteLayout` có khung `relative isolate` + `div.topo-bg` `aria-hidden` (`absolute inset-0 -z-10`): mask `src/assets/duong-dong-muc.svg` (đường dẫn `url("./assets/…")` tính từ `src/index.css`, rộng 2560px, lặp dọc, căn giữa), tô màu `contour`, cuộn theo trang, chỉ lộ ở nền trống. Mask chỉ hiện khi tải qua http (dev / preview / web), mở file trực tiếp không thấy.
+- **Nút lên đầu trang (`BackToTop`, v0.25):** hiện khi cuộn quá 1 lần chiều cao màn hình; luôn trong DOM, lớp `.back-to-top` / `.is-visible`: mờ + trượt 10px trong 200ms (giảm chuyển động: chỉ mờ); ẩn thì `visibility: hidden`, `tabIndex={-1}`, `aria-hidden`. Tròn 46px, nền `surface`, viền `line-2`, icon `ink`; rê chuột `oss-soft` / `oss`.
+- **Chữ trích dẫn (v0.25):** Newsreader nghiêng 400 / 500 (Google Fonts trong `index.html`), token `--font-quote`, lớp `.font-quote`.
 - Màu huy chương: token `gold-*`, `silver-*`, `bronze-*` (nền `-bg`, viền, chữ `-ink`) trong `@theme`. Dùng `medalOf()` (`src/lib/medal.ts`) + component `MedalBadge`. Ánh xạ: hạng 1 / Quán quân / Giải Nhất → vàng; hạng 2 / Á quân / Giải Nhì → bạc; hạng 3 / Quý quân / Giải Ba → đồng.
 
 ### Tiêu đề và đầu trang
 - **Chữ in hoa (v0.12):** mọi chữ `uppercase` (wordmark, menu, tên Hall of Fame, tiêu đề "HALL OF FAME"...) phải có `line-height ≥ 1.35`, `padding-top: 0.12em` và **không** dùng `overflow: hidden` / `line-clamp` trên chữ đó, nếu không dấu chồng (Ầ, Ễ...) bị cắt. Tiêu đề "Hall of Fame" (Bảng vàng) màu `gold-text`, căn giữa, kẹp 2 nét gạch vàng 40%, không icon.
 - Tiêu đề `h1`/`h2`/`h3` viết **chữ thường như câu**, không `uppercase`, không giãn chữ. Chỉ giữ in hoa ở chữ "OLYMPIA SÓC SƠN" cạnh logo (`wordmark` ở header/footer, chữ đi kèm logo lớn ở khối Giới thiệu) và mục menu trên máy tính.
-- Thang cỡ chữ (lớp trong `src/index.css`): `.h1` `clamp(2rem, 4vw, 2.75rem)` đậm 700; `.h2` 1.5rem → 1.875rem đậm 700 (`.section-title` = `.h2` màu `oss`); `.h3` 1.125rem → 1.25rem đậm 600; line-height tiêu đề 1.25 (không thấp hơn, vì dấu tiếng Việt).
+- Thang cỡ chữ (lớp trong `src/index.css`): `.h1` `clamp(2rem, 4vw, 2.75rem)` đậm 700; `.h2` 1.5rem → 1.875rem đậm 700 (`.section-title` = `.h2` màu `ink`, v0.25); `.h3` 1.125rem → 1.25rem đậm 600; line-height tiêu đề 1.25 (không thấp hơn, vì dấu tiếng Việt).
 - Font tiêu đề **đã chốt (v0.7): Bricolage Grotesque** (nạp cùng Be Vietnam Pro trong thẻ Google Fonts ở `index.html`), qua token `--font-display` trong `@theme`; tiêu đề đậm 700. Dùng cho h1/h2/h3, chữ O-S-S và khẩu hiệu trang chủ, số lớn (Con số ấn tượng, ô Kỷ lục), tên thẻ Hall of Fame (lớp `.font-display`). Chữ thường vẫn là Be Vietnam Pro.
 - Đầu trang dùng `PageHeader` (dòng chỉ đường, `h1`, 1 dòng mô tả, `actions`, `leading`) cho mọi trang cấp 1 và OSSPEDIA; tông `light` mặc định, `dark` **chỉ** ở Bảng vàng. Hồ sơ thí sinh giữ bố cục riêng nhưng `h1` dùng `.h1`.
 - Khoảng cách giữa các mục lớn: **2 mức** `.section` (`py-12 md:py-16`, mục thường) và `.section-band` (`py-16 md:py-24`, khối nền màu).

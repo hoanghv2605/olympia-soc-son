@@ -60,7 +60,7 @@ export function DocToc({ doc }: { doc: DocData }) {
   const toc = TOC_ITEMS(doc).filter((t) => (t.id === "vong-loai" ? doc.qualifying.length : t.id === "ban-ket" ? doc.semifinals.length : doc.final.results.length));
   if (!toc.length) return null;
   return (
-    <nav aria-label="Mục lục" className="mt-5 inline-block rounded-xl border border-oss/15 bg-white/75 px-5 py-4 text-[15px]">
+    <nav aria-label="Mục lục" className="mt-5 inline-block rounded-xl border border-oss/15 bg-surface/75 px-5 py-4 text-[15px]">
       <p className="text-sm font-semibold text-ink-soft">Mục lục</p>
       <ol className="mt-2 space-y-1">
         {toc.map((t, i) => (
@@ -198,16 +198,16 @@ export default function DocSections({ event, doc, award }: { event: SiteEvent; d
                                   src={eventParticipantPhoto(event, r)}
                                   seed={r.ossPerson ?? r.name}
                                   name={r.name}
-                                  className={`size-8 shrink-0 rounded-full ${onDark ? "ring-2 ring-white" : ""}`}
+                                  className={`size-8 shrink-0 rounded-full ${onDark ? "ring-2 ring-on-oss" : ""}`}
                                 />
                                 <div className="min-w-0 sm:min-w-[7.5rem]">
                                   {r.ossPerson && getPerson(r.ossPerson) ? (
-                                    <PersonLink id={r.ossPerson} className={onDark ? "font-bold !text-white decoration-white focus-visible:outline-white" : ""} />
+                                    <PersonLink id={r.ossPerson} className={onDark ? "font-bold !text-on-oss decoration-on-oss focus-visible:outline-on-oss" : ""} />
                                   ) : (
                                     <span className={onDark ? "font-bold" : "font-medium"}>{r.name}</span>
                                   )}
                                   {tone && <span className="sr-only">. {tone.label}</span>}
-                                  <span className={`block text-xs md:hidden ${onDark ? "text-white/80" : "text-ink-soft"}`}>
+                                  <span className={`block text-xs md:hidden ${onDark ? "text-on-oss/80" : "text-ink-soft"}`}>
                                     {r.class} - {schoolName(r.school)}
                                   </span>
                                   <SmallResult result={r.result} />
