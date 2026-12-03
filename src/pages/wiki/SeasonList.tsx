@@ -45,7 +45,7 @@ export default function SeasonList() {
           { label: "Các mùa giải" },
         ]}
         title="Các mùa Olympia Sóc Sơn"
-        description={`Quán quân, Á quân và Quý quân của ${seasons.length} mùa Olympia Sóc Sơn.`}
+        titleSize="lg"
       />
       <section className="mx-auto max-w-6xl px-5 pb-12 md:pb-16">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">

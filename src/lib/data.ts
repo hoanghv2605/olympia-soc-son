@@ -815,6 +815,15 @@ export function describeTitles(titles: Title[]) {
   });
 }
 
+/** Như `describeTitles` nhưng giữ loại danh hiệu (để chọn màu nhãn): mỗi loại một nhãn "Quán quân mùa 1, 2". */
+export function titleBadges(personId: string): { placement: Placement; text: string }[] {
+  const titles = titlesOf(personId);
+  return (Object.keys(PLACEMENT_LABEL) as Placement[]).flatMap((p) => {
+    const ss = titles.filter((t) => t.placement === p).map((t) => t.season);
+    return ss.length ? [{ placement: p, text: `${PLACEMENT_LABEL[p]} mùa ${ss.join(", ")}` }] : [];
+  });
+}
+
 // ===== Trường =====
 
 export interface SchoolStat {

@@ -16,20 +16,10 @@ import {
   schoolSeasonCount,
   schoolStat,
   seasonPath,
-  titlesOf,
+  titleBadges,
 } from "../../lib/data";
 import { usePageTitle } from "../../lib/hooks";
 import { medalOf, type Medal } from "../../lib/medal";
-import type { Placement } from "../../types";
-
-/** Danh hiệu của một người, mỗi loại một nhãn: "Quán quân mùa 1, 2". */
-function titleBadges(personId: string) {
-  const titles = titlesOf(personId);
-  return (Object.keys(PLACEMENT_LABEL) as Placement[]).flatMap((p) => {
-    const ss = titles.filter((t) => t.placement === p).map((t) => t.season);
-    return ss.length ? [{ placement: p, text: `${PLACEMENT_LABEL[p]} mùa ${ss.join(", ")}` }] : [];
-  });
-}
 
 interface Tile {
   label: string;

@@ -13,6 +13,7 @@ export default function EventList() {
           { label: "Sự kiện khác" },
         ]}
         title="Sự kiện khác"
+        titleSize="lg"
         description="Các sự kiện Olympia Sóc Sơn tổ chức, phối hợp tổ chức hoặc tham gia ngoài các mùa thi."
       />
       <section className="mx-auto max-w-6xl px-5 pb-12 md:pb-16">

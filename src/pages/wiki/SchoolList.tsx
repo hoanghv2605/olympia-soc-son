@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import PageHeader from "../../components/PageHeader";
 import SchoolBadge from "../../components/SchoolBadge";
-import { schoolPath, schoolStats, schoolsOverview, type SchoolStat } from "../../lib/data";
+import { schoolPath, schoolStats, type SchoolStat } from "../../lib/data";
 import { usePageTitle } from "../../lib/hooks";
 
 const MEDAL_CELLS = [
@@ -67,14 +67,9 @@ function SchoolCard({ stat }: { stat: SchoolStat }) {
 export default function SchoolList() {
   usePageTitle("Các trường · OSSPEDIA");
   const stats = schoolStats();
-  const overview = schoolsOverview();
   return (
     <>
-      <PageHeader
-        breadcrumb={[{ to: "/wiki", label: "OSSPEDIA" }, { label: "Trường" }]}
-        title="Các trường"
-        description={`${overview.people} thí sinh từ ${overview.schools} trường đã vào top 12 qua ${overview.seasons} mùa OSS.`}
-      />
+      <PageHeader breadcrumb={[{ to: "/wiki", label: "OSSPEDIA" }, { label: "Trường" }]} title="Các trường" titleSize="lg" />
       <section className="mx-auto max-w-6xl px-5 pb-12 md:pb-16">
         <ul className="space-y-3.5">
           {stats.map((s) => (
