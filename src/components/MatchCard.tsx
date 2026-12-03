@@ -45,11 +45,15 @@ export default function MatchCard({
   title,
   date,
   photo,
+  photoSide = "start",
   children,
   footer,
 }: {
   id?: string;
-  title: ReactNode;
+  /** `h3` trong ô; bỏ trống khi `h2` của mục đã là tên trận */
+  title?: ReactNode;
+  /** Ảnh bên trái (mặc định, trận đấu) hay bên phải (ảnh trao giải cạnh danh sách / bảng sự kiện) */
+  photoSide?: "start" | "end";
   /** Chữ ngày đã định dạng, vd "Ngày 18/10/2026" */
   date?: string;
   photo?: { src: string; caption: string };
@@ -58,12 +62,30 @@ export default function MatchCard({
 }) {
   return (
     <section id={id} className="section-anchor rounded-[20px] border border-line bg-surface p-5 md:p-[22px]">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h3 className="font-display text-[22px] leading-tight font-bold text-ink">{title}</h3>
-        {date && <p className="text-[15px] text-ink-muted">{date}</p>}
-      </div>
-      <div className={`mt-4 grid gap-[22px] ${photo ? "min-[1100px]:grid-cols-[minmax(0,0.8fr)_minmax(0,1.45fr)]" : ""}`}>
-        {photo && <ZoomPhoto src={photo.src} caption={photo.caption} className="aspect-[3/2] max-h-[440px] min-[1100px]:aspect-auto min-[1100px]:h-full min-[1100px]:max-h-none min-[1100px]:min-h-[220px]" />}
+      {(title || date) && (
+        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          {title && <h3 className="font-display text-[22px] leading-tight font-bold text-ink">{title}</h3>}
+          {date && <p className="text-[15px] text-ink-muted">{date}</p>}
+        </div>
+      )}
+      <div
+        className={`grid gap-[22px] ${
+          photo
+            ? photoSide === "end"
+              ? "min-[1100px]:grid-cols-[minmax(0,1.45fr)_minmax(0,0.8fr)]"
+              : "min-[1100px]:grid-cols-[minmax(0,0.8fr)_minmax(0,1.45fr)]"
+            : ""
+        }`}
+      >
+        {photo && (
+          <ZoomPhoto
+            src={photo.src}
+            caption={photo.caption}
+            className={`aspect-[3/2] max-h-[440px] min-[1100px]:aspect-auto min-[1100px]:h-full min-[1100px]:max-h-none min-[1100px]:min-h-[220px] ${
+              photoSide === "end" ? "order-last" : ""
+            }`}
+          />
+        )}
         <div className="min-w-0">{children}</div>
       </div>
       {footer}

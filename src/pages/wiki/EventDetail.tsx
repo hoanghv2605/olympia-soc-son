@@ -1,15 +1,19 @@
-import { Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import Markdown from "react-markdown";
 import { Link, useParams } from "react-router";
 import { PiImages } from "react-icons/pi";
-import AwardPhoto from "../../components/AwardPhoto";
-import DocSections, { DocToc } from "../../components/DocSections";
+import { HostLine, InfoCard } from "../../components/CompetitionSections";
+import DocSections, { docNavItems } from "../../components/DocSections";
+import EventCover from "../../components/EventCover";
+import MatchCard, { ZoomPhoto } from "../../components/MatchCard";
 import PageHeader from "../../components/PageHeader";
-import EventTypeChip from "../../components/EventTypeChip";
-import LegendPopover from "../../components/LegendPopover";
-import PersonPhoto from "../../components/PersonPhoto";
+import PageSwitcher, { type SwitchTile } from "../../components/PageSwitcher";
 import PersonLink from "../../components/PersonLink";
-import ResultBadge from "../../components/ResultBadge";
+import PersonPhoto from "../../components/PersonPhoto";
+import ScrollTable from "../../components/ScrollTable";
+import SectionHead from "../../components/SectionHead";
+import SectionNav from "../../components/SectionNav";
+import WinnerBand from "../../components/WinnerBand";
 import NotFound from "../NotFound";
 import {
   EVENT_RESULT_LABEL,
@@ -26,18 +30,19 @@ import {
   eventPath,
   eventResultMedal,
   eventTimeLabel,
+  events,
   getDoc,
   getEvent,
   getPerson,
   getSchool,
+  personPath,
 } from "../../lib/data";
 import { formatSchoolYear } from "../../lib/format";
-import { MEDAL_BADGE, MEDAL_ROW } from "../../lib/medal";
+import { MEDAL_BADGE } from "../../lib/medal";
 import type { EventParticipant, SiteEvent } from "../../types";
 import { usePageTitle } from "../../lib/hooks";
 
-const pillLink =
-  "rounded-full border border-oss/25 bg-surface/70 px-3.5 py-1.5 font-semibold text-oss hover:border-oss";
+const pillLink = "rounded-full border border-line-2 bg-surface/80 px-3.5 py-1.5 font-semibold text-oss hover:border-oss";
 
 /** Tên người chơi: link hồ sơ nếu có hồ sơ OSSPEDIA, còn lại là chữ thường. */
 function ParticipantName({ p, className = "" }: { p: EventParticipant; className?: string }) {
@@ -48,18 +53,29 @@ function schoolOf(p: EventParticipant) {
   return (p.school ? getSchool(p.school)?.name : undefined) ?? p.schoolName ?? "";
 }
 
-function EventNav({ id, spread = false, className = "" }: { id: string; spread?: boolean; className?: string }) {
+/** "lớp - trường" (bỏ phần trống) */
+function classSchool(p: EventParticipant) {
+  return [p.class, schoolOf(p)].filter(Boolean).join(" - ");
+}
+
+/** "Ngày 01/03/2026" hoặc "Ngày 19/05/2024 – 25/05/2024"; undefined nếu chưa có ngày. */
+function dayText(e: SiteEvent) {
+  const d = eventDateLabel(e);
+  return d ? `Ngày ${d}` : undefined;
+}
+
+/** Nút chuyển sự kiện trên đầu trang. */
+function EventNav({ id }: { id: string }) {
   const { prev, next } = eventNeighbors(id);
   return (
-    <nav aria-label="Chuyển sự kiện" className={`flex items-center gap-2 text-sm ${className}`}>
-      {spread && !prev && <span />}
+    <nav aria-label="Chuyển sự kiện" className="flex items-center gap-2 text-sm">
       {prev && (
-        <Link to={eventPath(prev.id)} title={prev.name} className={pillLink}>
+        <Link to={eventPath(prev.id)} className={pillLink}>
           ‹ Sự kiện trước
         </Link>
       )}
       {next && (
-        <Link to={eventPath(next.id)} title={next.name} className={pillLink}>
+        <Link to={eventPath(next.id)} className={pillLink}>
           Sự kiện sau ›
         </Link>
       )}
@@ -67,15 +83,45 @@ function EventNav({ id, spread = false, className = "" }: { id: string; spread?:
   );
 }
 
-/** Chú thích màu dòng (nút ⓘ): Giải Nhất / Nhì / Ba. */
-function ResultLegend() {
+/** Ô "Tất cả sự kiện khác": "{n} sự kiện từ năm {năm}" (tự tính). */
+function allEventsTile(kicker: string, arrow?: "prev"): SwitchTile {
+  return {
+    to: "/wiki/su-kien",
+    kicker,
+    title: "Tất cả sự kiện khác",
+    sub: `${events.length} sự kiện từ năm ${Math.min(...events.map((e) => e.year))}`,
+    arrow,
+  };
+}
+
+/** Ô chuyển sự kiện cuối trang (v0.26). */
+function EventSwitcher({ id }: { id: string }) {
+  const { prev, next } = eventNeighbors(id);
+  const tile = (e: SiteEvent, kicker: string, arrow: "prev" | "next"): SwitchTile => ({
+    to: eventPath(e.id),
+    kicker,
+    title: e.name,
+    cover: <EventCover type={e.type} index={e.stt} src={eventImage(e.id)} square />,
+    arrow,
+  });
+  return (
+    <PageSwitcher
+      label="Chuyển sự kiện"
+      left={prev ? tile(prev, "Sự kiện trước", "prev") : allEventsTile("Đây là sự kiện đầu tiên", "prev")}
+      right={next ? tile(next, "Sự kiện sau", "next") : allEventsTile("Đây là sự kiện mới nhất")}
+    />
+  );
+}
+
+/** Chú thích màu (nút ⓘ): Giải Nhất / Nhì / Ba. */
+function ResultLegendBody() {
   const legend = [
     { medal: "gold", label: EVENT_RESULT_LABEL["giai-nhat"] },
     { medal: "silver", label: EVENT_RESULT_LABEL["giai-nhi"] },
     { medal: "bronze", label: EVENT_RESULT_LABEL["giai-ba"] },
   ] as const;
   return (
-    <LegendPopover label="Chú thích bảng kết quả">
+    <>
       <ul className="space-y-2">
         {legend.map((it) => (
           <li key={it.medal} className="flex items-center gap-2">
@@ -85,149 +131,172 @@ function ResultLegend() {
         ))}
       </ul>
       <p className="mt-3 text-xs text-ink-soft">Thứ tự theo vị trí đứng của thí sinh trong trận.</p>
-    </LegendPopover>
+    </>
+  );
+}
+const resultLegend = { label: "Chú thích bảng kết quả", body: <ResultLegendBody /> };
+
+/**
+ * Danh sách người chơi một trận (thứ tự đứng trên sân khấu), mỗi người một hàng bo 14px:
+ * Giải Nhất / Nhì / Ba tô `--fill-*` (`.medal-row`); còn lại nền `surface-2`. Dòng phụ "**Kết quả** · lớp - trường".
+ */
+function ParticipantList({ event, list }: { event: SiteEvent; list: EventParticipant[] }) {
+  return (
+    <ul className="flex flex-col gap-2.5">
+      {list.map((p) => {
+        const medal = eventResultMedal(p.result) ?? undefined;
+        const sub = classSchool(p);
+        return (
+          <li
+            key={p.name}
+            className={`flex items-center gap-3 rounded-[14px] border px-3.5 py-2.5 ${medal ? "medal-row on-light" : "border-line bg-surface-2 text-ink"}`}
+            data-medal={medal}
+            style={medal ? { borderColor: `var(--fill-${medal}-line)` } : undefined}
+          >
+            <PersonPhoto
+              decorative
+              src={eventParticipantPhoto(event, p)}
+              seed={p.person ?? p.name}
+              name={p.name}
+              className="size-10 shrink-0 rounded-full ring-2 ring-white"
+            />
+            <span className="min-w-0">
+              <ParticipantName p={p} className="block font-semibold" />
+              <span className="block text-[13px]">
+                {p.result && <strong className="font-bold">{EVENT_RESULT_LABEL[p.result]}</strong>}
+                {p.result && sub && " · "}
+                <span className={medal ? "" : "text-ink-muted"}>{sub}</span>
+              </span>
+            </span>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
-/** Bảng một trận: Thí sinh (ảnh tròn), Lớp, Trường; màu dòng theo `result`; thứ tự = vị trí đứng. */
-function MatchTableEvent({ event, list }: { event: SiteEvent; list: EventParticipant[] }) {
+/** "xep-hang": nhiều trận → lưới ô (tối đa 3 cột từ 1000px); 1 trận → `h2` là tên trận, danh sách | ảnh trao giải. */
+function RankingSection({ event, award }: { event: SiteEvent; award?: { src: string; caption: string } }) {
+  const list = event.matches ?? [];
+  if (!list.length) return null;
+  if (list.length === 1) {
+    return (
+      <section id="ket-qua" className="section-anchor">
+        <SectionHead title={list[0].title} legend={resultLegend} date={dayText(event)} />
+        <div className="mt-5">
+          <MatchCard photo={award} photoSide="end">
+            <ParticipantList event={event} list={list[0].participants} />
+          </MatchCard>
+        </div>
+      </section>
+    );
+  }
   return (
-    <div className="mt-4 overflow-x-auto">
-      <table className="data-table is-fit sm:min-w-[36rem]">
-        <thead>
-          <tr>
-            <th scope="col" className="sticky-start">
-              Thí sinh
-            </th>
-            <th scope="col" className="col-class">
-              Lớp
-            </th>
-            <th scope="col">Trường</th>
-            <th scope="col" className="hidden sm:table-cell">
-              Kết quả
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {list.map((p) => {
-            const medal = eventResultMedal(p.result);
-            return (
-              <tr key={p.name} className={medal ? MEDAL_ROW[medal] : undefined} data-tone={medal ? "medal" : undefined}>
-                <td className="sticky-start">
-                  <div className="flex items-center gap-2.5">
-                    <PersonPhoto
-                      decorative
-                      src={eventParticipantPhoto(event, p)}
-                      seed={p.person ?? p.name}
-                      name={p.name}
-                      className="size-8 shrink-0 rounded-full"
-                    />
-                    <div className="min-w-0 sm:min-w-[7.5rem]">
-                      <ParticipantName p={p} />
-                      {/* Dưới 640px: kết quả ngay dưới tên (cột Kết quả bị ẩn bằng display:none nên chỉ đọc một lần) */}
-                      {p.result && (
-                        <div className="mt-1 sm:hidden">
-                          <ResultBadge medal={medal} size="sm">
-                            {EVENT_RESULT_LABEL[p.result]}
-                          </ResultBadge>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </td>
-                <td>{p.class ?? "–"}</td>
-                <td>{schoolOf(p) || "–"}</td>
-                <td className="hidden sm:table-cell">{p.result ? <ResultBadge medal={medal}>{EVENT_RESULT_LABEL[p.result]}</ResultBadge> : "–"}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+    <section id="ket-qua" className="section-anchor">
+      <SectionHead title="Các trận giao hữu" legend={resultLegend} date={dayText(event)} />
+      <div className={`mt-5 grid gap-5 ${list.length === 2 ? "min-[1000px]:grid-cols-2" : "min-[1000px]:grid-cols-3"}`}>
+        {list.map((m) => (
+          <section key={m.title} className="rounded-[20px] border border-line bg-surface p-5">
+            <h3 className="mb-4 font-display text-[22px] leading-tight font-bold text-ink">{m.title}</h3>
+            <ParticipantList event={event} list={m.participants} />
+          </section>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** "doi": bảng Đội | Kết quả (thứ tự trong file, hàng tô theo kết quả), ảnh trao giải bên phải; không hiện thành viên. */
+function TeamsSection({ event, award }: { event: SiteEvent; award?: { src: string; caption: string } }) {
+  const list = event.teams ?? [];
+  if (!list.length) return null;
+  return (
+    <section id="ket-qua" className="section-anchor">
+      <SectionHead title={event.sectionTitle ?? "Kết quả"} legend={resultLegend} date={dayText(event)} />
+      <div className="mt-5">
+        <MatchCard photo={award} photoSide="end">
+          <ScrollTable>
+            <table className="card-table is-medal">
+              <thead>
+                <tr>
+                  <th scope="col">Đội</th>
+                  <th scope="col" className="text-right">
+                    Kết quả
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {list.map((t) => {
+                  const medal = eventResultMedal(t.result) ?? undefined;
+                  return (
+                    <tr key={t.name} className={medal ? "medal-row on-light" : undefined} data-medal={medal} data-tone={medal ? "medal" : undefined}>
+                      <td className="py-3 font-semibold">{t.name}</td>
+                      <td className="py-3 text-right font-bold whitespace-nowrap">{EVENT_RESULT_LABEL[t.result]}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </ScrollTable>
+        </MatchCard>
+      </div>
+    </section>
+  );
+}
+
+/** Ảnh trao giải đứng riêng (sự kiện không có phần riêng, hoặc dưới lưới người chơi): trong ô, rộng tối đa 760px. */
+function AwardBox({ award }: { award: { src: string; caption: string } }) {
+  return (
+    <div className="max-w-[760px] rounded-[20px] border border-line bg-surface p-3">
+      <ZoomPhoto src={award.src} caption={award.caption} className="aspect-[3/2]" />
     </div>
   );
 }
 
-/** Phần riêng "xep-hang": mỗi trận một bảng. 1 trận: h2 = tên trận; nhiều trận: h2 "Các trận giao hữu", mỗi trận một h3. */
-function RankingSection({ event }: { event: SiteEvent }) {
-  const list = event.matches ?? [];
-  if (!list.length) return null;
-  const single = list.length === 1;
-  return (
-    <section className="mt-12 md:mt-16">
-      <div className="relative flex items-center gap-1">
-        <h2 className="h2 text-ink">{single ? list[0].title : "Các trận giao hữu"}</h2>
-        <ResultLegend />
-      </div>
-      {list.map((m) => (
-        <div key={m.title} className={single ? "" : "mt-6"}>
-          {!single && <h3 className="h3 text-ink">{m.title}</h3>}
-          <MatchTableEvent event={event} list={m.participants} />
-        </div>
-      ))}
-    </section>
-  );
-}
-
-/** Phần riêng "doi": bảng 2 cột Đội, Kết quả theo thứ tự trong file; không hiện thành viên. */
-function TeamsSection({ event }: { event: SiteEvent }) {
-  const list = event.teams ?? [];
-  if (!list.length) return null;
-  return (
-    <section className="mt-12 md:mt-16">
-      <div className="relative flex items-center gap-1">
-        <h2 className="h2 text-ink">{event.sectionTitle ?? "Kết quả"}</h2>
-        <ResultLegend />
-      </div>
-      <div className="mt-4 overflow-x-auto">
-        <table className="data-table min-w-[22rem]">
-          <thead>
-            <tr>
-              <th scope="col" className="sticky-start">
-                Đội
-              </th>
-              <th scope="col">Kết quả</th>
-            </tr>
-          </thead>
-          <tbody>
-            {list.map((t) => {
-              const medal = eventResultMedal(t.result);
-              return (
-                <tr key={t.name} className={medal ? MEDAL_ROW[medal] : undefined} data-tone={medal ? "medal" : undefined}>
-                  <td className="sticky-start font-semibold">{t.name}</td>
-                  <td>{EVENT_RESULT_LABEL[t.result]}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-    </section>
-  );
-}
-
-/** Phần riêng "nguoi-choi": lưới thẻ gọn (ảnh 3:4, tên, ghi chú). */
-function PlayersSection({ event }: { event: SiteEvent }) {
+/** "nguoi-choi": lưới thẻ 4 / 2 cột (ảnh 3:4, tên, lớp - trường, kết quả), ảnh trao giải dưới lưới. */
+function PlayersSection({ event, award }: { event: SiteEvent; award?: { src: string; caption: string } }) {
   const list = event.participants ?? [];
   return (
-    <section className="mt-12 md:mt-16">
-      <h2 className="h2 text-ink">{event.sectionTitle ?? "Người chơi"}</h2>
-      <ul className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5">
+    <section id="ket-qua" className="section-anchor">
+      <SectionHead title={event.sectionTitle ?? "Người chơi"} date={dayText(event)} />
+      <ul className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5">
         {list.map((p) => (
-          <li key={p.name} className="overflow-hidden rounded-2xl border border-oss/15 bg-surface/80">
-            <PersonPhoto
-              src={eventParticipantPhoto(event, p)}
-              seed={p.person ?? p.name}
-              name={p.name}
-              className="aspect-[3/4] w-full"
-            />
-            <div className="p-3.5">
-              <ParticipantName p={p} className="font-semibold" />
-              {p.note && <p className="mt-1 text-sm text-ink-soft">{p.note}</p>}
+          <li key={p.name} className="rounded-[20px] border border-line bg-surface p-3">
+            <PersonPhoto src={eventParticipantPhoto(event, p)} seed={p.person ?? p.name} name={p.name} className="aspect-[3/4] w-full rounded-[14px]" />
+            <div className="px-1 pt-3 pb-1">
+              <ParticipantName p={p} className="font-semibold text-oss" />
+              {classSchool(p) && <p className="mt-0.5 text-[13px] text-ink-muted">{classSchool(p)}</p>}
+              {p.result && <p className="mt-1 text-sm font-semibold text-ink">{EVENT_RESULT_LABEL[p.result]}</p>}
+              {p.note && <p className="mt-0.5 text-sm text-ink-soft">{p.note}</p>}
             </div>
           </li>
         ))}
       </ul>
+      {award && (
+        <div className="mt-5">
+          <AwardBox award={award} />
+        </div>
+      )}
     </section>
+  );
+}
+
+/** Người thắng của sự kiện thường (`winner`): tìm dòng tham gia để lấy lớp, trường, ảnh tại sự kiện. */
+function winnerBand(event: SiteEvent) {
+  const w = event.winner;
+  if (!w) return undefined;
+  const pool = [...(event.matches ?? []).flatMap((m) => m.participants), ...(event.participants ?? [])];
+  const entry = pool.find((p) => (w.person ? p.person === w.person : p.name === w.name));
+  const sub = entry && classSchool(entry);
+  return (
+    <WinnerBand
+      label={w.label}
+      name={w.name}
+      detail={sub ? (entry?.class ? `Lớp ${entry.class} · ${schoolOf(entry)}` : sub) : undefined}
+      to={w.person && getPerson(w.person) ? personPath(w.person) : undefined}
+      photo={eventParticipantPhoto(event, entry ?? { name: w.name, person: w.person })}
+      seed={w.person ?? w.name}
+    />
   );
 }
 
@@ -240,36 +309,22 @@ export default function EventDetail() {
   const photos = eventLibraryCount(event.id);
   const doc = getDoc(event);
   const award = eventAwardPhoto(event);
-  const awardEl = award && <AwardPhoto src={award.src} caption={award.caption} />;
 
-  // Quán quân: sự kiện dạng mùa thi lấy từ Chung kết; còn lại là `winner` trong events.json
-  const winner =
+  // Dải người thắng: sự kiện dạng mùa thi lấy Quán quân từ Chung kết; còn lại là `winner` trong events.json
+  const band =
     event.format === "mua-thi"
-      ? docChampions(event).length
-        ? {
-            label: "Quán quân",
-            value: (
-              <>
-                {docChampions(event).map((c) => (
-                  <span key={c.name} className="block">
-                    {c.ossPerson && getPerson(c.ossPerson) ? <PersonLink id={c.ossPerson} className="font-semibold" /> : c.name}
-                  </span>
-                ))}
-              </>
-            ),
-          }
-        : undefined
-      : event.winner
-        ? {
-            label: event.winner.label,
-            value:
-              event.winner.person && getPerson(event.winner.person) ? (
-                <PersonLink id={event.winner.person} className="font-semibold" />
-              ) : (
-                event.winner.name
-              ),
-          }
-        : undefined;
+      ? docChampions(event).map((c) => (
+          <WinnerBand
+            key={c.name}
+            label="Quán quân"
+            name={c.name}
+            detail={`Lớp ${c.class} · ${getSchool(c.school)?.name ?? c.school}`}
+            to={c.ossPerson && getPerson(c.ossPerson) ? personPath(c.ossPerson) : undefined}
+            photo={eventParticipantPhoto(event, c)}
+            seed={c.ossPerson ?? c.name}
+          />
+        ))
+      : winnerBand(event);
 
   // Khung thông tin: dòng nào không có dữ liệu thì ẩn
   const time = eventDateLabel(event);
@@ -282,9 +337,27 @@ export default function EventDetail() {
     ...(event.scope ? [{ label: "Phạm vi", value: event.scope }] : []),
     ...(event.organizer ? [{ label: "Đơn vị tổ chức", value: event.organizer }] : []),
     ...(event.role ? [{ label: "Vai trò của OSS", value: EVENT_ROLE_LABEL[event.role] }] : []),
-    ...(event.hosts?.length ? [{ label: "Dẫn chương trình", value: event.hosts.join(", ") }] : []),
-    ...(winner ? [winner] : []),
+    ...(event.hosts?.length
+      ? [
+          {
+            label: "Dẫn chương trình",
+            value: (
+              <ul className="space-y-1">
+                {event.hosts.map((h) => (
+                  <li key={h}>
+                    <HostLine text={h} />
+                  </li>
+                ))}
+              </ul>
+            ),
+          },
+        ]
+      : []),
   ];
+
+  // Thanh mục lục: chỉ hiện khi đủ 3 mục (hiện chỉ DOC3, DOC4)
+  const navItems = doc ? docNavItems(doc) : [{ id: "tong-quan", label: "Tổng quan" }];
+  const description = [eventTimeLabel(event), time && `Ngày ${time}`].filter(Boolean).join(" · ");
 
   return (
     <>
@@ -295,10 +368,11 @@ export default function EventDetail() {
           { label: event.name },
         ]}
         title={event.name}
+        titleSize="lg"
         description={
           <span className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <EventTypeChip type={event.type} />
-            <span>{eventTimeLabel(event)}</span>
+            <span className="inline-flex items-center rounded-full bg-oss-soft px-3 py-0.5 text-sm font-semibold text-oss">{EVENT_TYPE_LABEL[event.type]}</span>
+            <span>{description}</span>
           </span>
         }
         actions={
@@ -306,10 +380,10 @@ export default function EventDetail() {
             {photos > 0 && (
               <Link
                 to={eventLibraryPath(event.id)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-oss/25 bg-surface/70 px-3.5 py-1.5 text-sm font-semibold text-oss hover:border-oss"
+                className="inline-flex items-center gap-1.5 rounded-full border border-line-2 bg-surface/80 px-3.5 py-1.5 text-sm font-semibold text-oss hover:border-oss"
               >
                 <PiImages className="size-4" aria-hidden />
-                Thư viện ảnh
+                Thư viện ảnh ({photos})
               </Link>
             )}
             <EventNav id={event.id} />
@@ -317,43 +391,24 @@ export default function EventDetail() {
         }
         backdrop={eventImage(event.id)}
       />
-      <article className="mx-auto max-w-6xl px-5 pb-12 md:pb-16">
-        <div className="grid items-start gap-10 md:grid-cols-[minmax(0,1fr)_18rem]">
-          <div className="min-w-0 text-[17px] leading-relaxed">
-            {/* Sự kiện dạng mùa thi: phần giới thiệu là lời mở đầu (như trang mùa OSS), không có tiêu đề */}
-            {event.format !== "mua-thi" && <h2 className="h2 text-ink">Giới thiệu</h2>}
-            {event.intro ? (
-              <div className={`${event.format !== "mua-thi" ? "mt-3 " : ""}space-y-4`}>
-                <Markdown>{event.intro}</Markdown>
-              </div>
-            ) : (
-              <p className="mt-3 text-ink-soft">Thông tin về sự kiện đang được cập nhật.</p>
-            )}
-            {event.format === "mua-thi" && doc && <DocToc doc={doc} />}
+      <SectionNav items={navItems} />
+      <article className="mx-auto flex max-w-6xl flex-col gap-12 px-5 pt-8 pb-12 md:gap-16 md:pt-10 md:pb-16">
+        <section id="tong-quan" aria-label="Tổng quan" className="section-anchor grid items-start gap-8 md:grid-cols-[minmax(0,1fr)_360px] md:gap-10">
+          <div className="text-pretty-p min-w-0 space-y-4 text-[17px] leading-[1.75]">
+            {event.intro ? <Markdown>{event.intro}</Markdown> : <p className="text-ink-soft">Thông tin về sự kiện đang được cập nhật.</p>}
           </div>
+          <InfoCard band={Array.isArray(band) ? (band.length ? band : undefined) : band} rows={rows} />
+        </section>
 
-          {/* Điện thoại: khung thông tin ở trên; máy tính: bên phải */}
-          <aside className="infobox order-first md:order-last" aria-label="Thông tin nhanh">
-            <dl>
-              {rows.map((r) => (
-                <Fragment key={r.label}>
-                  <dt>{r.label}</dt>
-                  <dd>{r.value}</dd>
-                </Fragment>
-              ))}
-            </dl>
-          </aside>
-        </div>
+        {event.format === "xep-hang" && <RankingSection event={event} award={event.matches?.length === 1 ? award : undefined} />}
+        {event.format === "doi" && <TeamsSection event={event} award={award} />}
+        {event.format === "nguoi-choi" && <PlayersSection event={event} award={award} />}
+        {event.format === "mua-thi" && doc && <DocSections event={event} doc={doc} award={award} />}
 
-        {event.format === "xep-hang" && <RankingSection event={event} />}
-        {event.format === "doi" && <TeamsSection event={event} />}
-        {event.format === "nguoi-choi" && <PlayersSection event={event} />}
-        {event.format === "mua-thi" && doc && <DocSections event={event} doc={doc} award={awardEl} />}
+        {/* Không có phần riêng (hoặc nhiều trận giao hữu): ảnh trao giải trong ô sau Tổng quan */}
+        {(event.format === null || (event.format === "xep-hang" && (event.matches?.length ?? 0) !== 1)) && award && <AwardBox award={award} />}
 
-        {/* Ảnh trao giải: sau phần riêng của sự kiện (hoặc sau Giới thiệu nếu không có phần riêng); dạng mùa thi nằm sau bảng Chung kết */}
-        {event.format !== "mua-thi" && awardEl && <div className="mt-12 md:mt-16">{awardEl}</div>}
-
-        <EventNav id={event.id} spread className="mt-12 justify-between border-t border-oss/15 pt-6 md:mt-16" />
+        <EventSwitcher id={event.id} />
       </article>
     </>
   );

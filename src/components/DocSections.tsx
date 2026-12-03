@@ -1,33 +1,41 @@
 import type { ReactNode } from "react";
-import LegendPopover from "./LegendPopover";
+import MatchCard from "./MatchCard";
 import { SEMI_TONE } from "./MatchTable";
 import PersonLink from "./PersonLink";
 import PersonPhoto from "./PersonPhoto";
-import ResultBadge from "./ResultBadge";
+import ScrollTable from "./ScrollTable";
+import SectionHead from "./SectionHead";
 import { EVENT_RESULT_LABEL, eventParticipantPhoto, eventResultMedal, getPerson, schoolName } from "../lib/data";
-import { useMatchLink } from "../lib/deepLink";
-import { formatScoreVi } from "../lib/format";
-import { MEDAL_BADGE, MEDAL_ROW } from "../lib/medal";
-import type { DocData, DocResult, EventResult, SiteEvent } from "../types";
+import { formatDate, formatScoreVi } from "../lib/format";
+import { MEDAL_BADGE } from "../lib/medal";
+import type { DocData, DocResult, SiteEvent } from "../types";
+
+const dayLabel = (date?: string | null) => (date ? `Ngày ${formatDate(date)}` : undefined);
 
 /** Tên thí sinh: link hồ sơ nếu có `ossPerson` và người đó có hồ sơ OSSPEDIA, còn lại chữ thường. */
-function DocName({ p }: { p: { name: string; ossPerson?: string } }) {
-  return p.ossPerson && getPerson(p.ossPerson) ? <PersonLink id={p.ossPerson} /> : <span className="font-medium">{p.name}</span>;
-}
-
-/** Dưới 640px: kết quả ngay dưới tên (cột Kết quả bị ẩn bằng display:none nên kết quả chỉ được đọc một lần). */
-function SmallResult({ result }: { result: EventResult }) {
-  return (
-    <div className="mt-1 sm:hidden">
-      <ResultBadge medal={eventResultMedal(result)} size="sm">
-        {EVENT_RESULT_LABEL[result]}
-      </ResultBadge>
-    </div>
+function DocName({ p, className = "" }: { p: { name: string; ossPerson?: string }; className?: string }) {
+  return p.ossPerson && getPerson(p.ossPerson) ? (
+    <PersonLink id={p.ossPerson} className={`font-semibold ${className}`} />
+  ) : (
+    <span className={`font-semibold ${className}`}>{p.name}</span>
   );
 }
 
-/** Ô "Thí sinh": ảnh tròn nhỏ + tên; điện thoại thêm dòng "lớp - trường" (cột Lớp, Trường bị ẩn). */
-function PersonCell({ event, p }: { event: SiteEvent; p: { name: string; class: string; school: string; ossPerson?: string; result?: EventResult } }) {
+/** Ô "Thí sinh": ảnh tròn 36px + tên; dòng phụ "lớp - trường" (luôn hiện nếu `sub`, nếu không chỉ dưới md). */
+function PersonCell({
+  event,
+  p,
+  ring,
+  onDark = false,
+  sub = "always",
+}: {
+  event: SiteEvent;
+  p: { name: string; class: string; school: string; ossPerson?: string };
+  ring?: "on-oss" | "white";
+  onDark?: boolean;
+  /** "always": dòng phụ luôn hiện; "mobile": chỉ dưới md (bảng có cột Lớp, Trường) */
+  sub?: "always" | "mobile";
+}) {
   return (
     <div className="flex items-center gap-2.5">
       <PersonPhoto
@@ -35,156 +43,153 @@ function PersonCell({ event, p }: { event: SiteEvent; p: { name: string; class: 
         src={eventParticipantPhoto(event, p)}
         seed={p.ossPerson ?? p.name}
         name={p.name}
-        className="size-8 shrink-0 rounded-full"
+        className={`size-9 shrink-0 rounded-full ${ring === "on-oss" ? "ring-2 ring-on-oss" : ring === "white" ? "ring-2 ring-white" : ""}`}
       />
-      <div className="min-w-0 sm:min-w-[7.5rem]">
-        <DocName p={p} />
-        <span className="block text-xs text-ink-soft md:hidden">
+      <div className="min-w-[8rem] whitespace-nowrap md:whitespace-normal">
+        <DocName p={p} className={onDark ? "!font-bold !text-on-oss decoration-on-oss focus-visible:outline-on-oss" : ""} />
+        <span className={`block text-[13px] ${sub === "mobile" ? "md:hidden" : ""} ${onDark ? "text-on-oss/80" : "text-ink-muted"}`}>
           {p.class} - {schoolName(p.school)}
         </span>
-        {p.result && <SmallResult result={p.result} />}
       </div>
     </div>
   );
 }
 
-const TOC_ITEMS = (doc: DocData) => [
-  { id: "vong-loai", label: "Vòng loại", children: [] as { id: string; label: string }[] },
-  { id: "ban-ket", label: "Vòng Bán kết", children: doc.semifinals.map((m) => ({ id: `ban-ket-${m.no}`, label: `Bán kết ${m.no}` })) },
-  { id: "chung-ket", label: "Trận Chung kết", children: [] },
-];
-
-/** Mục lục như trang mùa OSS: Vòng loại, Vòng Bán kết (Bán kết 1–3), Trận Chung kết. */
-export function DocToc({ doc }: { doc: DocData }) {
-  const goTo = useMatchLink();
-  const toc = TOC_ITEMS(doc).filter((t) => (t.id === "vong-loai" ? doc.qualifying.length : t.id === "ban-ket" ? doc.semifinals.length : doc.final.results.length));
-  if (!toc.length) return null;
+/** Chú thích ⓘ của Bán kết DOC: Nhất trận / Nhì cao điểm nhất. */
+function SemiLegend() {
   return (
-    <nav aria-label="Mục lục" className="mt-5 inline-block rounded-xl border border-oss/15 bg-surface/75 px-5 py-4 text-[15px]">
-      <p className="text-sm font-semibold text-ink-soft">Mục lục</p>
-      <ol className="mt-2 space-y-1">
-        {toc.map((t, i) => (
-          <li key={t.id}>
-            <button type="button" onClick={() => goTo(t.id)} className="text-left text-oss hover:underline">
-              {i + 1}. {t.label}
-            </button>
-            {t.children.length > 0 && (
-              <ol className="mt-1 space-y-1 pl-5">
-                {t.children.map((c, j) => (
-                  <li key={c.id}>
-                    <button type="button" onClick={() => goTo(c.id)} className="text-left text-oss hover:underline">
-                      {i + 1}.{j + 1}. {c.label}
-                    </button>
-                  </li>
-                ))}
-              </ol>
-            )}
+    <>
+      <ul className="space-y-2">
+        {Object.values(SEMI_TONE).map((t) => (
+          <li key={t.label} className="flex items-center gap-2">
+            <span className={`size-4 shrink-0 rounded-sm ${t.swatch}`} aria-hidden />
+            {t.label}
           </li>
         ))}
-      </ol>
-    </nav>
+      </ul>
+      <p className="mt-3 text-xs text-ink-soft">Thứ tự theo vị trí đứng của thí sinh trong trận.</p>
+    </>
   );
 }
 
-const resultHeads = (
-  <>
-    <th scope="col" className="sticky-start">
-      Thí sinh
-    </th>
-    <th scope="col" className="hidden md:table-cell">
-      Lớp
-    </th>
-    <th scope="col" className="hidden md:table-cell">
-      Trường
-    </th>
-    <th scope="col" className="hidden sm:table-cell">
-      Kết quả
-    </th>
-  </>
-);
+/** Chú thích ⓘ của Chung kết DOC: vàng / bạc / đồng. */
+function FinalLegend() {
+  const items = [
+    { medal: "gold", label: EVENT_RESULT_LABEL["quan-quan"] },
+    { medal: "silver", label: EVENT_RESULT_LABEL["a-quan"] },
+    { medal: "bronze", label: EVENT_RESULT_LABEL["quy-quan"] },
+  ] as const;
+  return (
+    <>
+      <ul className="space-y-2">
+        {items.map((it) => (
+          <li key={it.medal} className="flex items-center gap-2">
+            <span className={`size-4 shrink-0 rounded-sm border ${MEDAL_BADGE[it.medal]}`} aria-hidden />
+            {it.label}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-xs text-ink-soft">Thứ tự theo vị trí đứng của thí sinh trong trận.</p>
+    </>
+  );
+}
+
+/** Mục lục của trang DOC (Tổng quan · Vòng loại · Bán kết · Chung kết), bỏ mục không có dữ liệu. */
+export function docNavItems(doc: DocData) {
+  return [
+    { id: "tong-quan", label: "Tổng quan" },
+    ...(doc.qualifying.length ? [{ id: "vong-loai", label: "Vòng loại" }] : []),
+    ...(doc.semifinals.length ? [{ id: "ban-ket", label: "Bán kết" }] : []),
+    ...(doc.final.results.length ? [{ id: "chung-ket", label: "Chung kết" }] : []),
+  ];
+}
 
 /**
- * Các phần thi của sự kiện dạng mùa thi (DOC3, DOC4) như trang mùa OSS: Vòng loại, Vòng Bán kết (3 trận), Trận Chung kết,
- * rồi ảnh trao giải. Không có điểm Bán kết / Chung kết nên không có biểu đồ; người vào Chung kết được tô nổi bật ở Bán kết.
+ * Các phần thi của sự kiện dạng mùa thi (DOC3, DOC4) như trang mùa OSS (v0.26): Vòng loại (bảng thường, điểm kiểu 62,5),
+ * Vòng Bán kết (mỗi trận một `MatchCard`, chỉ cột Kết quả, người vào Chung kết tô theo `SEMI_TONE`),
+ * Trận Chung kết (bảng huy chương, ảnh trao giải bên cạnh). Không có điểm Bán kết / Chung kết nên không có biểu đồ.
  */
-export default function DocSections({ event, doc, award }: { event: SiteEvent; doc: DocData; award?: ReactNode }) {
+export default function DocSections({ event, doc, award }: { event: SiteEvent; doc: DocData; award?: { src: string; caption: string } }) {
   // Người vào Chung kết: người Nhất mỗi trận + người Nhì cao nhất (xác định bằng việc có tên trong Chung kết)
   const finalists = new Set(doc.final.results.map((r) => r.name));
   const semiTone = (r: DocResult) => {
     if (!finalists.has(r.name)) return undefined;
     return r.result === "giai-nhat" ? SEMI_TONE.winner : SEMI_TONE.bestSecond;
   };
+  const semiDates = new Set(doc.semifinals.map((m) => m.date ?? ""));
+  const semiSameDay = semiDates.size === 1 && !semiDates.has("");
+
+  const resultHead: ReactNode = (
+    <tr>
+      <th scope="col" className="sticky-start">
+        Thí sinh
+      </th>
+      <th scope="col" className="sticky-end text-right">
+        Kết quả
+      </th>
+    </tr>
+  );
 
   return (
     <>
       {doc.qualifying.length > 0 && (
-        <section id="vong-loai" className="mt-12 scroll-mt-24 md:mt-16">
-          <h2 className="h2 text-ink">Vòng loại</h2>
-          <p className="mt-2 max-w-[70ch] text-ink-soft">{doc.qualifying.length} thí sinh có kết quả cao nhất vào vòng Bán kết.</p>
-          <div className="mt-4 overflow-x-auto">
-            <table className="data-table md:min-w-[36rem]">
-              <thead>
-                <tr>
-                  <th scope="col" className="num">
-                    Hạng
-                  </th>
-                  <th scope="col" className="sticky-start">
-                    Thí sinh
-                  </th>
-                  <th scope="col" className="hidden md:table-cell">
-                    Lớp
-                  </th>
-                  <th scope="col" className="hidden md:table-cell">
-                    Trường
-                  </th>
-                  <th scope="col" className="num text-right">
-                    Điểm
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {doc.qualifying.map((q) => (
-                  <tr key={q.name}>
-                    <td className="num">{q.rank}</td>
-                    <td className="sticky-start">
-                      <PersonCell event={event} p={q} />
-                    </td>
-                    <td className="hidden md:table-cell">{q.class}</td>
-                    <td className="hidden md:table-cell">{schoolName(q.school)}</td>
-                    <td className="num text-right font-semibold">{formatScoreVi(q.score)}</td>
+        <section id="vong-loai" className="section-anchor">
+          <SectionHead title="Vòng loại" date={dayLabel(doc.qualifyingDate)} />
+          <p className="text-pretty mt-3 max-w-[820px] text-ink-soft">{doc.qualifying.length} thí sinh có kết quả cao nhất vào vòng Bán kết.</p>
+          <div className="table-box mt-5">
+            <ScrollTable>
+              <table className="card-table md:min-w-[36rem]">
+                <thead>
+                  <tr>
+                    <th scope="col" className="num num-start w-16">
+                      Hạng
+                    </th>
+                    <th scope="col" className="sticky-start">
+                      Thí sinh
+                    </th>
+                    <th scope="col" className="hidden md:table-cell">
+                      Lớp
+                    </th>
+                    <th scope="col" className="hidden md:table-cell">
+                      Trường
+                    </th>
+                    <th scope="col" className="num">
+                      Điểm
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {doc.qualifying.map((q) => (
+                    <tr key={q.name}>
+                      <td className="num num-start font-display font-bold">{q.rank}</td>
+                      <td className="sticky-start">
+                        <PersonCell event={event} p={q} sub="mobile" />
+                      </td>
+                      <td className="hidden md:table-cell">{q.class}</td>
+                      <td className="hidden md:table-cell">{schoolName(q.school)}</td>
+                      <td className="num font-display font-bold">{formatScoreVi(q.score)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </ScrollTable>
           </div>
         </section>
       )}
 
       {doc.semifinals.length > 0 && (
-        <section id="ban-ket" className="mt-12 scroll-mt-24 md:mt-16">
-          <div className="relative flex items-center gap-1">
-            <h2 className="h2 text-ink">Vòng Bán kết</h2>
-            <LegendPopover label="Chú thích bảng Bán kết">
-              <ul className="space-y-2">
-                {Object.values(SEMI_TONE).map((t) => (
-                  <li key={t.label} className="flex items-center gap-2">
-                    <span className={`size-4 shrink-0 rounded-sm ${t.swatch}`} aria-hidden />
-                    {t.label}
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-3 text-xs text-ink-soft">Thứ tự theo vị trí đứng của thí sinh trong trận.</p>
-            </LegendPopover>
-          </div>
-          <div className="mt-6 space-y-12">
+        <section id="ban-ket" className="section-anchor">
+          <SectionHead
+            title="Vòng Bán kết"
+            legend={{ label: "Chú thích bảng Bán kết", body: <SemiLegend /> }}
+            date={semiSameDay ? dayLabel(doc.semifinals[0].date) : undefined}
+          />
+          <div className="mt-5 space-y-5">
             {doc.semifinals.map((m) => (
-              <section key={m.no} id={`ban-ket-${m.no}`} className="scroll-mt-24">
-                <h3 className="h3 text-ink">Bán kết {m.no}</h3>
-                <div className="mt-4 overflow-x-auto">
-                  <table className="data-table is-fit sm:min-w-[30rem]">
-                    <thead>
-                      <tr>{resultHeads}</tr>
-                    </thead>
+              <MatchCard key={m.no} id={`ban-ket-${m.no}`} title={`Bán kết ${m.no}`} date={semiSameDay ? undefined : dayLabel(m.date)}>
+                <ScrollTable>
+                  <table className="card-table">
+                    <thead>{resultHead}</thead>
                     <tbody>
                       {m.results.map((r) => {
                         const tone = semiTone(r);
@@ -192,93 +197,46 @@ export default function DocSections({ event, doc, award }: { event: SiteEvent; d
                         return (
                           <tr key={r.name} data-tone={tone?.tone}>
                             <td className="sticky-start">
-                              <div className="flex items-center gap-2.5">
-                                <PersonPhoto
-                                  decorative
-                                  src={eventParticipantPhoto(event, r)}
-                                  seed={r.ossPerson ?? r.name}
-                                  name={r.name}
-                                  className={`size-8 shrink-0 rounded-full ${onDark ? "ring-2 ring-on-oss" : ""}`}
-                                />
-                                <div className="min-w-0 sm:min-w-[7.5rem]">
-                                  {r.ossPerson && getPerson(r.ossPerson) ? (
-                                    <PersonLink id={r.ossPerson} className={onDark ? "font-bold !text-on-oss decoration-on-oss focus-visible:outline-on-oss" : ""} />
-                                  ) : (
-                                    <span className={onDark ? "font-bold" : "font-medium"}>{r.name}</span>
-                                  )}
-                                  {tone && <span className="sr-only">. {tone.label}</span>}
-                                  <span className={`block text-xs md:hidden ${onDark ? "text-on-oss/80" : "text-ink-soft"}`}>
-                                    {r.class} - {schoolName(r.school)}
-                                  </span>
-                                  <SmallResult result={r.result} />
-                                </div>
-                              </div>
+                              <PersonCell event={event} p={r} ring={onDark ? "on-oss" : undefined} onDark={onDark} />
+                              {tone && <span className="sr-only">. {tone.label}</span>}
                             </td>
-                            <td className="hidden md:table-cell">{r.class}</td>
-                            <td className="hidden md:table-cell">{schoolName(r.school)}</td>
-                            <td className="hidden font-semibold sm:table-cell">{EVENT_RESULT_LABEL[r.result]}</td>
+                            <td className="sticky-end text-right font-semibold whitespace-nowrap">{EVENT_RESULT_LABEL[r.result]}</td>
                           </tr>
                         );
                       })}
                     </tbody>
                   </table>
-                </div>
-              </section>
+                </ScrollTable>
+              </MatchCard>
             ))}
           </div>
         </section>
       )}
 
       {doc.final.results.length > 0 && (
-        <section id="chung-ket" className="mt-12 scroll-mt-24 md:mt-16">
-          <div className="relative flex items-center gap-1">
-            <h2 className="h2 text-ink">Trận Chung kết</h2>
-            <LegendPopover label="Chú thích bảng Chung kết">
-              <ul className="space-y-2">
-                {(
-                  [
-                    { medal: "gold", label: EVENT_RESULT_LABEL["quan-quan"] },
-                    { medal: "silver", label: EVENT_RESULT_LABEL["a-quan"] },
-                    { medal: "bronze", label: EVENT_RESULT_LABEL["quy-quan"] },
-                  ] as const
-                ).map((it) => (
-                  <li key={it.medal} className="flex items-center gap-2">
-                    <span className={`size-4 shrink-0 rounded-sm border ${MEDAL_BADGE[it.medal]}`} aria-hidden />
-                    {it.label}
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-3 text-xs text-ink-soft">Thứ tự theo vị trí đứng của thí sinh trong trận.</p>
-            </LegendPopover>
-          </div>
-          <div className="mt-6">
-            <div className="overflow-x-auto">
-              <table className="data-table is-fit sm:min-w-[30rem]">
-                <thead>
-                  <tr>{resultHeads}</tr>
-                </thead>
-                <tbody>
-                  {doc.final.results.map((r) => {
-                    const medal = eventResultMedal(r.result);
-                    return (
-                      <tr key={r.name} className={medal ? MEDAL_ROW[medal] : undefined} data-tone={medal ? "medal" : undefined}>
-                        <td className="sticky-start">
-                          <PersonCell event={event} p={r} />
-                        </td>
-                        <td className="hidden md:table-cell">{r.class}</td>
-                        <td className="hidden md:table-cell">{schoolName(r.school)}</td>
-                        <td className="hidden sm:table-cell">
-                          <ResultBadge medal={medal} size="sm">
-                            {EVENT_RESULT_LABEL[r.result]}
-                          </ResultBadge>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-            {award && <div className="mt-8">{award}</div>}
+        <section id="chung-ket" className="section-anchor">
+          <SectionHead title="Trận Chung kết" legend={{ label: "Chú thích bảng Chung kết", body: <FinalLegend /> }} date={dayLabel(doc.final.date)} />
+          <div className="mt-5">
+            <MatchCard photo={award}>
+              <ScrollTable>
+                <table className="card-table is-medal">
+                  <thead>{resultHead}</thead>
+                  <tbody>
+                    {doc.final.results.map((r) => {
+                      const medal = eventResultMedal(r.result) ?? undefined;
+                      return (
+                        <tr key={r.name} className={medal ? "medal-row on-light" : undefined} data-medal={medal} data-tone={medal ? "medal" : undefined}>
+                          <td className="sticky-start">
+                            <PersonCell event={event} p={r} ring={medal ? "white" : undefined} />
+                          </td>
+                          <td className="sticky-end text-right font-bold whitespace-nowrap">{EVENT_RESULT_LABEL[r.result]}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </ScrollTable>
+            </MatchCard>
           </div>
         </section>
       )}

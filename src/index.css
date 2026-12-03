@@ -809,15 +809,6 @@
   }
 
   /* ===== OSSPEDIA ===== */
-  .infobox {
-    @apply rounded-xl border border-oss/15 bg-surface/75 p-5 text-sm;
-  }
-  .infobox dt {
-    @apply text-ink-soft;
-  }
-  .infobox dd {
-    @apply mb-3 font-semibold text-ink last:mb-0;
-  }
   .data-table {
     @apply w-full border-collapse text-left text-[15px];
   }
