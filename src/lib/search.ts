@@ -13,18 +13,21 @@ import {
   events,
   humanPath,
   humans,
+  olympiaOnlyPeople,
+  olympiaYearsOf,
   participationsOf,
   people,
+  byVietnameseName,
   personPath,
   schoolName,
   schoolPath,
   schoolStat,
   schools,
   seasonPath,
-  titlesOf,
+  titleBadges,
 } from "./data";
-import type { EventType, Placement } from "../types";
-import { normalize } from "./format";
+import type { Placement } from "../types";
+import { formatSchoolYear, normalize } from "./format";
 
 export type SearchKind = "person" | "season" | "school" | "event" | "human" | "board";
 
@@ -34,8 +37,13 @@ export interface SearchResult {
   to: string;
   title: string;
   subtitle: string;
-  /** Loại sự kiện (chỉ kind "event"): để hiện icon loại */
-  eventType?: EventType;
+  /** Để vẽ hình đầu dòng (v0.28): thí sinh → id người, mùa → số mùa, trường → id trường, sự kiện → id sự kiện */
+  personId?: string;
+  season?: number;
+  schoolId?: string;
+  eventId?: string;
+  /** Danh hiệu OSS cao nhất của thí sinh (nhãn ở cuối dòng) */
+  placement?: Placement;
 }
 
 export interface SearchGroups {
@@ -65,35 +73,48 @@ const BOARD_LIMIT = 10;
 
 const PLACEMENT_RANK: Record<Placement, number> = { "vo-dich": 0, "a-quan": 1, "giai-ba": 2 };
 
-// Chỉ mục dựng sẵn 1 lần
-const PEOPLE = people.map((p) => {
+// Chỉ mục dựng sẵn 1 lần. Thí sinh OSS và người chỉ dự Đường lên đỉnh Olympia chung một danh sách, xếp tên kiểu Việt.
+const PEOPLE = [...people, ...olympiaOnlyPeople].sort(byVietnameseName).map((p) => {
   const key = normalize(p.name);
   const seasons = participationsOf(p.id).map((s) => s.season);
+  const top = titleBadges(p.id)[0]?.placement;
+  // Người chỉ dự Đường lên đỉnh Olympia không có hồ sơ: dẫn tới bài Human of OSS của họ, không có thì mục Olympia ở Bảng vàng
+  const story = seasons.length ? undefined : humans.find((h) => h.person === p.id);
+  const second = seasons.length ? `Mùa ${seasons.join(", ")}` : `Đường lên đỉnh Olympia năm ${olympiaYearsOf(p.id).join(", ")}`;
   return {
     key,
     words: key.split(" "),
     /** Danh hiệu OSS cao nhất: 0 Quán quân, 1 Á quân, 2 Quý quân, 3 chưa có */
-    titleRank: Math.min(3, ...titlesOf(p.id).map((t) => PLACEMENT_RANK[t.placement])),
+    titleRank: top ? PLACEMENT_RANK[top] : 3,
     result: {
       id: p.id,
       kind: "person" as const,
-      to: personPath(p.id),
+      to: seasons.length ? personPath(p.id) : story ? humanPath(story.slug) : boardPath("olympia"),
       title: p.name,
-      subtitle: [schoolName(p.school), seasons.length ? `Mùa ${seasons.join(", ")}` : ""].filter(Boolean).join(" · "),
-    },
+      subtitle: [schoolName(p.school), second].filter(Boolean).join(" · "),
+      personId: p.id,
+      placement: top,
+    } satisfies SearchResult,
   };
 });
 
-const SEASONS = championsList().map(({ season: s, champions }) => ({
-  n: s.season,
-  result: {
-    id: `mua-${s.season}`,
-    kind: "season" as const,
-    to: seasonPath(s.season),
-    title: `Mùa ${s.season}`,
-    subtitle: champions.length ? `Quán quân ${champions.map((c) => c.person.name).join(", ")}` : "Đang cập nhật",
-  },
-}));
+/** Mới nhất trước (gõ "mua" / "oss" hiện 6 mùa mới nhất). */
+const SEASONS = championsList()
+  .map(({ season: s, champions }) => ({
+    n: s.season,
+    result: {
+      id: `mua-${s.season}`,
+      kind: "season" as const,
+      to: seasonPath(s.season),
+      title: `Mùa ${s.season}`,
+      subtitle: [
+        formatSchoolYear(s.schoolYear),
+        champions.length ? `Quán quân ${champions.map((c) => c.person.name).join(", ")}` : "Đang cập nhật",
+      ].join(" · "),
+      season: s.season,
+    } satisfies SearchResult,
+  }))
+  .sort((a, b) => b.n - a.n);
 
 const SCHOOLS = schools.map((s) => ({
   key: normalize(`${s.name} ${s.short}`),
@@ -104,7 +125,8 @@ const SCHOOLS = schools.map((s) => ({
     to: schoolPath(s.id),
     title: s.name,
     subtitle: `${schoolStat(s).people.length} thí sinh`,
-  },
+    schoolId: s.id,
+  } satisfies SearchResult,
 }));
 
 const EVENTS = events.map((e) => ({
@@ -114,9 +136,9 @@ const EVENTS = events.map((e) => ({
     kind: "event" as const,
     to: eventPath(e.id),
     title: e.name,
-    subtitle: `Sự kiện · ${eventTimeLabel(e)}`,
-    eventType: e.type,
-  },
+    subtitle: `${EVENT_TYPE_LABEL[e.type]} · ${eventTimeLabel(e)}`,
+    eventId: e.id,
+  } satisfies SearchResult,
 }));
 
 const HUMANS = humans.map((h) => ({
@@ -126,8 +148,8 @@ const HUMANS = humans.map((h) => ({
     kind: "human" as const,
     to: humanPath(h.slug),
     title: h.name,
-    subtitle: `Human of OSS · Tập ${h.stt}`,
-  },
+    subtitle: `Tập ${h.stt} · ${h.headline}`,
+  } satisfies SearchResult,
 }));
 
 /** 4 mục lớn của Bảng vàng: tiêu đề + từ khóa thêm. */
@@ -163,9 +185,9 @@ const BOARD = [
 
 /**
  * Tìm không dấu, chia 6 nhóm (mỗi nhóm tối đa 6 dòng):
- * - Thí sinh: tên chứa từ khóa. Xếp hạng: tên gọi (từ cuối) trùng từ khóa → có 1 từ trùng → có từ bắt đầu bằng
+ * - Thí sinh (kể cả người chỉ dự Đường lên đỉnh Olympia): tên chứa từ khóa. Xếp hạng: tên gọi (từ cuối) trùng từ khóa → có 1 từ trùng → có từ bắt đầu bằng
  *   từ khóa → chỉ chứa; cùng mức thì người có danh hiệu OSS cao hơn trước, rồi theo thứ tự ABC;
- * - Mùa giải: "mùa 4", "mua 4", "oss4", "4" → Mùa 4; gõ "mua" / "oss" → các mùa;
+ * - Mùa giải: "mùa 4", "mua 4", "oss4", "4" → Mùa 4; gõ "mua" / "oss" → 6 mùa mới nhất;
  * - Trường: tên hoặc chữ viết tắt chứa từ khóa;
  * - Sự kiện: tên, tên ngắn, tên khác (aka) hoặc loại sự kiện chứa từ khóa (gõ số mùa ngắn như "4" thì không tìm sự kiện);
  * - Human of OSS: tên, tiêu đề bài hoặc chức danh;
@@ -209,4 +231,40 @@ export function searchAll(query: string): SearchGroups {
 /** Gộp các nhóm thành 1 danh sách theo thứ tự hiển thị (dùng cho phím ↑ ↓). */
 export function flattenGroups(groups: SearchGroups) {
   return SEARCH_GROUP_ORDER.flatMap((k) => groups[k]);
+}
+
+export interface HighlightPart {
+  text: string;
+  hit: boolean;
+}
+
+/** Bỏ dấu một ký tự (như `normalize` nhưng không cắt khoảng trắng), giữ đúng 1 ký tự để vị trí khớp ứng đúng chữ gốc. */
+function foldChar(c: string) {
+  return c.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
+}
+
+/**
+ * Chia `title` thành các đoạn để tô phần khớp với từ khoá (không dấu, chỉ lần khớp đầu tiên).
+ * Từ khoá không nằm trong `title` (vd khớp ở chữ viết tắt của trường, ở dòng phụ) thì trả về nguyên chuỗi, không tô.
+ */
+export function highlightParts(title: string, query: string): HighlightPart[] {
+  const q = normalize(query).replace(/\s+/g, " ");
+  if (!q) return [{ text: title, hit: false }];
+  const chars = Array.from(title);
+  let folded = "";
+  const at: number[] = []; // vị trí trong `folded` → chỉ số ký tự trong `chars`
+  chars.forEach((c, i) => {
+    const f = /\s/.test(c) ? " " : foldChar(c);
+    for (const _ of f) at.push(i);
+    folded += f;
+  });
+  const idx = folded.indexOf(q);
+  if (idx < 0) return [{ text: title, hit: false }];
+  const start = at[idx];
+  const end = at[idx + q.length - 1] + 1;
+  return [
+    { text: chars.slice(0, start).join(""), hit: false },
+    { text: chars.slice(start, end).join(""), hit: true },
+    { text: chars.slice(end).join(""), hit: false },
+  ].filter((p) => p.text);
 }

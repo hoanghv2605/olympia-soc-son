@@ -2,12 +2,14 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { createPortal } from "react-dom";
 import { useLocation } from "react-router";
 import PersonPhoto from "./PersonPhoto";
+import ResultBadge from "./ResultBadge";
 import { personPhoto, personPreview } from "../lib/data";
 import { useMediaQuery } from "../lib/hooks";
+import { medalOf } from "../lib/medal";
 
 const SHOW_DELAY = 350; // ms rê chuột trên link thì hiện
 const HIDE_DELAY = 150; // ms rời link thì ẩn
-const WIDTH = 280;
+const WIDTH = 300;
 const GAP = 8; // khoảng cách với link và với mép màn hình
 const FADE = 120; // ms mờ dần; xong thì gỡ thẻ khỏi DOM
 
@@ -124,13 +126,12 @@ export default function PersonPreview() {
   const info = personPreview(id);
   if (!info) return null;
 
+  const hasTags = info.seasons.length > 0 || info.olympiaYears.length > 0;
   return createPortal(
     <div
       ref={cardRef}
       aria-hidden="true"
-      className={`person-preview fixed z-50 flex gap-3 rounded-xl border border-oss/15 bg-surface p-3 shadow-[0_18px_40px_-16px_rgba(46,16,101,0.45)] ${
-        visible ? "opacity-100" : "pointer-events-none opacity-0"
-      }`}
+      className={`person-preview ${visible ? "is-visible" : "pointer-events-none"}`}
       style={{ top: pos.top, left: pos.left, width: WIDTH }}
       onPointerEnter={() => {
         window.clearTimeout(hideTimer.current);
@@ -139,21 +140,37 @@ export default function PersonPreview() {
       }}
       onPointerLeave={scheduleHide}
     >
-      <PersonPhoto
-        src={personPhoto(info.person.id, { season })}
-        seed={info.person.id}
-        name={info.person.name}
-        className="h-16 w-12 shrink-0 rounded-md"
-      />
-      <div className="min-w-0 text-sm leading-snug">
-        <p className="font-bold text-ink">{info.person.name}</p>
-        <p className="text-ink-soft">{info.school}</p>
-        {info.seasons.length > 0 && <p className="text-ink-soft">Mùa {info.seasons.join(", ")}</p>}
-        {info.topTitle && <p className="mt-1 font-semibold text-oss">{info.topTitle}</p>}
-        {info.olympiaYears.length > 0 && (
-          <p className="mt-0.5 text-cube-pink">Olympia năm thứ {info.olympiaYears.join(", ")}</p>
-        )}
+      <div className="flex gap-3">
+        <PersonPhoto
+          src={personPhoto(info.person.id, { season })}
+          seed={info.person.id}
+          name={info.person.name}
+          className="h-[72px] w-[54px] shrink-0 rounded-[10px]"
+        />
+        <div className="min-w-0 pt-0.5 leading-snug">
+          <p className="text-[16.5px] font-[750] text-ink">{info.person.name}</p>
+          <p className="mt-0.5 text-[13.5px] text-ink-soft">{info.school}</p>
+          {info.seasons.length > 0 && <p className="text-[13px] text-ink-muted">{`Mùa ${info.seasons.join(", ")}`}</p>}
+        </div>
       </div>
+      {hasTags && (
+        <div className="mt-3 flex flex-wrap gap-1.5 border-t border-line pt-3">
+          {info.topPlacement ? (
+            <ResultBadge medal={medalOf(info.topPlacement)} size="sm">
+              {info.topTitle}
+            </ResultBadge>
+          ) : (
+            info.seasons.length > 0 && (
+              <ResultBadge medal="top12" size="sm">
+                Top 12
+              </ResultBadge>
+            )
+          )}
+          {info.olympiaYears.length > 0 && (
+            <span className="preview-olympia">{`Đường lên đỉnh Olympia năm ${info.olympiaYears.join(", ")}`}</span>
+          )}
+        </div>
+      )}
     </div>,
     document.body,
   );

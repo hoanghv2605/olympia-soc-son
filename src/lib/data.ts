@@ -792,18 +792,31 @@ export function personProfile(id: string | undefined) {
   };
 }
 
+/** Các năm Đường lên đỉnh Olympia (tăng dần, không lặp) của một người. */
+export function olympiaYearsOf(personId: string) {
+  return [...new Set(olympiaOf(personId).map((r) => r.year))].sort((a, b) => a - b);
+}
+
+/**
+ * Người chỉ dự Đường lên đỉnh Olympia (v0.28): có trong people.json và olympia.json nhưng không phải thí sinh OSS.
+ * Không có hồ sơ OSSPEDIA, không có thẻ xem nhanh; chỉ dùng cho tìm kiếm.
+ */
+export const olympiaOnlyPeople: Person[] = allPeople.filter((p) => !ossIds.has(p.id) && olympiaOf(p.id).length > 0);
+
 /** Thông tin cho thẻ xem nhanh thí sinh (rê chuột vào tên). Chỉ thí sinh OSS. */
 export function personPreview(id: string) {
   const person = getPerson(id);
   if (!person) return undefined;
-  const years = [...new Set(olympiaOf(id).map((r) => r.year))].sort((a, b) => a - b);
+  const top = titleBadges(id)[0];
   return {
     person,
     school: schoolName(person.school),
     seasons: participationsOf(id).map((p) => p.season),
     /** Danh hiệu OSS cao nhất, vd "Quán quân mùa 9" (thứ tự Quán quân > Á quân > Quý quân) */
-    topTitle: describeTitles(titlesOf(id))[0],
-    olympiaYears: years,
+    topTitle: top?.text,
+    /** Loại danh hiệu cao nhất (chọn màu nhãn) */
+    topPlacement: top?.placement,
+    olympiaYears: olympiaYearsOf(id),
   };
 }
 

@@ -1675,7 +1675,41 @@
 
 /* Thẻ xem nhanh thí sinh: hiện/ẩn mờ dần 120ms */
 .person-preview {
-  transition: opacity 120ms ease;
+  position: fixed;
+  z-index: 50;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid var(--color-line-2);
+  background: var(--color-surface);
+  box-shadow: 0 22px 48px -20px rgb(26 27 58 / 0.5);
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+.person-preview.is-visible {
+  opacity: 1;
+  transform: none;
+}
+:root[data-theme="dark"] .person-preview {
+  box-shadow: 0 22px 48px -20px rgb(0 0 0 / 0.8);
+}
+/* Viên Đường lên đỉnh Olympia (v0.28) */
+.preview-olympia {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-cube-pink) 13%, var(--color-surface));
+  color: #b42a5c;
+  font-size: 12.5px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+:root[data-theme="dark"] .preview-olympia {
+  color: #f59ab9;
 }
 
 /* ===== Trang chủ: ô OSSPEDIA / Human of OSS (v0.25). Ô OSSPEDIA: cả ô là link (::after của .entry-link phủ kín ô) ===== */
@@ -1756,6 +1790,7 @@
     transition: none !important;
   }
   .person-preview,
+  .person-preview.is-visible,
   .did-you-know,
   .testimonial-slide {
     transition: none;
@@ -2730,5 +2765,251 @@
   .event-card:hover,
   .event-card:has(.event-card-link:focus-visible) {
     transform: none;
+  }
+}
+
+/* ===== Hộp tìm kiếm (v0.28, `SearchDialog`) ===== */
+.search-modal {
+  width: min(680px, calc(100% - 2rem));
+  max-width: none;
+  margin-top: 11vh;
+}
+.search-modal::backdrop {
+  background: rgb(15 16 34 / 0.44);
+  backdrop-filter: blur(3px);
+}
+:root[data-theme="dark"] .search-modal::backdrop {
+  background: rgb(4 5 16 / 0.66);
+}
+.search-panel {
+  max-height: min(660px, 80vh);
+  border-radius: 20px;
+  border: 1px solid var(--color-line-2);
+  box-shadow: 0 36px 90px -36px rgb(15 16 34 / 0.7);
+}
+.search-modal[open] .search-panel {
+  animation: search-in 160ms ease-out;
+}
+@keyframes search-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.985);
+  }
+}
+.search-head {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 12px;
+  height: 66px;
+  padding: 0 12px 0 20px;
+  border-bottom: 1px solid var(--color-line);
+}
+.search-input {
+  min-width: 0;
+  flex: 1;
+  background: transparent;
+  font-size: 18px;
+  color: var(--color-ink);
+  outline: none;
+}
+.search-input::placeholder {
+  color: var(--color-ink-muted);
+}
+.search-input::-webkit-search-cancel-button,
+.search-input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+.search-close {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  color: var(--color-ink-soft);
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+.search-close:hover {
+  background: var(--color-oss-soft);
+  color: var(--color-oss);
+}
+.search-results {
+  padding: 4px 8px 8px;
+}
+.search-group-label {
+  padding: 12px 12px 6px;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--color-ink-muted);
+}
+.search-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  padding: 8px 12px;
+  border-radius: 12px;
+}
+.search-option[aria-selected="true"] {
+  background: var(--color-oss-soft);
+}
+.search-lead {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+}
+.search-lead-square {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.search-lead-icon {
+  height: 40px;
+  border-radius: 999px;
+  background: var(--color-oss-soft);
+  color: var(--color-oss);
+}
+.search-lead-icon.is-board {
+  background: color-mix(in srgb, var(--color-gold) 20%, var(--color-surface));
+  color: var(--color-gold-ink);
+}
+:root[data-theme="dark"] .search-lead-icon.is-board {
+  color: #e6c36f;
+}
+.search-option-title,
+.search-option-sub {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.search-option-title {
+  font-size: 15.5px;
+  font-weight: 650;
+  line-height: 1.35;
+  color: var(--color-ink);
+}
+.search-option-sub {
+  margin-top: 1px;
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: var(--color-ink-muted);
+}
+.search-hit {
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--color-oss) 13%, transparent);
+  color: var(--color-oss);
+}
+:root[data-theme="dark"] .search-hit {
+  color: #c4b5fd;
+}
+.search-enter {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 26px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid var(--color-line-2);
+  background: var(--color-surface);
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--color-ink-soft);
+}
+.search-suggest {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--color-line-2);
+  font-size: 14px;
+  color: var(--color-ink);
+  transition:
+    border-color 150ms ease,
+    color 150ms ease;
+}
+.search-suggest:hover {
+  border-color: var(--color-oss);
+  color: var(--color-oss);
+}
+.search-foot {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 20px;
+  border-top: 1px solid var(--color-line);
+  font-size: 12.5px;
+  color: var(--color-ink-muted);
+}
+.search-key {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 6px;
+  border: 1px solid var(--color-line-2);
+  border-bottom-width: 2px;
+  background: var(--color-surface);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-ink-soft);
+}
+@media (max-width: 767px) {
+  .search-modal {
+    width: 100%;
+    margin: 0;
+  }
+  .search-panel {
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .search-head {
+    height: 60px;
+    padding-left: 16px;
+  }
+  .search-input {
+    font-size: 16px;
+  }
+  .search-option {
+    min-height: 60px;
+  }
+  /* Không có bàn phím: không tô dòng đang chọn, chỉ tô khi đang chạm */
+  .search-option[aria-selected="true"] {
+    background: transparent;
+  }
+  .search-option:active {
+    background: var(--color-oss-soft);
+  }
+  .search-enter {
+    display: none;
+  }
+  /* Không có chân hộp; số kết quả vẫn đọc được bằng trình đọc màn hình */
+  .search-foot {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+    padding: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .search-modal[open] .search-panel {
+    animation: none;
   }
 }
