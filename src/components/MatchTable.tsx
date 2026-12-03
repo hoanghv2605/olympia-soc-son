@@ -1,11 +1,10 @@
-import type { ReactNode } from "react";
 import PersonAvatar from "./PersonAvatar";
 import PersonLink from "./PersonLink";
 import ScrollTable from "./ScrollTable";
 import { useCompetition } from "../lib/competitionContext";
-import { PLACEMENT_LABEL, roundLabel, tiebreakInfo } from "../lib/data";
-import { formatScore, joinViText } from "../lib/format";
-import { MEDAL_BADGE, MEDAL_ROW, medalOf } from "../lib/medal";
+import { PLACEMENT_LABEL, tiebreakInfo } from "../lib/data";
+import { formatScore, joinViText, noBreakRange, scoreAria } from "../lib/format";
+import { MEDAL_BADGE } from "../lib/medal";
 import type { Match, MatchResult } from "../types";
 
 /** Nhì cao điểm nhất: người hạng Nhì vẫn được vào Chung kết. */
@@ -89,92 +88,112 @@ export function FinalLegendBody() {
   );
 }
 
+/** Điểm hiển thị: điểm âm có dấu trừ thật "−", trình đọc màn hình đọc "âm N". */
+export function ScoreText({ value }: { value: number | null | undefined }) {
+  const spoken = scoreAria(value);
+  if (!spoken) return <>{formatScore(value)}</>;
+  return (
+    <>
+      <span aria-hidden>{formatScore(value)}</span>
+      <span className="sr-only">{spoken}</span>
+    </>
+  );
+}
+
+/** Thứ hạng huy chương → khóa `data-medal` của hàng tô (`.medal-row` ở index.css). */
+export const PLACEMENT_MEDAL = { "vo-dich": "gold", "a-quan": "silver", "giai-ba": "bronze" } as const;
+
 /**
- * Bảng một trận Bán kết / Chung kết. Giữ đúng thứ tự thí sinh trong matches.json
- * (thứ tự đứng trên sân khấu), không sắp xếp lại theo điểm.
+ * Bảng điểm một trận Bán kết / Chung kết (v0.26), đặt trong `MatchCard` (Bán kết) hoặc ô bảng huy chương (Chung kết).
+ * Giữ đúng thứ tự thí sinh trong matches.json (thứ tự đứng trên sân khấu), không sắp xếp lại theo điểm.
+ * Bán kết: Nhất trận nền `oss`, Nhì cao điểm nhất viền `oss` 2px. Chung kết: hàng tô `--fill-*`, dưới tên là
+ * "**Danh hiệu** · lớp - trường". Tên không bao giờ bị cắt: máy tính xuống dòng, điện thoại 1 dòng + vuốt ngang.
  */
-export default function MatchTable({ match, id, photo, footer }: { match: Match; id?: string; photo?: ReactNode; footer?: ReactNode }) {
+export default function MatchTable({ match, boxed = false }: { match: Match; /** đặt trong `.table-box` (không đệm): chú thích có đệm riêng */ boxed?: boolean }) {
   const comp = useCompetition();
   const isFinal = match.round === "chung-ket";
   const tiebreak = tiebreakInfo(match);
 
-  /** Màu dòng + chữ ẩn cho trình đọc màn hình nói kết quả tương ứng. */
-  function rowTone(r: MatchResult): { tone: string; className?: string; label: string } | undefined {
-    if (isFinal) {
-      const medal = medalOf(r.placement);
-      return medal && r.placement
-        ? { tone: "medal", className: MEDAL_ROW[medal], label: PLACEMENT_LABEL[r.placement] }
-        : undefined;
-    }
-    if (r.rank === 1) return SEMI_TONE.winner;
-    if (isBestSecond(r)) return SEMI_TONE.bestSecond;
-    return undefined;
-  }
-
   return (
-    <section id={id} className="scroll-mt-24">
-      <h3 className="h3 text-ink">{roundLabel(match)}</h3>
-      {photo && <div className="mt-4">{photo}</div>}
-      <ScrollTable className="mt-4">
-        <table className="data-table min-w-[32rem]">
+    <>
+      <ScrollTable>
+        <table className={`card-table min-w-[34rem] ${isFinal ? "is-medal" : ""}`}>
           <thead>
             <tr>
               <th scope="col" className="sticky-start">
                 Thí sinh
               </th>
               <ScoreHeads />
-              <th scope="col" className="sticky-end num text-right">
+              <th scope="col" className="sticky-end num">
                 Tổng
               </th>
             </tr>
           </thead>
           <tbody>
             {match.results.map((r) => {
-              const tone = rowTone(r);
-              // Dòng Nhất trận nền oss: chữ trắng (lớp tiện ích, vì CSS lớp components bị text-oss của link đè)
-              const onDark = tone?.tone === "winner";
+              const medal = isFinal && r.placement ? PLACEMENT_MEDAL[r.placement] : undefined;
+              const semiTone = isFinal ? undefined : r.rank === 1 ? SEMI_TONE.winner : isBestSecond(r) ? SEMI_TONE.bestSecond : undefined;
+              const onDark = semiTone?.tone === "winner";
               return (
-                <tr key={r.person} className={tone && "className" in tone ? tone.className : undefined} data-tone={tone?.tone}>
+                <tr
+                  key={r.person}
+                  className={medal ? "medal-row on-light" : undefined}
+                  data-medal={medal}
+                  data-tone={medal ? "medal" : semiTone?.tone}
+                >
                   <td className="sticky-start">
-                    {/* ảnh tròn nhỏ bên trái; tên và dòng "lớp - trường" thẳng hàng nhau trong khối bên phải */}
                     <div className="flex items-center gap-2.5">
-                      <PersonAvatar id={r.person} photo={{ season: match.season }} ring={onDark} />
-                      <div className="min-w-[7.5rem]">
+                      <PersonAvatar id={r.person} photo={{ season: match.season }} ring={onDark ? "on-oss" : medal ? "white" : undefined} />
+                      <div className="min-w-[8rem] whitespace-nowrap md:whitespace-normal">
                         <PersonLink
                           id={r.person}
-                          className={onDark ? "font-bold !text-on-oss decoration-on-oss focus-visible:outline-on-oss" : ""}
+                          className={onDark ? "font-bold !text-on-oss decoration-on-oss focus-visible:outline-on-oss" : "font-semibold"}
                         />
-                        {tiebreak?.winner === r.person && (
-                          <span aria-hidden className={onDark ? "text-on-oss" : undefined}>
-                            *
-                          </span>
-                        )}
-                        {tone && <span className="sr-only">. {tone.label}</span>}
-                        <span className={`block text-xs ${onDark ? "text-on-oss/80" : "text-ink-soft"}`}>
+                        {tiebreak?.winner === r.person && <span aria-hidden>*</span>}
+                        {semiTone && <span className="sr-only">. {semiTone.label}</span>}
+                        <span className={`block text-[13px] ${onDark ? "text-on-oss/80" : medal ? "" : "text-ink-muted"}`}>
+                          {medal && r.placement && (
+                            <>
+                              <strong className="font-bold">{PLACEMENT_LABEL[r.placement]}</strong> ·{" "}
+                            </>
+                          )}
                           {r.class} - {comp.schoolName(r.school)}
                         </span>
                       </div>
                     </div>
                   </td>
-                  <td className="num text-right">{formatScore(r.kd)}</td>
-                  <td className="num text-right">{formatScore(r.vcnv)}</td>
-                  <td className="num text-right">{formatScore(r.tt)}</td>
-                  <td className="num text-right">{formatScore(r.vd)}</td>
-                  <td className="sticky-end num text-right font-bold">{formatScore(r.total)}</td>
+                  <td className="num">
+                    <ScoreText value={r.kd} />
+                  </td>
+                  <td className="num">
+                    <ScoreText value={r.vcnv} />
+                  </td>
+                  <td className="num">
+                    <ScoreText value={r.tt} />
+                  </td>
+                  <td className="num">
+                    <ScoreText value={r.vd} />
+                  </td>
+                  <td className="sticky-end num font-display text-base font-bold">
+                    <ScoreText value={r.total} />
+                  </td>
                 </tr>
               );
             })}
           </tbody>
         </table>
       </ScrollTable>
-      {tiebreak && <TiebreakNote winner={tiebreak.winner} tiedWith={tiebreak.tiedWith} />}
-      {match.notes?.map((n) => (
-        <p key={n} className="mt-2 text-sm text-ink-soft">
-          {n}
-        </p>
-      ))}
-      {footer}
-    </section>
+      {(!!tiebreak || !!match.notes?.length) && (
+        <div className={boxed ? "px-4 pb-4 md:px-5" : ""}>
+          {tiebreak && <TiebreakNote winner={tiebreak.winner} tiedWith={tiebreak.tiedWith} />}
+          {match.notes?.map((n) => (
+            <p key={n} className="mt-2 text-sm text-ink-soft">
+              {noBreakRange(n)}
+            </p>
+          ))}
+        </div>
+      )}
+    </>
   );
 }
 

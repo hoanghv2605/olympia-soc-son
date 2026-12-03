@@ -56,6 +56,8 @@
   --color-bronze-bg: #f6e3d3;
   --color-bronze: #b8743f;
   --color-bronze-ink: #7a4520;
+  /* Link tên trên hàng tô huy chương (v0.26): tím đậm ở CẢ 2 chế độ (hàng huy chương luôn sáng màu) */
+  --color-medal-link: #3a25a8;
 }
 
 :root {
@@ -110,7 +112,7 @@
   --fill-silver: linear-gradient(135deg, #dce0e8, #a4abb9);
   --fill-silver-line: #cbd0db;
   --fill-silver-ink: #161a26;
-  --fill-bronze: linear-gradient(135deg, #e6ba95, #aa6c40);
+  --fill-bronze: linear-gradient(135deg, #edc6a6, #cf9a70);
   --fill-bronze-line: #d9a57c;
   --fill-bronze-ink: #2a1405;
   --climb-gold: var(--color-gold);
@@ -134,6 +136,31 @@
 }
 .on-light {
   color: var(--color-ink);
+}
+/* Hàng tô huy chương (v0.26): nền `--fill-*`, mọi chữ (số, chữ phụ) theo màu chữ của hàng, không dùng `ink`;
+   tên có hồ sơ là link tím đậm `medal-link` ở cả 2 chế độ. Dùng kèm `.on-light`. */
+.medal-row[data-medal="gold"] {
+  background: var(--fill-gold);
+  --row-ink: var(--fill-gold-ink);
+}
+.medal-row[data-medal="silver"] {
+  background: var(--fill-silver);
+  --row-ink: var(--fill-silver-ink);
+}
+.medal-row[data-medal="bronze"] {
+  background: var(--fill-bronze);
+  --row-ink: var(--fill-bronze-ink);
+}
+/* :is(...) nâng độ ưu tiên ngang `:root[data-theme="dark"] .on-light` để màu chữ của hàng thắng ở chế độ tối */
+:is(:root, :root[data-theme="dark"]) .medal-row {
+  color: var(--row-ink);
+  --color-ink: var(--row-ink);
+  --color-ink-soft: var(--row-ink);
+  --color-ink-muted: var(--row-ink);
+}
+:is(:root, :root[data-theme="dark"]) .medal-row a[href] {
+  color: var(--color-medal-link);
+  --color-oss: var(--color-medal-link);
 }
 
 /* ===== Nền chung: màu phẳng `mist` + họa tiết đường đồng mức (.topo-bg, đặt ở SiteLayout) ===== */
@@ -847,6 +874,172 @@
     font-weight: 700;
   }
 
+  /* ===== Bảng trong ô (v0.26): bảng trận (MatchTable), bảng Vòng loại, bảng huy chương Chung kết ===== */
+  .card-table {
+    @apply w-full text-left text-[15px];
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  .card-table th {
+    @apply border-b border-line px-3 py-2.5 text-[13px] font-semibold text-ink-muted;
+  }
+  .card-table td {
+    @apply border-b border-line px-3 py-2.5 align-middle;
+  }
+  .card-table tbody tr:last-child > td {
+    border-bottom-width: 0;
+  }
+  .card-table .num {
+    @apply px-2 text-right tabular-nums;
+    min-width: 2.75rem;
+  }
+  .card-table .num-start {
+    @apply text-left;
+  }
+  /* Bán kết: Nhất trận nền oss / Nhì cao điểm nhất viền oss 2px (bằng box-shadow trên từng ô) */
+  .card-table tr[data-tone="winner"] > td {
+    background-color: var(--color-oss);
+    color: var(--color-on-oss);
+    border-bottom-color: transparent;
+  }
+  .card-table tr[data-tone="outline"] > td {
+    box-shadow:
+      inset 0 2px 0 var(--color-oss),
+      inset 0 -2px 0 var(--color-oss);
+  }
+  .card-table tr[data-tone="outline"] > td:first-child {
+    box-shadow:
+      inset 0 2px 0 var(--color-oss),
+      inset 0 -2px 0 var(--color-oss),
+      inset 2px 0 0 var(--color-oss);
+  }
+  .card-table tr[data-tone="outline"] > td:last-child {
+    box-shadow:
+      inset 0 2px 0 var(--color-oss),
+      inset 0 -2px 0 var(--color-oss),
+      inset -2px 0 0 var(--color-oss);
+  }
+  .card-table tr[data-tone="outline"] a {
+    font-weight: 700;
+  }
+  /* Bảng huy chương: hàng tô --fill-* (lớp .medal-row), các hàng cách nhau vạch 2px màu surface */
+  .card-table.is-medal td {
+    border-bottom: 2px solid var(--color-surface);
+  }
+  .card-table.is-medal th {
+    @apply border-line;
+  }
+  /* Ô chứa bảng (Vòng loại, Chung kết): nền surface, viền line, bo 20px */
+  .table-box {
+    @apply overflow-hidden rounded-[20px] border border-line bg-surface;
+  }
+  .table-box .card-table th:first-child,
+  .table-box .card-table td:first-child {
+    @apply pl-4 md:pl-5;
+  }
+  .table-box .card-table th:last-child,
+  .table-box .card-table td:last-child {
+    @apply pr-4 md:pr-5;
+  }
+  @media (max-width: 767px) {
+    .card-table .sticky-start,
+    .card-table .sticky-end {
+      position: sticky;
+      z-index: 1;
+      background-color: var(--color-surface);
+    }
+    .card-table .sticky-start {
+      left: 0;
+    }
+    .card-table .sticky-end {
+      right: 0;
+      z-index: 2;
+    }
+    .card-table tr.medal-row > .sticky-start,
+    .card-table tr.medal-row > .sticky-end {
+      background: inherit;
+    }
+    .card-table .sticky-start::after,
+    .card-table .sticky-end::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 8px;
+      pointer-events: none;
+    }
+    .card-table .sticky-start::after {
+      right: -8px;
+      background: linear-gradient(to right, rgb(31 27 46 / 0.08), transparent);
+    }
+    .card-table .sticky-end::before {
+      left: -8px;
+      background: linear-gradient(to left, rgb(31 27 46 / 0.08), transparent);
+    }
+  }
+
+  /* ===== Thanh mục lục ngang (SectionNav, v0.26): dính dưới header ===== */
+  .section-nav {
+    position: sticky;
+    top: var(--header-h);
+    z-index: 30;
+    border-block: 1px solid var(--color-line);
+    background-color: color-mix(in oklab, var(--color-mist) 88%, transparent);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+  .section-nav ul::-webkit-scrollbar {
+    display: none;
+  }
+  .section-chip {
+    @apply inline-flex h-[34px] items-center rounded-full border border-line-2 px-4 text-sm font-semibold whitespace-nowrap text-ink-soft;
+    transition:
+      background-color 150ms ease,
+      color 150ms ease,
+      border-color 150ms ease;
+  }
+  .section-chip:hover {
+    @apply border-oss text-oss;
+  }
+  .section-chip[aria-current="true"] {
+    @apply border-oss bg-oss-soft text-oss;
+  }
+
+  /* ===== Đầu trang mùa / sự kiện (v0.26) ===== */
+  .h1-lg {
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 4.2vw, 3.4rem);
+    font-weight: 750;
+    line-height: 1.25;
+  }
+  .page-backdrop {
+    -webkit-mask-image: linear-gradient(180deg, #000, rgba(0, 0, 0, 0.55) 45%, transparent);
+    mask-image: linear-gradient(180deg, #000, rgba(0, 0, 0, 0.55) 45%, transparent);
+  }
+  .page-backdrop img {
+    opacity: 0.42;
+  }
+  :root[data-theme="dark"] .page-backdrop img {
+    opacity: 0.28;
+  }
+
+  /* ===== Hàng tiêu đề mục lớn (SectionHead) và đoạn văn dài ===== */
+  .section-h2 {
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 3vw, 2.4rem);
+    font-weight: 750;
+    line-height: 1.25;
+  }
+  .text-pretty-p p,
+  .text-pretty-p li,
+  .text-pretty {
+    text-wrap: pretty;
+  }
+  /* Đầu mục cuộn tới không bị header và thanh mục lục che */
+  .section-anchor {
+    scroll-margin-top: calc(var(--header-h) + var(--section-nav-h) + 16px);
+  }
+
   /* ===== Bảng trên điện thoại: cột đầu dính trái, cột cuối (Tổng / Kết quả) dính phải ===== */
   @media (max-width: 767px) {
     .data-table .sticky-start,
@@ -1066,6 +1259,12 @@
 
 :root {
   --header-h: 4rem;
+  /* Thanh mục lục ngang (SectionNav): cao 34px chip + đệm 2 × 8px + 2 viền */
+  --section-nav-h: 3.25rem;
+}
+/* Header thu gọn khi cuộn: thanh mục lục dính sát ngay dưới */
+:root:has(.site-header.is-scrolled) {
+  --header-h: 3.25rem;
 }
 .site-header {
   transition:
@@ -1320,11 +1519,11 @@
   text-shadow: 0 2px 12px rgb(0 0 0 / 0.35);
 }
 .hero-slogan-text.is-short {
-  font-size: clamp(2.4rem, 5.2vw, 4.4rem);
-  max-width: 760px;
+  font-size: clamp(2rem, 3.6vw, 3.25rem);
+  max-width: 640px;
 }
 .hero-slogan-text.is-long {
-  font-size: clamp(1.6rem, 3vw, 2.6rem);
+  font-size: clamp(1.4rem, 2.3vw, 2rem);
 }
 /* Dãy núi mọc lên (lần đầu trong phiên): lớp xa → núi chính → lớp trước, rồi đường chấm, rồi cờ */
 .mtn-anim .mtn-layer {

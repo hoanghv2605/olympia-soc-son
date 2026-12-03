@@ -53,7 +53,7 @@ export default function LegendPopover({ label, children }: { label: string; chil
         <div
           id={id}
           role="note"
-          className="absolute top-full left-0 z-30 mt-1 w-[min(24rem,100%)] rounded-xl border border-oss/15 bg-surface p-4 text-sm text-ink shadow-[0_16px_40px_-20px_rgba(31,27,46,0.45)]"
+          className="absolute top-full left-0 z-30 mt-1 w-[min(24rem,100%)] rounded-[14px] border border-line bg-surface p-4 text-sm text-ink shadow-[0_16px_40px_-20px_rgba(31,27,46,0.45)]"
         >
           {children}
         </div>

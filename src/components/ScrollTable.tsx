@@ -22,7 +22,7 @@ export default function ScrollTable({ children, className = "" }: { children: Re
   return (
     <div className={className}>
       {wide && <p className="scroll-hint">Vuốt ngang để xem điểm từng phần thi</p>}
-      <div ref={ref} className="overflow-x-auto">
+      <div ref={ref} className="relative overflow-x-auto">
         {children}
       </div>
     </div>

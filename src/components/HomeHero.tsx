@@ -25,9 +25,10 @@ const HERO_BG = {
   backgroundRepeat: "no-repeat",
 };
 
-/** Lớp phủ tối phía trên (chỗ slogan), trong dần xuống dưới. */
+/** Lớp phủ (v0.26): lớp tối đều toàn ảnh + lớp chuyển dần phía trên (chỗ slogan). */
 const HERO_SCRIM = {
-  backgroundImage: "linear-gradient(180deg, rgba(12,12,30,.6) 0%, rgba(12,12,30,.3) 45%, rgba(12,12,30,0) 70%)",
+  backgroundImage:
+    "linear-gradient(180deg, rgba(12,12,30,.35) 0%, rgba(12,12,30,.15) 45%, rgba(12,12,30,0) 65%), linear-gradient(rgba(12,12,30,.35), rgba(12,12,30,.35))",
 };
 
 /** Nút trên ảnh: viền focus trắng để thấy được trên ảnh tối. */

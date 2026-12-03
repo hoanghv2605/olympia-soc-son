@@ -1,17 +1,14 @@
 import { Link } from "react-router";
 import ClimbChart from "./ClimbChart";
+import { PLACEMENT_MEDAL } from "./MatchTable";
 import PersonLink from "./PersonLink";
 import PersonPhoto from "./PersonPhoto";
 import { PLACEMENT_LABEL, finalOf, latestFinalSeason, personPhoto, podium, seasonPath } from "../lib/data";
 import { formatDate, formatScore } from "../lib/format";
 import type { Placement } from "../types";
 
-/** Tô theo huy chương (biến `--fill-*` ở index.css: gradient + viền + chữ, đổi theo chế độ sáng / tối). */
-const FILL: Record<Placement, string> = { "vo-dich": "gold", "a-quan": "silver", "giai-ba": "bronze" };
-const fillStyle = (p?: Placement) =>
-  p
-    ? { background: `var(--fill-${FILL[p]})`, borderColor: `var(--fill-${FILL[p]}-line)`, color: `var(--fill-${FILL[p]}-ink)` }
-    : undefined;
+/** Viền hàng tô huy chương (nền và màu chữ do lớp `.medal-row` + `data-medal` ở index.css). */
+const lineStyle = (p?: Placement) => (p ? { borderColor: `var(--fill-${PLACEMENT_MEDAL[p]}-line)` } : undefined);
 
 /**
  * Trang chủ: trận Chung kết của mùa gần nhất (mùa lớn nhất có Chung kết, tự tính), kiểu v0.25.
@@ -49,9 +46,10 @@ export default function LatestSeason() {
               <li
                 key={o.person.id}
                 className={`flex min-h-[72px] flex-1 items-center gap-3.5 rounded-2xl border px-4 py-2.5 ${
-                  placement ? "on-light" : "border-line bg-surface text-ink"
+                  placement ? "medal-row on-light" : "border-line bg-surface text-ink"
                 }`}
-                style={fillStyle(placement)}
+                data-medal={placement ? PLACEMENT_MEDAL[placement] : undefined}
+                style={lineStyle(placement)}
               >
                 <PersonPhoto
                   src={personPhoto(o.person.id, { season: n })}
@@ -61,8 +59,8 @@ export default function LatestSeason() {
                   className="size-[52px] shrink-0 rounded-full ring-2 ring-white"
                 />
                 <span className="min-w-0 flex-1">
-                  <PersonLink id={o.person.id} className="block text-base !font-semibold !text-inherit" />
-                  <span className="block text-[13px] font-bold opacity-75">{placement ? PLACEMENT_LABEL[placement] : ""}</span>
+                  <PersonLink id={o.person.id} className="block text-base !font-semibold" />
+                  <span className="block text-[13px] font-bold">{placement ? PLACEMENT_LABEL[placement] : ""}</span>
                 </span>
                 <span className="font-display text-[26px] leading-none font-bold tabular-nums">{formatScore(o.result.total)}</span>
               </li>

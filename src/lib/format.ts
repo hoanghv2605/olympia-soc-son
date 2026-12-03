@@ -44,9 +44,23 @@ export function bgWithFallback(path: string | undefined, fallback: string) {
   return path ? `url("${asset(path)}"), ${fallback}` : fallback;
 }
 
-/** Điểm số: null = không có dữ liệu → "–" (KHÔNG đổi thành 0). */
+/**
+ * Điểm số: null = không có dữ liệu → "–" (KHÔNG đổi thành 0). Điểm âm dùng dấu trừ thật "−" (U+2212), chỉ khi hiển thị.
+ * Ô có điểm âm nên gắn `aria-label={scoreAria(v)}` để trình đọc màn hình đọc "âm 60".
+ */
 export function formatScore(value: number | null | undefined) {
-  return value === null || value === undefined ? "–" : String(value);
+  if (value === null || value === undefined) return "–";
+  return value < 0 ? `\u2212${-value}` : String(value);
+}
+
+/** Chữ đọc cho ô điểm: "âm 60" khi điểm âm, còn lại undefined (đọc đúng chữ hiển thị). */
+export function scoreAria(value: number | null | undefined) {
+  return value != null && value < 0 ? `âm ${String(-value).replace(".", ",")}` : undefined;
+}
+
+/** Khoảng số không ngắt dòng giữa chừng: thêm ký tự nối từ U+2060 quanh "–" nằm giữa 2 số ("hạng 10–12"). */
+export function noBreakRange(text: string) {
+  return text.replace(/(\d)–(\d)/g, "$1\u2060–\u2060$2");
 }
 
 /**

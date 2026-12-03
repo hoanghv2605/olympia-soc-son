@@ -115,7 +115,7 @@ export default function ClimbChart({ match, compact = false }: { match: Match; c
   const dim = (l: ClimbLine) => (active && active !== l.person ? 0.2 : 1);
 
   return (
-    <div ref={wrapRef} className={compact ? "" : "mt-10"}>
+    <div ref={wrapRef}>
       {!compact && (
         <>
           <h3 className="h3 text-ink">Diễn biến điểm số</h3>
@@ -127,7 +127,7 @@ export default function ClimbChart({ match, compact = false }: { match: Match; c
         viewBox={`0 0 ${W} ${H}`}
         role="img"
         aria-label={`Biểu đồ điểm cộng dồn trận Chung kết ${comp.seasonLabel(match)}: ${summary}.`}
-        className={`climb-chart w-full overflow-visible ${compact ? "max-h-[260px]" : "mt-4 max-w-3xl"}`}
+        className={`climb-chart w-full overflow-visible ${compact ? "max-h-[260px]" : "mt-4"}`}
         onMouseLeave={() => setActive(null)}
       >
         {/* Lưới ngang + nhãn trục dọc */}
