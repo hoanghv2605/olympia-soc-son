@@ -1,7 +1,7 @@
 // Một cửa duy nhất để lấy dữ liệu. Các trang chỉ import từ đây,
 // sau này đổi nguồn dữ liệu (JSON → Google Sheets/Supabase) chỉ cần sửa file này.
 // Mọi số liệu tính được (quán quân, kỷ lục, thống kê...) đều TÍNH ở đây, không gõ tay.
-import { formatDate, formatSchoolYear, formatScoreVi, inSentence } from "./format";
+import { formatDate, formatSchoolYear, formatScoreVi, inSentence, joinViText } from "./format";
 import { hasImage, listImages } from "./images";
 import { departmentPhotoFile, eventPersonPhotoFile, eventPhotoFiles, humanPhotoFile, personPhotoFiles } from "./photo-names";
 import { type Medal } from "./medal";
@@ -110,6 +110,22 @@ export function olympiaTieInfo(match: OlympiaMatch): OlympiaTie[] {
       return { people, total, sameRank: people.every((p) => p.rank === people[0].rank), award: people[0].award };
     })
     .sort((a, b) => a.people[0].rank - b.people[0].rank);
+}
+
+/**
+ * Câu chú thích dưới bảng cả trận ĐLĐO: trận có `note` thì dùng `note`; không thì mỗi nhóm bằng điểm một câu
+ * ("A và B cùng 260 điểm, A thắng câu hỏi phụ." / "A và B cùng 140 điểm, cùng nhận giải Nhì."). Không có ai bằng điểm thì "".
+ */
+export function olympiaTieText(match: OlympiaMatch): string {
+  if (match.note) return match.note;
+  return olympiaTieInfo(match)
+    .map((t) => {
+      const names = joinViText(t.people.map((p) => p.name));
+      return t.sameRank
+        ? `${names} cùng ${t.total} điểm, cùng nhận ${inSentence(t.award)}.`
+        : `${names} cùng ${t.total} điểm, ${t.people[0].name} thắng câu hỏi phụ.`;
+    })
+    .join(" ");
 }
 /** Số liệu đăng kí dự thi (chỉ số đếm). Khai báo ở đầu file vì "Con số ấn tượng" bên dưới cần tới. */
 const registration = registrationJson as unknown as RegistrationData;
@@ -397,8 +413,13 @@ export function eventsOfPerson(personId: string): PersonEvent[] {
 
 /** "Giải Nhất (Trận 2)", "Giải Khuyến khích (đội A)", "Tham dự"; không có kết quả thì "Tham dự". */
 export function personEventText(pe: Pick<PersonEvent, "result" | "context">) {
-  const label = pe.result ? EVENT_RESULT_LABEL[pe.result] : "Tham dự";
-  return pe.context ? `${label} (${pe.context})` : label;
+  const { label, context } = personEventParts(pe);
+  return context ? `${label} (${context})` : label;
+}
+
+/** Kết quả sự kiện tách 2 phần: nhãn ("Giải Ba") và ngữ cảnh ("Trận 2"), để nhãn đặc chỉ bọc phần giải. */
+export function personEventParts(pe: Pick<PersonEvent, "result" | "context">) {
+  return { label: pe.result ? EVENT_RESULT_LABEL[pe.result] : "Tham dự", context: pe.context };
 }
 
 /** Ảnh bìa sự kiện: images/bia/{id}-bia.jpg (ngang 3:2) nếu có thật. */
@@ -915,6 +936,14 @@ export type SchoolStageCounts = Record<(typeof SCHOOL_STAGES)[number]["id"], num
  * Đăng kí của một trường theo mùa và cộng dồn (tính theo lượt). Mỗi lượt đăng kí tính vào chặng xa nhất nó đi được,
  * nên 5 chặng cộng lại bằng số đăng kí (dữ liệu làm chặng nào âm thì kiem-tra-du-lieu báo lỗi).
  */
+/** Số mùa trường tham dự: mùa có ít nhất 1 lượt đăng kí hoặc 1 thí sinh vào top 12. */
+export function schoolSeasonCount(schoolId: string) {
+  const set = new Set<number>();
+  registrations.forEach((r) => (r.bySchool[schoolId] ?? 0) > 0 && set.add(r.season));
+  qualifying.forEach((q) => q.school === schoolId && set.add(q.season));
+  return set.size;
+}
+
 export function schoolRegistration(schoolId: string) {
   const rows = registrations.map((r) => {
     const registered = r.bySchool[schoolId] ?? 0;
@@ -1349,5 +1378,15 @@ export const timeline = toTimeline(milestones);
 
 /** Dòng thời gian trong hồ sơ thí sinh: cột mốc của người đó + sự kiện người đó tham gia. */
 export function personTimeline(personId: string): TimelineItem[] {
-  return [...toTimeline(milestones.filter((m) => m.person === personId)), ...personEventMilestones(personId), ...personRoundMilestones(personId)].sort(byDate);
+  const own = toTimeline(milestones.filter((m) => m.person === personId)).map((m): TimelineItem => {
+    // Quán quân OSS: mục nổi bật (nền vàng)
+    if (m.kind === "oss" && /^Quán quân/.test(m.highlight)) return { ...m, featured: true };
+    // Mục Đường lên đỉnh Olympia có trận: dòng phụ mở đúng trận ở bảng ĐLĐO của hồ sơ
+    if (m.kind === "olympia") {
+      const rec = olympia.find((o) => o.person === personId && o.date === m.date && o.match);
+      if (rec) return { ...m, detailTo: `${personPath(personId)}?dldo=${rec.match}` };
+    }
+    return m;
+  });
+  return [...own, ...personEventMilestones(personId), ...personRoundMilestones(personId)].sort(byDate);
 }

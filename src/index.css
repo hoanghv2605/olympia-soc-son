@@ -58,6 +58,10 @@
   --color-bronze-ink: #7a4520;
   /* Link tên trên hàng tô huy chương (v0.26): tím đậm ở CẢ 2 chế độ (hàng huy chương luôn sáng màu) */
   --color-medal-link: #3a25a8;
+  /* Danh hiệu dưới tên ở hồ sơ thí sinh (v0.27) */
+  --color-title-gold: #8c6a14;
+  /* Chấm Đường lên đỉnh Olympia ở dòng thời gian hồ sơ (v0.27), cả 2 chế độ */
+  --color-tl-olympia: #2563eb;
 }
 
 :root {
@@ -147,6 +151,7 @@
   --color-hof-ink: #241a05;
   --color-hof-text: #3a2c0a;
   --color-hof-ring: #241a05;
+  --color-title-gold: #e6c36f;
   --fill-gold: linear-gradient(135deg, #ebd283, #c59c3d);
   --fill-gold-line: #e8c976;
   --fill-gold-ink: #241a05;
@@ -1023,6 +1028,324 @@
   .section-nav ul::-webkit-scrollbar {
     display: none;
   }
+  /* ===== Hồ sơ thí sinh (v0.27) ===== */
+  .profile-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    grid-template-areas: "crumb crumb" "head card" "main card";
+    gap: 20px 40px;
+    align-items: start;
+  }
+  .profile-h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2.4rem, 4.6vw, 3.6rem);
+    font-weight: 750;
+    letter-spacing: -0.025em;
+    line-height: 1.12;
+  }
+  .profile-h2 {
+    margin-bottom: 14px;
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+    font-weight: 750;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+  .profile-card {
+    position: sticky;
+    top: calc(var(--header-h) + 16px);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px;
+    border-radius: 22px;
+    border: 1px solid var(--color-line);
+    background-color: var(--color-surface);
+  }
+  .profile-photo {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .profile-facts {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--color-line);
+    font-size: 15px;
+  }
+  @media (max-width: 859px) {
+    .profile-grid {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "crumb" "head" "card" "main";
+    }
+    /* Thẻ nằm ngang: ảnh 120px | nút chọn ảnh; các dòng thông tin xuống dưới rộng hết */
+    .profile-card {
+      position: static;
+      display: grid;
+      grid-template-columns: 120px minmax(0, 1fr);
+      align-items: start;
+      gap: 14px 16px;
+    }
+    .profile-card .profile-photo {
+      display: contents;
+    }
+    .profile-card .profile-facts {
+      grid-column: 1 / -1;
+    }
+  }
+  .section-nav.is-inline {
+    border-block: 0;
+    margin-block: -8px -16px;
+  }
+  /* Bảng có ô gộp dòng (Mùa / Năm): ô gộp nền surface, viền phải; giữa 2 nhóm vạch 2px line-2 */
+  .table-box .profile-table tbody td:first-child {
+    padding-left: 0.75rem;
+  }
+  .card-table .season-cell {
+    width: 112px;
+    padding: 14px 12px 10px 16px;
+    vertical-align: top;
+    text-align: left;
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--color-ink);
+    border-right: 1px solid var(--color-line);
+    border-bottom: 0;
+    background-color: var(--color-surface);
+  }
+  @media (min-width: 768px) {
+    .card-table .season-cell {
+      padding-left: 20px;
+    }
+  }
+  .card-table .season-cell,
+  .profile-table thead th:first-child {
+    white-space: nowrap;
+  }
+  @media (max-width: 859px) {
+    .card-table .season-cell {
+      width: 96px;
+    }
+  }
+  .card-table tr.season-start:not(:first-child) > * {
+    border-top: 2px solid var(--color-line-2);
+  }
+  .card-table tr:has(+ tr.season-start) > td {
+    border-bottom-width: 0;
+  }
+  .olympia-toggle {
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 0;
+    font-weight: 600;
+    text-align: left;
+    color: var(--color-oss);
+    border-radius: 6px;
+  }
+  .olympia-toggle:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .olympia-caret {
+    transition: transform 180ms ease;
+  }
+  .olympia-toggle[aria-expanded="true"] .olympia-caret {
+    transform: rotate(180deg);
+  }
+  .card-table tr.olympia-detail > td {
+    padding: 0 12px 14px;
+  }
+  .match-mini {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 14px;
+  }
+  .match-mini th {
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--color-line-2);
+    text-align: left;
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--color-ink-muted);
+  }
+  .match-mini td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--color-line);
+    vertical-align: middle;
+  }
+  .match-mini td:first-child {
+    min-width: 170px;
+  }
+  .match-mini tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .match-mini tr.is-me td {
+    background-color: var(--color-oss-soft);
+  }
+  .match-mini tr.is-me td:first-child {
+    border-radius: 10px 0 0 10px;
+    box-shadow: inset 3px 0 0 var(--color-oss);
+  }
+  .match-mini tr.is-me td:last-child {
+    border-radius: 0 10px 10px 0;
+  }
+  /* Dòng thời gian hồ sơ (ProfileTimeline) */
+  .ptl-year {
+    margin: 18px 0 4px;
+    padding-left: 124px;
+  }
+  .ptl {
+    position: relative;
+  }
+  .ptl::before {
+    content: "";
+    position: absolute;
+    left: 107px;
+    top: 4px;
+    bottom: 4px;
+    width: 2px;
+    background-color: var(--color-line-2);
+  }
+  .ptl-item {
+    display: grid;
+    grid-template-columns: 88px 16px minmax(0, 1fr);
+    gap: 0 12px;
+    align-items: start;
+    padding: 7px 0;
+  }
+  .ptl-date {
+    padding-top: 3px;
+    text-align: right;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink-muted);
+  }
+  .ptl-dot {
+    position: relative;
+    z-index: 1;
+    width: 12px;
+    height: 12px;
+    margin: 5px 0 0 2px;
+    border-radius: 999px;
+    box-shadow: 0 0 0 3px var(--color-surface);
+  }
+  .ptl-dot.is-oss {
+    background-color: var(--color-oss);
+  }
+  .ptl-dot.is-olympia {
+    background-color: var(--color-tl-olympia);
+  }
+  .ptl-dot.is-event {
+    background-color: var(--color-teal);
+  }
+  .ptl-dot.is-gold {
+    width: 16px;
+    height: 16px;
+    margin: 11px 0 0;
+    background-color: var(--color-gold);
+  }
+  .ptl-body {
+    min-width: 0;
+    color: var(--color-ink);
+  }
+  .ptl-item.is-featured .ptl-body {
+    padding: 10px 14px;
+    border-radius: 12px;
+  }
+  .ptl-sub {
+    display: block;
+    margin-top: 2px;
+    font-size: 13.5px;
+  }
+  a.ptl-sub {
+    color: var(--color-oss);
+  }
+  a.ptl-sub:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .ptl-item.is-featured .ptl-sub {
+    font-weight: 600;
+    color: var(--color-medal-link);
+  }
+  /* Điện thoại: cột ngày hẹp hơn, chữ ngày 12px để "18/09/2022" không chạm chấm */
+  @media (max-width: 859px) {
+    .ptl-item {
+      grid-template-columns: 70px 16px minmax(0, 1fr);
+      gap: 0 10px;
+    }
+    .ptl-date {
+      font-size: 12px;
+    }
+    .ptl::before {
+      left: 87px;
+    }
+    .ptl-year {
+      padding-left: 106px;
+    }
+  }
+
+  /* ===== Trang trường (v0.27) ===== */
+  .school-tiles {
+    display: flex;
+    gap: 12px;
+  }
+  .school-tile {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 14px 16px;
+    border-radius: 18px;
+    border: 1px solid var(--color-line);
+    background-color: var(--color-surface);
+    color: var(--color-ink-soft);
+  }
+  @media (max-width: 599px) {
+    .school-tiles {
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .school-tile {
+      flex: 1 1 28%;
+      box-sizing: border-box;
+      padding: 12px;
+    }
+  }
+  .season-chip {
+    display: inline-flex;
+    align-items: center;
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--color-line-2);
+    background-color: var(--color-surface);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--color-oss);
+  }
+  .season-chip:hover {
+    border-color: var(--color-oss);
+  }
+  .stage-seg {
+    transition: opacity 150ms ease;
+  }
+  .stage-seg:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--color-ink);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .olympia-caret,
+    .stage-seg {
+      transition: none;
+    }
+  }
+
   .section-chip {
     @apply inline-flex h-[34px] items-center rounded-full border border-line-2 px-4 text-sm font-semibold whitespace-nowrap text-ink-soft;
     transition:

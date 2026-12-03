@@ -18,8 +18,9 @@ function stickyOffset(nav: HTMLElement | null) {
  * Thanh mục lục ngang (v0.26): một chip cho mỗi mục lớn, dính dưới header khi cuộn. Chỉ hiện khi có từ 3 mục.
  * Mục đang xem = mục cuối cùng có đầu mục đã qua mép dưới header + thanh chip (`aria-current="true"`).
  * Bấm chip: cuộn tới mục bằng hàm của `useMatchLink` (Vòng loại / Chung kết ghi `?tran=`, mục khác bỏ `tran`).
+ * `variant="inline"` (v0.27, hồ sơ thí sinh): nằm trong cột trái, không viền rộng hết trang, vẫn dính dưới header.
  */
-export default function SectionNav({ items }: { items: SectionNavItem[] }) {
+export default function SectionNav({ items, variant = "full" }: { items: SectionNavItem[]; variant?: "full" | "inline" }) {
   const goTo = useMatchLink();
   const navRef = useRef<HTMLElement>(null);
   const [current, setCurrent] = useState(items[0]?.id);
@@ -59,8 +60,10 @@ export default function SectionNav({ items }: { items: SectionNavItem[] }) {
   if (items.length < 3) return null;
 
   return (
-    <nav ref={navRef} aria-label="Các mục trong trang" className="section-nav">
-      <ul className="mx-auto flex max-w-6xl gap-2 overflow-x-auto px-5 py-2 [scrollbar-width:none]">
+    <nav ref={navRef} aria-label="Các mục trong trang" className={variant === "inline" ? "section-nav is-inline" : "section-nav"}>
+      <ul
+        className={`flex gap-2 overflow-x-auto py-2 [scrollbar-width:none] ${variant === "inline" ? "" : "mx-auto max-w-6xl px-5"}`}
+      >
         {items.map((it) => (
           <li key={it.id} className="shrink-0">
             <button

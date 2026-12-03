@@ -6,6 +6,8 @@ export type Medal = "gold" | "silver" | "bronze";
 const BY_KEY: Record<string, Medal> = {
   "vo-dich": "gold",
   "Giải Nhất": "gold",
+  "Quán quân": "gold",
+  "Á quân": "silver",
   "a-quan": "silver",
   "Giải Nhì": "silver",
   "giai-ba": "bronze",

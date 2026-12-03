@@ -167,6 +167,8 @@ export interface TimelineItem extends Omit<Milestone, "person" | "kind"> {
   personName?: string;
   /** Dòng ở hồ sơ thí sinh: đường dẫn của dòng phụ (trang sự kiện hoặc đúng trận) */
   detailTo?: string;
+  /** Mục nổi bật (Quán quân OSS) ở dòng thời gian hồ sơ: nền vàng */
+  featured?: boolean;
 }
 
 export type StatIcon = "trophy" | "people" | "podium" | "laurel" | "tv";

@@ -61,9 +61,9 @@ const CAN_HOVER = "(hover: hover) and (pointer: fine)";
  * - Bản đầy đủ (trang Giới thiệu): so le trái/phải trên máy tính, có vạch chia năm. CHỈ cột mốc có ảnh thật
  *   mới có tương tác: nút máy ảnh cạnh ngày, rê chuột (thiết bị có chuột) hiện ảnh xem trước ở phía cột ngày,
  *   bấm nút / ảnh xem trước / vùng trống của dòng mở hộp xem ảnh lớn (`Lightbox`) gồm mọi ảnh cột mốc.
- * - Bản "compact" (trang thí sinh): một cột, không tương tác.
+ * Hồ sơ thí sinh dùng `ProfileTimeline` riêng (v0.27).
  */
-export default function Timeline({ items, compact = false }: { items: TimelineItem[]; compact?: boolean }) {
+export default function Timeline({ items }: { items: TimelineItem[] }) {
   const [active, setActive] = useState<number | null>(null);
   const [zoom, setZoom] = useState<number | null>(null);
 
@@ -79,24 +79,6 @@ export default function Timeline({ items, compact = false }: { items: TimelineIt
     });
     return { index, images };
   }, [items]);
-
-  if (compact) {
-    return (
-      <ol className="timeline is-compact">
-        {items.map((m, i) => (
-          <li key={`${m.date}-${i}`} className="tl-item">
-            <time dateTime={m.date} className="tl-date">
-              {formatDate(m.date)}
-            </time>
-            <span className={dotClass(m)} aria-hidden />
-            <div className="tl-body">
-              <Text m={m} linkPerson={false} />
-            </div>
-          </li>
-        ))}
-      </ol>
-    );
-  }
 
   const canHover = typeof window !== "undefined" && window.matchMedia(CAN_HOVER).matches;
   const open = (i: number) => {
