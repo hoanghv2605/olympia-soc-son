@@ -74,6 +74,8 @@
   --climb-gold: #b08600;
   --climb-silver: #6b7280;
   --climb-bronze: #a0612f;
+  /* Chấm chuyển nhận xét (chưa chọn) trên dải `band` */
+  --dot-muted: #6e6c99;
 }
 
 :root[data-theme="dark"] {
@@ -114,6 +116,7 @@
   --climb-gold: var(--color-gold);
   --climb-silver: var(--color-silver);
   --climb-bronze: var(--color-bronze);
+  --dot-muted: #7066be;
 }
 
 /* Vùng nền sáng cố định (nền huy chương `-bg`, ảnh giữ chỗ): ở chế độ tối vẫn dùng chữ / link của chế độ sáng */
@@ -300,49 +303,6 @@
       linear-gradient(135deg, var(--color-oss-soft), var(--color-surface-2));
   }
 
-  /* ===== Hero: chữ O-S-S lồng ảnh ===== */
-  .photo-letter {
-    display: block;
-    font-family: var(--font-display);
-    font-weight: 800;
-    line-height: 0.8;
-    font-size: clamp(5rem, 12.5vw, 11rem);
-    background-size: cover;
-    background-position: center;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  }
-  /* Chữ có ảnh Chung kết là link tới trang mùa; nhãn nhỏ hiện cạnh chữ khi rê chuột / focus (nhãn là phần tử riêng,
-     để không bị cắt theo nét chữ của background-clip: text) */
-  .letter-tip {
-    position: absolute;
-    top: 50%;
-    left: calc(100% + 0.5rem);
-    z-index: 30;
-    transform: translateY(-50%);
-    white-space: nowrap;
-    border-radius: 9999px;
-    background: var(--color-surface);
-    padding: 0.25rem 0.75rem;
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--color-oss);
-    box-shadow: 0 8px 20px -10px rgb(31 27 46 / 0.45);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 150ms ease;
-  }
-  .letter-wrap:hover .letter-tip,
-  .letter-wrap:focus-within .letter-tip {
-    opacity: 1;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .letter-tip {
-      transition: none;
-    }
-  }
   /* Khẩu hiệu hiện ngay khi trang tải: chỉ mờ dần 200ms, không trễ */
   .hero-slogan {
     animation: fade-in 200ms ease-out both;
@@ -957,17 +917,6 @@
   }
 }
 
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 @keyframes tl-fade {
   from {
     opacity: 0;
@@ -1094,43 +1043,6 @@
   }
 }
 
-/* ===== Trang chủ: ô che ảnh lớn lật mở như ô Vượt chướng ngại vật ===== */
-.hero-tiles {
-  perspective: 1200px;
-}
-.hero-tile {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  backface-visibility: hidden;
-  animation-name: tile-flip;
-  animation-timing-function: ease-in;
-  animation-fill-mode: both;
-}
-/* 4 phần tư, khe 3px giữa các ô */
-.hero-tile.tile-q {
-  width: calc(50% - 1.5px);
-  height: calc(50% - 1.5px);
-}
-/* ô trung tâm ~34% × 34%, đè lên 4 ô góc, viền sáng 3px làm khe */
-.hero-tile.tile-center {
-  left: 33%;
-  top: 33%;
-  width: 34%;
-  height: 34%;
-  box-shadow: 0 0 0 3px var(--color-mist);
-}
-@keyframes tile-flip {
-  from {
-    transform: rotateY(0deg);
-    opacity: 1;
-  }
-  to {
-    transform: rotateY(90deg);
-    opacity: 0;
-  }
-}
-
 /* ===== Header: thu gọn khi cuộn (64px → 52px), menu điện thoại trượt xuống ===== */
 :root {
   /* Màu thanh tỉ lệ số liệu đăng kí (RatioBar, src/lib/ratio.ts). Để ở :root vì chỉ được gọi bằng var() trong TSX. */
@@ -1207,15 +1119,13 @@
   transition: opacity 120ms ease;
 }
 
-/* ===== Trang chủ: Lối vào (cả ô là link: ::after của link phủ kín ô) ===== */
+/* ===== Trang chủ: ô OSSPEDIA / Human of OSS (v0.25). Ô OSSPEDIA: cả ô là link (::after của .entry-link phủ kín ô) ===== */
 .entry-card {
   position: relative;
-  border-radius: 1rem;
-  border: 1px solid color-mix(in oklab, var(--color-oss) 15%, transparent);
-}
-/* Ô tối (.paper-dark) giữ nền giấy đen */
-.entry-card:not(.paper-dark) {
-  background: color-mix(in oklab, var(--color-surface) 80%, transparent);
+  border-radius: 20px;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  transition: border-color 150ms ease;
 }
 .entry-link::after {
   content: "";
@@ -1228,7 +1138,7 @@
 }
 .entry-card:hover,
 .entry-card:has(.entry-link:focus-visible) {
-  border-color: color-mix(in oklab, var(--color-oss) 60%, transparent);
+  border-color: var(--color-oss);
 }
 .entry-card:has(.entry-link:focus-visible) {
   outline: 2px solid var(--color-oss);
@@ -1271,12 +1181,8 @@
   .tl-item.is-active .tl-dot {
     transform: none;
   }
-  .photo-letter,
   .hero-slogan {
     animation: none;
-  }
-  .hero-tiles {
-    display: none;
   }
   .site-header,
   .site-header-bar,
@@ -1391,5 +1297,70 @@
     transition:
       opacity 200ms ease,
       visibility 0s;
+  }
+}
+
+/* ===== Trang chủ: ảnh lớn (v0.25) ===== */
+.hero-frame {
+  min-height: clamp(440px, 44vw, 600px);
+}
+/* Ảnh chuyển dần: mờ chéo 900ms */
+.hero-slide {
+  transition: opacity 900ms ease;
+}
+.hero-text {
+  padding: 64px clamp(28px, 4vw, 52px) calc(14% + 16px);
+}
+.hero-slogan-text {
+  font-family: var(--font-display);
+  font-weight: 750;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  color: #fff;
+  text-shadow: 0 2px 12px rgb(0 0 0 / 0.35);
+}
+.hero-slogan-text.is-short {
+  font-size: clamp(2.4rem, 5.2vw, 4.4rem);
+  max-width: 760px;
+}
+.hero-slogan-text.is-long {
+  font-size: clamp(1.6rem, 3vw, 2.6rem);
+}
+/* Dãy núi mọc lên (lần đầu trong phiên): lớp xa → núi chính → lớp trước, rồi đường chấm, rồi cờ */
+.mtn-anim .mtn-layer {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: mtn-rise 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.mtn-anim .mtn-layer:nth-of-type(2) {
+  animation-delay: 140ms;
+}
+.mtn-anim .mtn-layer:nth-of-type(3) {
+  animation-delay: 280ms;
+}
+.mtn-anim .mtn-trail {
+  animation: fade-in 400ms ease 900ms both;
+}
+.mtn-anim .mtn-flag {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: mtn-rise 400ms cubic-bezier(0.2, 0.8, 0.2, 1) 1300ms both;
+}
+@keyframes mtn-rise {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-slide {
+    transition: none;
+  }
+  .mtn-anim .mtn-layer,
+  .mtn-anim .mtn-trail,
+  .mtn-anim .mtn-flag {
+    animation: none;
   }
 }

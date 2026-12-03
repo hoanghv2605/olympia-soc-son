@@ -114,3 +114,14 @@ export function sentenceText(name: string | undefined, action: string | undefine
   const { name: n, lead, highlight: h } = sentenceParts(name, action, highlight);
   return `${n ?? ""}${lead}${h}`;
 }
+
+/**
+ * Tên chia 2 dòng (khối "Chân dung những nhà vô địch", v0.25):
+ * 3 chữ → họ / tên đệm + tên ("Chu" / "Đức Huy"); 4 chữ trở lên → 2 chữ đầu / phần còn lại; 1–2 chữ → mỗi chữ một dòng.
+ */
+export function nameLines(name: string): [string, string] {
+  const w = name.trim().split(/\s+/);
+  if (w.length <= 1) return [w[0] ?? "", ""];
+  const cut = w.length === 2 || w.length === 3 ? 1 : 2;
+  return [w.slice(0, cut).join(" "), w.slice(cut).join(" ")];
+}
