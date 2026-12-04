@@ -435,16 +435,23 @@ export function eventAwardPhoto(e: SiteEvent) {
   return e.awardPhoto && hasImage(src) ? { src, caption: e.awardPhoto.caption } : undefined;
 }
 
+/** Một ảnh trong thư viện: `alt` đầy đủ, `label` nhãn ngắn trên viên chú thích của lưới (v0.30). */
+export interface LibraryPhoto {
+  src: string;
+  alt: string;
+  label: string;
+}
+
 /** Ảnh trong thư viện sự kiện: ảnh bìa → ảnh trao giải → ảnh trong images/thu-vien/su-kien/{id}/ (tên file kiểu tự nhiên). */
-export function eventPhotos(id: string): { src: string; alt: string }[] {
+export function eventPhotos(id: string): LibraryPhoto[] {
   const event = getEvent(id);
   const name = event?.name ?? id;
-  const out: { src: string; alt: string }[] = [];
+  const out: LibraryPhoto[] = [];
   const cover = eventCoverPhoto(id);
-  if (cover) out.push({ src: cover, alt: `Ảnh bìa ${name}` });
+  if (cover) out.push({ src: cover, alt: `Ảnh bìa ${name}`, label: "Ảnh bìa" });
   const award = event && eventAwardPhoto(event);
-  if (award) out.push({ src: award.src, alt: award.caption });
-  listImages(`images/thu-vien/su-kien/${id}/`).forEach((src, i) => out.push({ src, alt: `Ảnh ${name} (${i + 1})` }));
+  if (award) out.push({ src: award.src, alt: award.caption, label: award.caption });
+  listImages(`images/thu-vien/su-kien/${id}/`).forEach((src, i) => out.push({ src, alt: `Ảnh ${name} (${i + 1})`, label: `Ảnh ${i + 1}` }));
   return out;
 }
 
@@ -627,19 +634,19 @@ export function coverPhoto(season: number) {
 }
 
 /** Ảnh trong thư viện của mùa n: ảnh bìa đứng đầu, rồi ảnh trận đấu có thật (Bán kết 1…, rồi Chung kết), sau đó ảnh trong images/thu-vien/mua-{n}/ (tên file kiểu tự nhiên). */
-export function libraryPhotos(season: number): { src: string; alt: string }[] {
-  const out: { src: string; alt: string }[] = [];
+export function libraryPhotos(season: number): LibraryPhoto[] {
+  const out: LibraryPhoto[] = [];
   const cover = coverPhoto(season);
-  if (cover) out.push({ src: cover, alt: `Ảnh bìa Olympia Sóc Sơn mùa ${season}` });
+  if (cover) out.push({ src: cover, alt: `Ảnh bìa Olympia Sóc Sơn mùa ${season}`, label: "Ảnh bìa" });
   for (const m of semifinalsOf(season).slice().sort((a, b) => a.number - b.number)) {
     const src = matchPhoto(m.id);
-    if (src) out.push({ src, alt: `Các thí sinh trận Bán kết ${m.number} mùa ${season}` });
+    if (src) out.push({ src, alt: `Các thí sinh trận Bán kết ${m.number} mùa ${season}`, label: `Bán kết ${m.number}` });
   }
   const final = finalOf(season);
   const finalSrc = final && matchPhoto(final.id);
-  if (finalSrc) out.push({ src: finalSrc, alt: `Các thí sinh trận Chung kết mùa ${season}` });
+  if (finalSrc) out.push({ src: finalSrc, alt: `Các thí sinh trận Chung kết mùa ${season}`, label: "Chung kết" });
   listImages(`images/thu-vien/mua-${season}/`).forEach((src, i) =>
-    out.push({ src, alt: `Ảnh Olympia Sóc Sơn mùa ${season} (${i + 1})` }),
+    out.push({ src, alt: `Ảnh Olympia Sóc Sơn mùa ${season} (${i + 1})`, label: `Ảnh ${i + 1}` }),
   );
   return out;
 }

@@ -2,13 +2,34 @@ import { useState } from "react";
 import Lightbox from "./Lightbox";
 import { asset } from "../lib/format";
 import { imageFocus } from "../lib/images";
-import { site } from "../lib/data";
+import { site, type LibraryPhoto } from "../lib/data";
+
+type Span = "1x1" | "2x1" | "2x2" | "4x2" | "3x1" | "4x1";
 
 /**
- * Lưới ảnh vuông 6/5/4/3/2 cột của trang thư viện (mùa, sự kiện); bấm mở Lightbox với toàn bộ ảnh.
- * Chưa có ảnh: thông báo `emptyTitle` + nút mở fanpage.
+ * Kích thước ô (cột × hàng) theo số ảnh (v0.30).
+ * Máy tính (4 cột): từ 4 ảnh ảnh đầu 2×2, còn lại 1×1; 3 ảnh: đầu 2×2, 2 ảnh sau 2×1; 2 ảnh: mỗi ảnh 2×2; 1 ảnh: 4×2.
+ *   Hàng cuối chưa đủ 4 ô (4 ảnh, hoặc từ 6 ảnh) thì ảnh cuối giãn ra cho kín hàng.
+ * Dưới 900px (2 cột): ảnh đầu 2×2, còn lại 1×1; số ảnh sau lẻ thì ảnh cuối 2×1.
  */
-export default function PhotoGrid({ photos, emptyTitle }: { photos: { src: string; alt: string }[]; emptyTitle: string }) {
+function spans(n: number, i: number): { d: Span; m: Span } {
+  const m: Span = i === 0 ? "2x2" : (n - 1) % 2 === 1 && i === n - 1 ? "2x1" : "1x1";
+  if (n === 1) return { d: "4x2", m };
+  if (n === 2) return { d: "2x2", m };
+  if (n === 3) return { d: i === 0 ? "2x2" : "2x1", m };
+  if (i === 0) return { d: "2x2", m };
+  // 4 ảnh: cạnh ảnh đầu chỉ có 3 ô 1×1 nên ảnh cuối giãn 2×1 cho kín
+  if (n === 4 && i === 3) return { d: "2x1", m };
+  const rest = (n - 5) % 4; // số ảnh ở hàng cuối (sau 4 ảnh nằm cạnh ảnh đầu)
+  if (n > 5 && rest > 0 && i === n - 1) return { d: rest === 1 ? "4x1" : rest === 2 ? "3x1" : "2x1", m };
+  return { d: "1x1", m };
+}
+
+/**
+ * Lưới ảnh kiểu bento của trang thư viện (mùa, sự kiện); bấm mở Lightbox với toàn bộ ảnh.
+ * Mỗi ô có viên chú thích `label` ở góc trái dưới. Chưa có ảnh: thông báo `emptyTitle` + nút mở fanpage.
+ */
+export default function PhotoGrid({ photos, emptyTitle }: { photos: LibraryPhoto[]; emptyTitle: string }) {
   const [zoom, setZoom] = useState<number | null>(null);
   if (photos.length === 0) {
     return (
@@ -23,26 +44,27 @@ export default function PhotoGrid({ photos, emptyTitle }: { photos: { src: strin
   }
   return (
     <>
-      <ul className="grid grid-cols-2 gap-2 min-[560px]:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-        {photos.map((p, i) => (
-          <li key={p.src}>
-            <button
-              type="button"
-              onClick={() => setZoom(i)}
-              aria-label={`Phóng to: ${p.alt}`}
-              className="block aspect-square w-full cursor-zoom-in overflow-hidden rounded-xl bg-oss-soft"
-            >
-              <img
-                src={asset(p.src)}
-                alt={p.alt}
-                loading="lazy"
-                decoding="async"
-                style={{ objectPosition: imageFocus(p.src) }}
-                className="size-full object-cover transition-transform duration-200 hover:scale-[1.03] motion-reduce:transition-none motion-reduce:hover:scale-100"
-              />
-            </button>
-          </li>
-        ))}
+      <ul className="bento">
+        {photos.map((p, i) => {
+          const s = spans(photos.length, i);
+          return (
+            <li key={p.src} data-d={s.d} data-m={s.m}>
+              <button type="button" onClick={() => setZoom(i)} aria-label={`Phóng to: ${p.alt}`} className="bento-cell">
+                <img
+                  src={asset(p.src)}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  style={{ objectPosition: imageFocus(p.src) }}
+                  className="bento-img"
+                />
+                <span aria-hidden className="bento-label">
+                  {p.label}
+                </span>
+              </button>
+            </li>
+          );
+        })}
       </ul>
       <Lightbox open={zoom !== null} onClose={() => setZoom(null)} images={photos.map((p) => ({ src: asset(p.src), alt: p.alt }))} start={zoom ?? 0} />
     </>
