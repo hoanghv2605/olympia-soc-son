@@ -165,10 +165,6 @@ const allPeople: Person[] = (peopleJson as Person[]).slice().sort(byVietnameseNa
 /** Thí sinh OSS = người có ít nhất 1 dòng trong qualifying.json. */
 const ossIds = new Set(qualifying.map((q) => q.person));
 
-export function isOssContestant(id: string) {
-  return ossIds.has(id);
-}
-
 /** Thí sinh OSS (OSSPEDIA chỉ dùng danh sách này). */
 export const people: Person[] = allPeople.filter((p) => ossIds.has(p.id));
 
@@ -410,12 +406,6 @@ export function eventsOfPerson(personId: string): PersonEvent[] {
     const part = participationOf(event, personId);
     return part ? [{ event, ...part }] : [];
   });
-}
-
-/** "Giải Nhất (Trận 2)", "Giải Khuyến khích (đội A)", "Tham dự"; không có kết quả thì "Tham dự". */
-export function personEventText(pe: Pick<PersonEvent, "result" | "context">) {
-  const { label, context } = personEventParts(pe);
-  return context ? `${label} (${context})` : label;
 }
 
 /** Kết quả sự kiện tách 2 phần: nhãn ("Giải Ba") và ngữ cảnh ("Trận 2"), để nhãn đặc chỉ bọc phần giải. */
@@ -895,15 +885,6 @@ export function schoolStats() {
     );
 }
 
-/** Câu tổng quan trang Các trường: số thí sinh OSS, số trường có thí sinh, số mùa. */
-export function schoolsOverview() {
-  return {
-    people: people.length,
-    schools: new Set(people.map((p) => p.school)).size,
-    seasons: seasons.length,
-  };
-}
-
 // ===== Đăng kí dự thi =====
 // Số cộng nhiều mùa tính theo LƯỢT. Khi so với top 12 chỉ tính những mùa đã có số liệu đăng kí.
 
@@ -1206,12 +1187,6 @@ export function olympiaRoundLabel(r: OlympiaRecord) {
     return r.round ? `Cuộc thi tuần · ${r.round}` : "Cuộc thi tuần";
   }
   return r.round ?? "";
-}
-
-/** "Giải Ba cuộc thi tuần", "Giải Nhất Tuần 3 - Tháng 1 - Quý 3" (kết quả + vòng thi trên một dòng chữ). */
-export function olympiaAchievement(r: OlympiaRecord) {
-  const round = olympiaRoundLabel(r);
-  return `${r.result} ${round.startsWith("Cuộc thi") ? `c${round.slice(1)}` : round}`;
 }
 
 /**

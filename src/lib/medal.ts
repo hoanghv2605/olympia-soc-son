@@ -38,13 +38,6 @@ export const MEDAL_SWATCH: Record<Medal, React.CSSProperties> = {
   bronze: { background: "var(--fill-bronze)", border: "1px solid var(--fill-bronze-line)" },
 };
 
-/** Tô nền dòng bảng. */
-export const MEDAL_ROW: Record<Medal, string> = {
-  gold: "on-light bg-gold-bg",
-  silver: "on-light bg-silver-bg",
-  bronze: "on-light bg-bronze-bg",
-};
-
 /** Chấm tròn màu huy chương. */
 export const MEDAL_DOT: Record<Medal, string> = {
   gold: "bg-gold",

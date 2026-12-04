@@ -328,16 +328,6 @@
     font-style: italic;
   }
 
-  /* ===== Nhịp khoảng cách: 2 mức ===== */
-  /* Mục thường */
-  .section {
-    @apply py-12 md:py-16;
-  }
-  /* Khối nền màu (Hall of Fame, mảng tối, dải nền) */
-  .section-band {
-    @apply py-16 md:py-24;
-  }
-
   /* Menu: chữ in hoa như Canva, gạch chân khi đang ở trang đó */
   .nav-link {
     position: relative;
@@ -870,63 +860,6 @@
     }
   }
 
-  /* ===== OSSPEDIA ===== */
-  .data-table {
-    @apply w-full border-collapse text-left text-[15px];
-  }
-  .data-table th {
-    @apply border-b-2 border-oss/25 px-3 py-2.5 text-xs font-semibold tracking-wide text-ink-soft;
-  }
-  .data-table td {
-    @apply border-b border-oss/10 px-3 py-3 align-top;
-  }
-  .data-table tbody tr:not([data-tone]):hover {
-    @apply bg-surface/60;
-  }
-  /* Bảng kết quả không có cột điểm (trận giao hữu, Bán kết / Chung kết DOC): dưới 640px cột Kết quả ẩn (hiện dưới tên),
-     ô hẹp lại để vừa khung điện thoại, không cuộn ngang; chữ xuống dòng, không cắt */
-  @media (max-width: 639.98px) {
-    .data-table.is-fit th,
-    .data-table.is-fit td {
-      padding-inline: 0.5rem;
-    }
-    .data-table.is-fit .col-class {
-      width: 3.25rem;
-    }
-  }
-  /* Ô số: gọn, thẳng cột (mọi cỡ màn hình) */
-  .data-table .num {
-    @apply px-2 text-sm tabular-nums;
-    min-width: 2.75rem;
-  }
-
-  /* ===== Bán kết: Nhất trận (nền oss, chữ trắng) / Nhì cao điểm nhất (viền oss 2px) ===== */
-  .data-table tr[data-tone="winner"] {
-    background-color: var(--color-oss);
-    color: var(--color-on-oss);
-  }
-  /* viền bằng box-shadow inset trên từng ô (outline trên <tr> không ổn định ở Safari) */
-  .data-table tr[data-tone="outline"] > td {
-    box-shadow:
-      inset 0 2px 0 var(--color-oss),
-      inset 0 -2px 0 var(--color-oss);
-  }
-  .data-table tr[data-tone="outline"] > td:first-child {
-    box-shadow:
-      inset 0 2px 0 var(--color-oss),
-      inset 0 -2px 0 var(--color-oss),
-      inset 2px 0 0 var(--color-oss);
-  }
-  .data-table tr[data-tone="outline"] > td:last-child {
-    box-shadow:
-      inset 0 2px 0 var(--color-oss),
-      inset 0 -2px 0 var(--color-oss),
-      inset -2px 0 0 var(--color-oss);
-  }
-  .data-table tr[data-tone="outline"] a {
-    font-weight: 700;
-  }
-
   /* ===== Bảng trong ô (v0.26): bảng trận (MatchTable), bảng Vòng loại, bảng huy chương Chung kết ===== */
   .card-table {
     @apply w-full text-left text-[15px];
@@ -1411,54 +1344,6 @@
     scroll-margin-top: calc(var(--header-h) + var(--section-nav-h) + 16px);
   }
 
-  /* ===== Bảng trên điện thoại: cột đầu dính trái, cột cuối (Tổng / Kết quả) dính phải ===== */
-  @media (max-width: 767px) {
-    .data-table .sticky-start,
-    .data-table .sticky-end {
-      position: sticky;
-      z-index: 1;
-      /* nền đặc: dòng thường dùng màu nền trang; dòng tô màu thừa hưởng nền của dòng */
-      background-color: var(--color-mist);
-    }
-    .data-table tr[data-tone] > .sticky-start,
-    .data-table tr[data-tone] > .sticky-end {
-      background-color: inherit;
-    }
-    /* dòng viền (Nhì cao điểm nhất) không tô nền: dùng nền trang */
-    .data-table tr[data-tone="outline"] > .sticky-start,
-    .data-table tr[data-tone="outline"] > .sticky-end {
-      background-color: var(--color-mist);
-    }
-    .data-table .sticky-start {
-      left: 0;
-    }
-    .data-table .sticky-end {
-      right: 0;
-      z-index: 2;
-    }
-    /* bóng mờ ở cạnh trong báo còn nội dung cuộn được */
-    .data-table .sticky-start::after,
-    .data-table .sticky-end::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 8px;
-      pointer-events: none;
-    }
-    .data-table .sticky-start::after {
-      right: -8px;
-      background: linear-gradient(to right, rgb(31 27 46 / 0.08), transparent);
-    }
-    .data-table .sticky-end::before {
-      left: -8px;
-      background: linear-gradient(to left, rgb(31 27 46 / 0.08), transparent);
-    }
-    /* bảng vừa khung, không cuộn ngang (is-fit): không cần bóng báo cuộn (bóng nhô ra 8px làm khung cuộn được) */
-    .data-table.is-fit .sticky-start::after {
-      display: none;
-    }
-  }
 }
 
 @keyframes fade-in {

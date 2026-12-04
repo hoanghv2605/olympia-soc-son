@@ -35,14 +35,8 @@ export function asset(path: string) {
   return `${import.meta.env.BASE_URL}${path.replace(/^\//, "")}`;
 }
 
-/** Nền dự phòng khi ảnh chưa có (màu lấy từ logo OSS). */
-export const CUBE_GRADIENT = "linear-gradient(160deg, #3d7bf2 0%, #7c4ddb 48%, #e0457b 100%)";
 export const HERO_GRADIENT =
   "radial-gradient(circle at 75% 20%, rgba(224,69,123,.45), transparent 55%), linear-gradient(135deg, #2b1f63 0%, #5b2bc4 55%, #8a3a9e 100%)";
-
-export function bgWithFallback(path: string | undefined, fallback: string) {
-  return path ? `url("${asset(path)}"), ${fallback}` : fallback;
-}
 
 /**
  * Điểm số: null = không có dữ liệu → "–" (KHÔNG đổi thành 0). Điểm âm dùng dấu trừ thật "−" (U+2212), chỉ khi hiển thị.

@@ -28,8 +28,6 @@ export interface Filters {
   sort: SortKey;
 }
 
-export const DEFAULT_FILTERS: Filters = { q: "", truong: "", mua: null, giai: null, sort: "ten" };
-
 /** Kết quả của 1 thí sinh trong 1 mùa. */
 interface SeasonRow {
   season: number;

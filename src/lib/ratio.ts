@@ -36,10 +36,6 @@ const GROUPS: Record<RatioDimension, { key: string; label?: string; color: strin
 
 const OTHER_COLOR = "var(--ratio-thcs)";
 
-export function schoolColor(id: string) {
-  return GROUPS.school.find((g) => g.key === id)?.color ?? OTHER_COLOR;
-}
-
 /**
  * Các đoạn của một thanh. `shown` quyết định nhóm nào xuất hiện (nhóm > 0 của số đăng kí),
  * nhờ vậy thanh "Top 12" giữ đúng các nhóm của thanh "Đăng kí", kể cả nhóm bằng 0.
