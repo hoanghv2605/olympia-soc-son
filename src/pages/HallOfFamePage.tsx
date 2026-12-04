@@ -397,7 +397,8 @@ export default function HallOfFamePage() {
 
       <OlympiaSection />
 
-      <RecordsSection linked={{ key, field }} />
+      {/* Ghép cả tham số: đổi hash bằng tay (sửa địa chỉ) thì `key` vẫn là "default" */}
+      <RecordsSection linked={{ key: `${key}|${params.toString()}`, field }} />
 
       {/* ===== Các thí sinh vào Chung kết 2 năm liên tiếp ===== */}
       <section id="chung-ket-lien-tiep" className="board-sec">

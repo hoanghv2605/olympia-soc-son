@@ -32,10 +32,14 @@ export default function Lightbox({
   const count = images.length;
   const many = count > 1;
 
-  // Mỗi lần mở: về ảnh bắt đầu
-  useEffect(() => {
-    if (open) setIndex(Math.min(Math.max(start, 0), Math.max(count - 1, 0)));
-  }, [open, start, count]);
+  // Mỗi lần mở: về ảnh bắt đầu. Đặt ngay trong lúc render (không dùng effect) để khung hình đầu tiên
+  // đã là đúng ảnh được bấm, không lóe ảnh cũ / ảnh đầu.
+  const [openedAt, setOpenedAt] = useState<number | null>(null);
+  const wanted = open ? Math.min(Math.max(start, 0), Math.max(count - 1, 0)) : null;
+  if (wanted !== openedAt) {
+    setOpenedAt(wanted);
+    if (wanted !== null) setIndex(wanted);
+  }
 
   useEffect(() => {
     const d = ref.current;
