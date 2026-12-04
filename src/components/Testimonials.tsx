@@ -9,22 +9,34 @@ import type { Testimonial } from "../types";
 const AUTO_MS = 7000; // tự chuyển sau mỗi 7 giây
 const SWIPE_PX = 40; // ngưỡng vuốt
 
-/** Một nhận xét: ảnh tròn 56px cùng hàng với tên và vai trò, rồi câu trích (ngoặc kép thường) và link bài gốc. */
+/** Một nhận xét (v0.25): ảnh tròn 76px, tên + vai trò, link bài gốc sát phải cùng hàng; rồi câu trích font trích dẫn nghiêng. */
 function Slide({ t }: { t: Testimonial }) {
   const paragraphs = t.quote.split(/\n\s*\n/).filter((p) => p.trim());
   const { story, seed, photo } = testimonialSource(t);
   return (
     <figure>
-      <figcaption className="flex items-center gap-3.5">
+      <figcaption className="flex flex-wrap items-center gap-x-4 gap-y-2">
         {/* Không có ảnh hồ sơ: chữ viết tắt như các thẻ khác */}
-        <PersonPhoto src={photo} seed={seed} name={t.name} decorative className="size-14 shrink-0 rounded-full" />
-        <div className="min-w-0">
-          <p className="font-bold text-ink">{t.name}</p>
+        <PersonPhoto
+          src={photo}
+          seed={seed}
+          name={t.name}
+          decorative
+          className="size-[76px] shrink-0 rounded-full shadow-[0_0_0_3px_var(--color-surface),0_0_0_5px_var(--color-oss)]"
+        />
+        <div className="min-w-0 flex-1">
+          <p className="text-[17px] font-bold text-ink">{t.name}</p>
           {t.role && <p className="text-sm text-ink-soft">{t.role}</p>}
           {t.position && <p className="text-sm text-ink-soft">{t.position}</p>}
         </div>
+        {story && (
+          <Link to={humanPath(story.slug)} className="link-strong ml-auto text-sm">
+            Đọc bài phỏng vấn
+            <span className="sr-only"> {t.name}</span>
+          </Link>
+        )}
       </figcaption>
-      <blockquote className="mt-4 space-y-3 text-lg leading-[1.7] text-ink md:text-xl md:leading-[1.7]">
+      <blockquote className="font-quote mt-4 space-y-3 text-[19px] leading-[1.55] text-ink">
         {paragraphs.map((p, i) => (
           <p key={i}>
             {i === 0 && "“"}
@@ -33,14 +45,6 @@ function Slide({ t }: { t: Testimonial }) {
           </p>
         ))}
       </blockquote>
-      {story && (
-        <p className="mt-3">
-          <Link to={humanPath(story.slug)} className="link-strong inline-block text-sm">
-            Đọc bài phỏng vấn
-            <span className="sr-only"> {t.name}</span>
-          </Link>
-        </p>
-      )}
     </figure>
   );
 }
@@ -113,7 +117,7 @@ export default function Testimonials() {
       onKeyDown={onKeyDown}
     >
       <div
-        className="testimonial-stage grid touch-pan-y rounded-3xl border border-white/10 bg-white/95 px-5 py-6 md:px-8 md:py-7"
+        className="testimonial-stage grid touch-pan-y rounded-[18px] bg-surface px-[22px] py-[22px] text-ink md:px-6"
         aria-live={running ? "off" : "polite"}
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
@@ -133,7 +137,7 @@ export default function Testimonials() {
       </div>
 
       {n > 1 && (
-        <div className="mt-5 flex items-center justify-center gap-3">
+        <div className="mt-4 flex items-center justify-center gap-3">
           <div className="flex items-center">
             {items.map((t, i) => (
               <button
@@ -146,8 +150,8 @@ export default function Testimonials() {
               >
                 <span
                   aria-hidden
-                  className={`block h-2.5 rounded-full transition-all duration-300 motion-reduce:transition-none ${
-                    i === index ? "w-7 bg-white" : "w-2.5 bg-white/35 hover:bg-white/60"
+                  className={`block h-2 rounded-full transition-all duration-300 motion-reduce:transition-none ${
+                    i === index ? "w-6 bg-white" : "w-2 bg-[var(--dot-muted)] hover:bg-white/70"
                   }`}
                 />
               </button>

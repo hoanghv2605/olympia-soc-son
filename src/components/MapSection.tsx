@@ -5,7 +5,7 @@ import { site } from "../lib/data";
 export default function MapSection() {
   return (
     <div className="grid items-center gap-6 md:grid-cols-[2fr_1fr] md:gap-10">
-      <div className="aspect-video overflow-hidden rounded-3xl border border-oss/15 bg-oss-soft">
+      <div className="aspect-video overflow-hidden rounded-3xl border border-line bg-surface-2">
         <iframe
           title="Bản đồ đường đến Olympia Sóc Sơn"
           src={site.mapEmbedUrl}
@@ -23,7 +23,7 @@ export default function MapSection() {
           href={site.mapLink}
           target="_blank"
           rel="noreferrer"
-          className="mt-5 inline-flex min-h-11 items-center rounded-full bg-oss px-5 text-sm font-semibold text-white hover:bg-oss/90"
+          className="mt-5 inline-flex min-h-11 items-center rounded-full bg-oss px-5 text-sm font-semibold text-on-oss hover:bg-oss/90"
         >
           Mở trong Google Maps
         </a>

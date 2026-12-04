@@ -1,4 +1,5 @@
 import { useChartTooltip } from "./ChartTooltip";
+import ChartLegend from "./ChartLegend";
 import { percent } from "../lib/format";
 import type { RatioSegment } from "../lib/ratio";
 
@@ -79,7 +80,7 @@ export default function DonutChart({
               role="img"
               aria-label={`${s.label}: ${s.count} ${unit}, ${share}%`}
               style={{ fill: s.color }}
-              className="stroke-white stroke-2 focus-visible:stroke-ink"
+              className="stroke-surface stroke-2 focus-visible:stroke-ink"
               {...bind({ title: s.label, lines: [`${s.count} ${unit} · ${share}%`] })}
             />
           );
@@ -91,14 +92,10 @@ export default function DonutChart({
           {caption}
         </text>
       </svg>
-      <ul className="mt-3 flex flex-wrap justify-center gap-x-3 gap-y-1 text-sm leading-snug">
-        {segments.map((s) => (
-          <li key={s.key} className="inline-flex items-center gap-1.5">
-            <span aria-hidden className="size-3 shrink-0 rounded-[3px]" style={{ backgroundColor: s.color }} />
-            {s.label}
-          </li>
-        ))}
-      </ul>
+      <ChartLegend
+        className="mt-3 justify-center gap-x-3 gap-y-1 text-sm leading-snug"
+        items={segments.map((s) => ({ key: s.key, label: s.label, swatch: s.color }))}
+      />
       {tooltip}
     </div>
   );

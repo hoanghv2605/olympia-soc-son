@@ -7,7 +7,21 @@
       name="description"
       content="Olympia Sóc Sơn: sân chơi kiến thức của học sinh Sóc Sơn từ năm 2017. Các mùa thi, hồ sơ thí sinh, kỷ lục và câu chuyện của OSS."
     />
-    <meta name="theme-color" content="#6d28d9" />
+    <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1022" media="(prefers-color-scheme: dark)" />
+    <!-- Chọn giao diện sáng / tối trước khi vẽ trang (không nháy màu). Logic đầy đủ ở src/lib/theme.ts -->
+    <script>
+      (function () {
+        var t = null;
+        try {
+          t = localStorage.getItem("oss-theme");
+        } catch (e) {}
+        if (t !== "light" && t !== "dark") {
+          t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+      })();
+    </script>
     <!-- Ảnh và mô tả khi chia sẻ link: web dùng địa chỉ có "#" nên mọi trang chia sẻ cùng một ảnh và mô tả này -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="vi_VN" />
@@ -28,7 +42,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Newsreader:ital,wght@1,400;1,500&display=swap"
       rel="stylesheet"
     />
     <title>Olympia Sóc Sơn</title>

@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type FocusEvent, type MouseEvent, type PointerEvent } from "react";
+import { Fragment, useEffect, useRef, useState, type FocusEvent, type MouseEvent, type PointerEvent } from "react";
 import { Link } from "react-router";
-import { PiCaretLeft, PiCaretRight } from "react-icons/pi";
+import { PiArrowRight, PiCaretLeft, PiCaretRight } from "react-icons/pi";
 import PersonPhoto from "./PersonPhoto";
 import { PLACEMENT_LABEL, consecutiveFinalists, personPath, personPhoto } from "../lib/data";
+import { medalOf } from "../lib/medal";
 
 /**
  * Dải ảnh hình bình hành nghiêng phải, đặt sát nhau trên 1 hàng.
@@ -109,9 +110,22 @@ export default function FinalistStrips() {
                 <span className="strip-vlabel" aria-hidden>
                   {person.name}
                 </span>
+                {/* Chú thích dải đang mở (v0.29): tên + 2 nhãn đặc "Mùa 3 · Quý quân" nối bằng → */}
                 <span className="strip-caption" aria-hidden>
-                  <span className="block text-lg leading-tight font-bold">{person.name}</span>
-                  <span className="mt-1 block text-sm text-white/85">{seasonsText}</span>
+                  <span className="strip-name">{person.name}</span>
+                  <span className="strip-badges">
+                    {entries.map((e, k) => {
+                      const medal = e.placement ? medalOf(e.placement) : null;
+                      return (
+                        <Fragment key={e.season}>
+                          {k > 0 && <PiArrowRight className="strip-arrow" />}
+                          <span className={`result-badge strip-badge ${medal ? `is-${medal}` : "is-plain on-light"}`}>
+                            {`Mùa ${e.season} · ${e.placement ? PLACEMENT_LABEL[e.placement] : "Chung kết"}`}
+                          </span>
+                        </Fragment>
+                      );
+                    })}
+                  </span>
                 </span>
               </Link>
             </li>

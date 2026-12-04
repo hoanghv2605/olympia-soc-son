@@ -30,7 +30,7 @@ export function schoolCode(schools, schoolId) {
  * - "oss": mỗi dòng qualifying.json (mỗi lượt vào top 12): s{mùa}-{slug họ tên}-{mã trường của dòng đó}.jpg
  * - "olympia": mỗi (người, năm Olympia) trong olympia.json: o{năm}-{slug}-{mã trường (people.json)}.jpg
  *   (gồm cả người OSS có tham gia Đường lên đỉnh Olympia và người chỉ thi Đường lên đỉnh Olympia)
- * - "win": ảnh Quán quân dùng ở Hall of Fame, mỗi Quán quân một ảnh của mùa vô địch gần nhất:
+ * - "win": ảnh Quán quân, mỗi mùa vô địch một ảnh (Hall of Fame dùng mùa lớn nhất, khung thông tin trang mùa dùng đúng mùa):
  *   s{mùa}-{slug}-{mã trường}-win.jpg (cần truyền `matches`)
  */
 export function personPhotoFiles({ people, qualifying, olympia, schools, matches = [] }) {
@@ -61,17 +61,16 @@ export function personPhotoFiles({ people, qualifying, olympia, schools, matches
     });
   }
 
-  // Quán quân: mùa vô địch gần nhất của từng người
-  const latestWin = new Map(); // person → { season, school }
+  // Quán quân: mỗi mùa vô địch một ảnh (v0.30; trước đây chỉ mùa vô địch gần nhất)
+  const wins = []; // { person, season, school }
   for (const m of matches) {
     if (m.round !== "chung-ket") continue;
     for (const r of m.results) {
-      if (r.placement !== "vo-dich") continue;
-      const cur = latestWin.get(r.person);
-      if (!cur || m.season > cur.season) latestWin.set(r.person, { season: m.season, school: r.school });
+      if (r.placement === "vo-dich") wins.push({ person: r.person, season: m.season, school: r.school });
     }
   }
-  for (const [person, { season, school }] of latestWin) {
+  wins.sort((a, b) => a.season - b.season);
+  for (const { person, season, school } of wins) {
     const row = qualifying.find((q) => q.person === person && q.season === season);
     list.push({
       file: `s${season}-${slugify(nameOf(person))}-${schoolCode(schools, row?.school ?? school)}-win.jpg`,

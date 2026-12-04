@@ -8,6 +8,10 @@ export interface TooltipContent {
   lines: string[];
   /** Dòng cuối chữ xám */
   muted?: string;
+  /** Màu ô vuông nhỏ đặt trước dòng số đầu tiên */
+  swatch?: string;
+  /** Mã của phần (để biểu đồ biết phần nào đang mở hộp, qua `activeId`) */
+  id?: string;
 }
 
 interface Tip {
@@ -39,7 +43,13 @@ function atElement(target: Element, content: TooltipContent): Tip {
  * Chuột: hộp đi theo con trỏ. Chạm: hiện ở điểm chạm, chạm chỗ khác hoặc cuộn trang thì ẩn.
  * Bàn phím: hiện cạnh phần đang focus, Esc ẩn. Gần mép phải / dưới thì lật sang phía còn lại.
  */
-export function useChartTooltip(): { bind: (content: TooltipContent) => object; tooltip: ReactNode } {
+export function useChartTooltip(options: { placement?: "side" | "above" } = {}): {
+  bind: (content: TooltipContent) => object;
+  tooltip: ReactNode;
+  /** `id` của phần đang mở hộp (nếu nội dung có `id`) */
+  activeId: string | undefined;
+} {
+  const above = options.placement === "above";
   const [tip, setTip] = useState<Tip | null>(null);
   const boxRef = useRef<HTMLDivElement>(null);
 
@@ -49,12 +59,21 @@ export function useChartTooltip(): { bind: (content: TooltipContent) => object; 
     const { clientWidth, clientHeight } = document.documentElement;
     const { offsetWidth: w, offsetHeight: h } = box;
     const clamp = (v: number, max: number) => Math.max(EDGE, Math.min(v, max - EDGE));
+    if (above) {
+      // "above" (v0.27, thanh đăng kí trang trường): giữa, ngay trên phần đang trỏ / chạm / focus; sát mép trên thì lật xuống dưới
+      const r = tip.target.getBoundingClientRect();
+      const cx = tip.mode === "point" ? tip.left : (r.left + r.right) / 2;
+      let ty = r.top - 10 - h;
+      if (ty < EDGE) ty = r.bottom + 10;
+      box.style.transform = `translate(${Math.round(clamp(cx - w / 2, clientWidth - w))}px, ${Math.round(clamp(ty, clientHeight - h))}px)`;
+      return;
+    }
     let x = tip.right + GAP;
     if (x + w > clientWidth - EDGE) x = tip.left - GAP - w;
     let y = tip.y + GAP;
     if (y + h > clientHeight - EDGE) y = tip.y - GAP - h;
     box.style.transform = `translate(${Math.round(clamp(x, clientWidth - w))}px, ${Math.round(clamp(y, clientHeight - h))}px)`;
-  }, [tip]);
+  }, [tip, above]);
 
   const open = tip !== null;
   useEffect(() => {
@@ -106,11 +125,14 @@ export function useChartTooltip(): { bind: (content: TooltipContent) => object; 
         ref={boxRef}
         aria-hidden
         data-chart-tooltip
-        className="pointer-events-none fixed top-0 left-0 z-50 w-max max-w-[17rem] rounded-lg border border-oss/20 bg-white px-3 py-2 text-[13px] leading-snug text-ink shadow-[0_12px_28px_-16px_rgba(31,27,46,0.5)]"
+        className="pointer-events-none fixed top-0 left-0 z-50 w-max max-w-[17rem] rounded-lg border border-oss/20 bg-surface px-3 py-2 text-[13px] leading-snug text-ink shadow-[0_12px_28px_-16px_rgba(31,27,46,0.5)]"
       >
         <p className="font-bold">{tip.content.title}</p>
-        {tip.content.lines.map((line) => (
+        {tip.content.lines.map((line, i) => (
           <p key={line} className="tabular-nums">
+            {i === 0 && tip.content.swatch && (
+              <span className="mr-1.5 inline-block size-2.5 rounded-[3px] align-[-1px]" style={{ backgroundColor: tip.content.swatch }} />
+            )}
             {line}
           </p>
         ))}
@@ -119,5 +141,5 @@ export function useChartTooltip(): { bind: (content: TooltipContent) => object; 
       document.body,
     );
 
-  return { bind, tooltip };
+  return { bind, tooltip, activeId: tip?.content.id };
 }

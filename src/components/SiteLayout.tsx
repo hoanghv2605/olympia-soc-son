@@ -16,14 +16,16 @@ export default function SiteLayout() {
 
   return (
     <SearchProvider>
-      <div className="flex min-h-dvh flex-col">
+      <div className="relative isolate flex min-h-dvh flex-col">
+        {/* Họa tiết đường đồng mức, cuộn theo trang (v0.25) */}
+        <div aria-hidden className="topo-bg pointer-events-none absolute inset-0 -z-10" />
         <a
           href="#main"
           onClick={(e) => {
             e.preventDefault();
             document.getElementById("main")?.focus();
           }}
-          className="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:top-3 focus-visible:left-3 focus-visible:z-50 focus-visible:rounded-full focus-visible:bg-white focus-visible:px-4 focus-visible:py-2 focus-visible:text-sm focus-visible:font-semibold focus-visible:text-oss"
+          className="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:top-3 focus-visible:left-3 focus-visible:z-50 focus-visible:rounded-full focus-visible:bg-surface focus-visible:px-4 focus-visible:py-2 focus-visible:text-sm focus-visible:font-semibold focus-visible:text-oss"
         >
           Bỏ qua menu
         </a>

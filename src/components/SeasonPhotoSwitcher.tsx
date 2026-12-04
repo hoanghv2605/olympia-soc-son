@@ -17,7 +17,10 @@ export default function SeasonPhotoSwitcher({
   seasons,
   olympiaYears = [],
   events = [],
+  className = "mb-4",
 }: {
+  /** Lớp của khối ngoài (hồ sơ v0.27: `profile-photo`, xếp ảnh + nút theo lưới của thẻ hồ sơ) */
+  className?: string;
   personId: string;
   name: string;
   seasons: number[];
@@ -63,13 +66,13 @@ export default function SeasonPhotoSwitcher({
   );
 
   return (
-    <div className="mb-4">
-      <div className="relative aspect-[3/4] w-full overflow-hidden rounded-lg">
+    <div className={className}>
+      <div className="ps-photo relative aspect-[3/4] w-full overflow-hidden rounded-[16px]">
         {prev !== null && layer(prev, "")}
         {layer(current, prev !== null ? "photo-swap-in" : "")}
       </div>
       {picks.length >= 2 && (
-        <div role="group" aria-label="Ảnh theo mùa" className="mt-3 flex flex-wrap gap-2">
+        <div role="group" aria-label="Ảnh theo mùa" className="ps-chips flex flex-wrap gap-1.5">
           {picks.map((p) => (
             <button
               key={keyOf(p)}
@@ -77,7 +80,7 @@ export default function SeasonPhotoSwitcher({
               aria-pressed={!!current && keyOf(p) === keyOf(current)}
               aria-label={p.kind === "o" ? `Đường lên đỉnh Olympia năm thứ ${p.n}` : undefined}
               onClick={() => pick(p)}
-              className="min-h-9 rounded-full border border-oss/25 bg-white/70 px-3.5 text-sm font-semibold text-oss hover:border-oss aria-pressed:border-oss aria-pressed:bg-oss aria-pressed:text-white"
+              className="h-8 rounded-full border border-line-2 bg-surface px-3 text-[13px] font-semibold text-ink-soft hover:border-oss hover:text-oss aria-pressed:border-oss aria-pressed:bg-oss aria-pressed:text-on-oss"
             >
               {p.kind === "e" ? p.label : p.kind === "o" ? `O${p.n}` : `Mùa ${p.n}`}
             </button>

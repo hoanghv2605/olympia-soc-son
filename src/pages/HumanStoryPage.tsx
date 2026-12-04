@@ -1,6 +1,6 @@
-import Markdown from "react-markdown";
+import Markdown, { type Components } from "react-markdown";
 import { Link, useParams } from "react-router";
-import PageHeader from "../components/PageHeader";
+import Breadcrumb from "../components/Breadcrumb";
 import PersonPhoto from "../components/PersonPhoto";
 import NotFound from "./NotFound";
 import { getHuman, getPerson, humanImage, humanNeighbors, humanPath, personPath, storyMatches } from "../lib/data";
@@ -13,6 +13,31 @@ function resolveSrc(src: string | undefined) {
   return /^(https?:)?\/\//.test(src) || src.startsWith("data:") ? src : asset(src);
 }
 
+/** react-markdown mặc định KHÔNG hiển thị HTML thô trong markdown. `---` thành "• • •". */
+const MD: Components = {
+  img: ({ src, alt }) => <img src={resolveSrc(typeof src === "string" ? src : undefined)} alt={alt ?? ""} loading="lazy" />,
+  hr: () => (
+    <div role="separator" className="story-sep">
+      <span aria-hidden>• • •</span>
+    </div>
+  ),
+};
+
+/** Tách bài ở dòng `---` đầu tiên (bỏ dòng đó); không có thì tách sau đoạn đầu tiên. */
+function splitBody(body: string): [string, string] {
+  const text = body.trim();
+  const hr = /^[ \t]*---[ \t]*$/m.exec(text);
+  if (hr) return [text.slice(0, hr.index).trim(), text.slice(hr.index + hr[0].length).trim()];
+  const gap = /\n[ \t]*\n/.exec(text);
+  if (!gap) return [text, ""];
+  return [text.slice(0, gap.index).trim(), text.slice(gap.index + gap[0].length).trim()];
+}
+
+/**
+ * Trang bài Human of OSS (v0.29): đầu bài (tập · ngày, `h1` = headline, tên · vai trò), thẻ nhân vật dính bên phải
+ * (ảnh 4:5, nút hồ sơ OSSPEDIA, trận đấu được nhắc tới), thân bài có khối trích `quote` đặt ở `---` đầu tiên,
+ * cuối bài 2 thẻ Tập trước / Tập sau.
+ */
 export default function HumanStoryPage() {
   const { slug } = useParams();
   const story = getHuman(slug);
@@ -22,87 +47,108 @@ export default function HumanStoryPage() {
   const { prev, next } = humanNeighbors(story.slug);
   const related = storyMatches(story);
   const owner = story.person ? getPerson(story.person) : undefined;
+  const [lead, rest] = story.body.trim() ? splitBody(story.body) : ["", ""];
 
   return (
-    <>
-      <PageHeader breadcrumb={[{ to: "/human-of-oss", label: "Human of OSS" }, { label: story.name }]} title={story.name} />
-      <article className="mx-auto max-w-6xl px-5 pb-12 md:pb-16">
-        <header className="flex flex-col items-center gap-3 text-center">
-          <PersonPhoto
-            decorative
-            src={humanImage(story)}
-            seed={story.slug}
-            name={story.name}
-            className="size-40 rounded-full ring-2 ring-oss ring-offset-[3px] ring-offset-white"
-          />
-          <p className="text-ink-soft">{story.title}</p>
-          <p className="font-display max-w-[32ch] text-xl leading-[1.4] font-semibold text-oss italic md:text-2xl">“{story.headline}”</p>
-          <p className="text-sm text-ink-soft tabular-nums">
-            Tập {story.stt}
-            {story.date && ` · ${formatDate(story.date)}`}
-          </p>
-        </header>
+    <article className="story">
+      <header className="story-head">
+        <Breadcrumb items={[{ to: "/human-of-oss", label: "Human of OSS" }, { label: story.name }]} />
+        <p className="story-ep">{story.date ? `Tập ${story.stt} · ${formatDate(story.date)}` : `Tập ${story.stt}`}</p>
+        <h1 className="story-h1">{story.headline}</h1>
+        <p className="story-by">
+          <strong>{story.name}</strong>
+          {story.title && ` · ${story.title}`}
+        </p>
+      </header>
 
-        {story.body.trim() && (
-          <div className="prose-oss mx-auto mt-12">
-            {/* react-markdown mặc định KHÔNG hiển thị HTML thô trong markdown */}
-            <Markdown
-              components={{
-                img: ({ src, alt }) => (
-                  <img src={resolveSrc(typeof src === "string" ? src : undefined)} alt={alt ?? ""} loading="lazy" />
-                ),
-              }}
-            >
-              {story.body}
-            </Markdown>
+      <aside className="story-card" aria-label="Nhân vật">
+        <div className="story-card-top">
+          <PersonPhoto decorative src={humanImage(story)} seed={story.slug} name={story.name} className="story-card-photo" />
+          <div className="min-w-0">
+            <p className="story-card-name">{story.name}</p>
+            {story.title && <p className="story-card-role">{story.title}</p>}
           </div>
+        </div>
+        {owner && (
+          <Link to={personPath(owner.id)} className="story-card-btn">
+            Xem hồ sơ OSSPEDIA
+          </Link>
         )}
-
         {related.length > 0 && (
-          <section aria-labelledby="tran-lien-quan" className="mx-auto mt-10 max-w-[68ch] rounded-2xl border border-oss/15 bg-white/70 px-5 py-4">
-            <h2 id="tran-lien-quan" className="h3 text-ink">
-              Trận đấu được nhắc tới trong bài
-            </h2>
-            <ul className="mt-2 space-y-1.5">
+          <div className="story-card-matches">
+            <p className="story-card-label">Trận đấu được nhắc tới</p>
+            <ul>
               {related.map((m) => (
                 <li key={m.to}>
-                  <Link to={m.to} className="link-strong">
-                    Xem diễn biến {m.label} mùa {m.season}
-                  </Link>
+                  <Link to={m.to}>{`${m.label} mùa ${m.season}`}</Link>
                 </li>
               ))}
             </ul>
-          </section>
+          </div>
         )}
+      </aside>
 
-        {owner && (
-          <p className="mx-auto mt-10 max-w-[68ch]">
-            <Link to={personPath(owner.id)} className="font-semibold text-oss underline decoration-oss/30 underline-offset-4 hover:decoration-oss">
-              Xem hồ sơ OSSPEDIA của {owner.name}
-            </Link>
-          </p>
+      <div className="story-body">
+        {lead && (
+          <div className="story-part story-lead">
+            <Markdown components={MD}>{lead}</Markdown>
+          </div>
         )}
+        {story.quote && (
+          <figure className="story-quote">
+            <span aria-hidden className="story-quote-mark">
+              “
+            </span>
+            <blockquote>
+              <p>{story.quote}</p>
+            </blockquote>
+            <figcaption>{`— ${story.name}`}</figcaption>
+          </figure>
+        )}
+        {rest && (
+          <div className="story-part">
+            <Markdown components={MD}>{rest}</Markdown>
+          </div>
+        )}
+      </div>
 
-        <nav aria-label="Các tập Human of OSS" className="mx-auto mt-10 flex max-w-[68ch] flex-wrap items-center justify-between gap-3 text-sm font-semibold text-oss">
+      <nav aria-label="Các tập Human of OSS" className="story-nav">
+        <div className="story-nav-grid">
           {prev ? (
-            <Link to={humanPath(prev.slug)} className="hover:underline">
-              ‹ Tập trước
+            <Link to={humanPath(prev.slug)} className="story-nav-card">
+              <span className="story-nav-label">
+                <span aria-hidden className="text-oss">
+                  ←
+                </span>{" "}
+                {`Tập trước · Tập ${prev.stt}`}
+              </span>
+              <span className="story-nav-title">{prev.headline}</span>
+              <span className="story-nav-name">{prev.name}</span>
             </Link>
           ) : (
             <span />
           )}
-          <Link to="/human-of-oss" className="hover:underline">
+          {next ? (
+            <Link to={humanPath(next.slug)} className="story-nav-card is-next">
+              <span className="story-nav-label">
+                {`Tập sau · Tập ${next.stt}`}{" "}
+                <span aria-hidden className="text-oss">
+                  →
+                </span>
+              </span>
+              <span className="story-nav-title">{next.headline}</span>
+              <span className="story-nav-name">{next.name}</span>
+            </Link>
+          ) : (
+            <span />
+          )}
+        </div>
+        <p className="mt-6 text-center">
+          <Link to="/human-of-oss" className="story-all">
             Tất cả bài Human of OSS
           </Link>
-          {next ? (
-            <Link to={humanPath(next.slug)} className="hover:underline">
-              Tập sau ›
-            </Link>
-          ) : (
-            <span />
-          )}
-        </nav>
-      </article>
-    </>
+        </p>
+      </nav>
+    </article>
   );
 }

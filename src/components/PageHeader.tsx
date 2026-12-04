@@ -24,6 +24,10 @@ interface Props {
   wideDescription?: boolean;
   /** Ảnh làm nền mờ cho vùng đầu trang (đường dẫn trong public/); chỉ hiện khi ảnh có thật. Chỉ dùng với tông light. */
   backdrop?: string;
+  /** "lg" (v0.26, trang mùa / sự kiện): h1 `clamp(2.2rem, 4.2vw, 3.4rem)` đậm 750 */
+  titleSize?: "md" | "lg";
+  /** Nội dung ngay dưới h1, trước dòng mô tả (vd nhãn loại sự kiện) */
+  below?: ReactNode;
 }
 
 /**
@@ -39,6 +43,8 @@ export default function PageHeader({
   tone = "light",
   wideDescription = false,
   backdrop,
+  titleSize = "md",
+  below,
 }: Props) {
   const dark = tone === "dark";
   const inner = (
@@ -47,10 +53,11 @@ export default function PageHeader({
       <div className={`flex flex-wrap items-center justify-between gap-4 ${breadcrumb ? "mt-4" : ""}`}>
         <div className="flex min-w-0 items-center gap-4">
           {leading}
-          <h1 className={`h1 ${dark ? "text-white" : "text-ink"}`}>{title}</h1>
+          <h1 className={`${titleSize === "lg" ? "h1-lg" : "h1"} ${dark ? "text-white" : "text-ink"}`}>{title}</h1>
         </div>
         {actions}
       </div>
+      {below}
       {description && (
         <p
           className={`mt-3 max-w-[64ch] text-[17px] text-balance ${wideDescription ? "lg:max-w-none" : ""} ${dark ? "text-white/75" : "text-ink-soft"}`}
@@ -64,17 +71,9 @@ export default function PageHeader({
   if (!hasImage(backdrop)) return <header>{inner}</header>;
   return (
     <header className="relative isolate">
-      {/* Ảnh nền: cao 320px (điện thoại 220px), mờ nhẹ, nhạt, tan dần xuống dưới; lớp phủ màu nền giữ chữ đủ tương phản */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[220px] overflow-hidden md:h-[320px]"
-        style={{
-          maskImage: "linear-gradient(to bottom, black 45%, transparent)",
-          WebkitMaskImage: "linear-gradient(to bottom, black 45%, transparent)",
-        }}
-      >
-        <img src={asset(backdrop)} alt="" style={{ objectPosition: imageFocus(backdrop) }} className="size-full object-cover opacity-35 blur-[2px]" />
-        <div className="absolute inset-0 bg-mist/40" />
+      {/* Ảnh nền (v0.26): cao 320px (điện thoại 220px), đậm ~0,42 (tối ~0,28), mờ dần từ trên xuống (.page-backdrop) */}
+      <div aria-hidden className="page-backdrop pointer-events-none absolute inset-x-0 top-0 -z-10 h-[220px] overflow-hidden md:h-[320px]">
+        <img src={asset(backdrop)} alt="" style={{ objectPosition: imageFocus(backdrop) }} className="size-full object-cover blur-[2px]" />
       </div>
       {inner}
     </header>

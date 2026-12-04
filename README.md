@@ -104,7 +104,7 @@ Chưa có ảnh thì web hiện ảnh giữ chỗ (khi chạy `npm run dev` ô �
 | Thư mục / tên file | Dùng ở đâu | Tỉ lệ | Kích thước gợi ý |
 | --- | --- | --- | --- |
 | `public/logo-oss.svg` **hoặc** `logo-oss.png` | Logo thật (trên web và favicon). Web thử lần lượt `logo-oss.svg` → `logo-oss.png` → `logo-oss-tam.svg` (logo tạm hiện có) | vuông | SVG, hoặc PNG nền trong suốt ≥ 512×512 |
-| `public/images/hero/hero-main.jpg` | **Tùy chọn.** Ảnh lớn dự phòng trang chủ, chỉ dùng khi chưa mùa nào có ảnh Chung kết. Bình thường ảnh lớn là ảnh Chung kết của mùa mới nhất, 3 chữ O-S-S là ảnh Chung kết của 3 mùa liền trước (xem `tran-dau/` bên dưới) | ngang ~3:2 | ~1800×1200, < 400 KB |
+| `public/images/hero/hero-main.jpg` | **Tùy chọn.** Ảnh lớn dự phòng trang chủ, chỉ dùng khi chưa mùa nào có ảnh Chung kết. Bình thường ảnh lớn là ảnh Chung kết của tối đa 4 mùa gần nhất có ảnh, tự chuyển dần mỗi 6 giây (xem `tran-dau/` bên dưới) | ngang ~3:2 | ~1800×1200, < 400 KB |
 | `public/images/about/tap-the-1.jpg`, `tap-the-2.jpg` | 2 ảnh ở mục Giới thiệu | 4:3 | ~1200×900 |
 | `public/images/ban/ban-{id}.jpg` | Ảnh từng ban ở Cơ cấu tổ chức: `ban-to-chuc.jpg`, `ban-chuyen-mon.jpg`, `ban-ki-thuat.jpg`, `ban-truyen-thong.jpg`, `ban-hau-can.jpg` | 4:3 | ~1200×900 |
 | `public/images/thi-sinh/s{mùa}-{slug họ tên}-{mã trường}.jpg` | Ảnh thí sinh, **mỗi lượt vào top 12 một ảnh** (vd `s10-pham-ngo-bao-minh-ss.jpg`, `s8-nguyen-thi-ngoc-anh-ss.jpg`). Người chỉ thi Đường lên đỉnh Olympia: `o{năm}-{slug}-{mã trường}.jpg` (vd `o17-ha-viet-hoang-ss.jpg`). Cách tính tên: xem mục dưới | dọc 3:4 | ~600×800 |
@@ -238,6 +238,13 @@ Trong `departments.json`: `leaderTitle` ("Anh" / "Chị") + `leader` hiện thà
 Thẻ chia sẻ nằm trong `index.html`; ảnh là `public/og-image.jpg` (1200×630). Vì web dùng địa chỉ có `#` (`/#/...`), **mọi trang đều chia sẻ cùng một ảnh và một mô tả**, không riêng từng trang. Facebook nhớ ảnh cũ: sau khi đổi ảnh hoặc mô tả, vào Sharing Debugger (`https://developers.facebook.com/tools/debug/`), dán địa chỉ web, bấm **Scrape Again** để làm mới. Khẩu hiệu được in sẵn trong ảnh này, nên đổi `slogan` thì phải thay ảnh (giữ nguyên tên file). Messenger và Zalo cũng nhớ ảnh cũ một thời gian.
 
 ---
+
+### Trang chủ và giao diện sáng / tối (v0.25)
+
+- **Thứ tự trang chủ:** Ảnh lớn → Chân dung những nhà vô địch → OSSPEDIA | Human of OSS → Chung kết mùa mới nhất → Bạn có biết? → Cảm nhận → Đồng hành → Tìm đến. Mọi khối tự lấy dữ liệu, không phải sửa tay.
+- **Ảnh lớn** tự lấy ảnh Chung kết (`tran-dau/oss{n}-ck.jpg`) của tối đa 4 mùa gần nhất có ảnh, chuyển dần mỗi 6 giây; người xem bấm chấm để chọn hoặc bấm nút tạm dừng. Mép dưới ảnh là dãy núi, chỉ mọc lên lần đầu mở web trong phiên.
+- **Slogan** căn trái trên ảnh, mỗi phần " / " một dòng. Thêm câu dài hơn câu Thánh Gióng thì mở thử ở khổ 768px xem có vừa không.
+- **Sáng / tối:** mặc định theo máy; nút mặt trăng / mặt trời trên đầu trang để tự chọn, web nhớ lựa chọn trên máy đó. Màu nằm hết trong `src/index.css` (bảng token), không viết mã màu thẳng vào trang.
 
 ## 4. Đưa lên mạng (GitHub Pages)
 

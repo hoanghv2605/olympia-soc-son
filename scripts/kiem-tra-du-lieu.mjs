@@ -130,12 +130,51 @@ for (const m of read("matches").filter((m) => m.round === "chung-ket")) {
   }
 }
 
+// ===== Trận Đường lên đỉnh Olympia (olympia-tran.json, v0.27) =====
+// Giải theo hạng: thi tuần / tháng / quý → Nhất, Nhì, Ba, Ba; Chung kết năm → Quán quân, Á quân, Quý quân, Quý quân.
+const OLYMPIA_AWARD = {
+  tuan: ["Giải Nhất", "Giải Nhì", "Giải Ba", "Giải Ba"],
+  thang: ["Giải Nhất", "Giải Nhì", "Giải Ba", "Giải Ba"],
+  quy: ["Giải Nhất", "Giải Nhì", "Giải Ba", "Giải Ba"],
+  nam: ["Quán quân", "Á quân", "Quý quân", "Quý quân"],
+};
+const olympiaMatches = new Map();
+unique(path("olympia-tran.json"), read("olympia-tran"), (m) => m.id, "id trận");
+for (const m of read("olympia-tran")) {
+  const f = path("olympia-tran.json");
+  olympiaMatches.set(m.id, m);
+  if (!OLYMPIA_AWARD[m.stage]) error(f, m.id, `"stage" "${m.stage}" không hợp lệ`);
+  const results = m.results ?? [];
+  if (results.length !== 4) error(f, m.id, `trận phải có đúng 4 người (đang có ${results.length})`);
+  const pos = results.map((r) => r.pos);
+  if ([...pos].sort().join() !== "1,2,3,4") error(f, m.id, `"pos" phải là 1–4 không trùng (đang là ${pos.join(", ")})`);
+  for (const r of results) {
+    const item = `${m.id}, ${r.name}`;
+    for (const k of ["kd", "vcnv", "tt", "vd", "total"]) {
+      if (!(typeof r[k] === "number" && Number.isFinite(r[k]))) error(f, item, `ô điểm "${k}" phải là số`);
+    }
+    if (r.kd + r.vcnv + r.tt + r.vd !== r.total) error(f, item, `"total" ${r.total} khác tổng 4 vòng ${r.kd + r.vcnv + r.tt + r.vd}`);
+    if (![1, 2, 3, 4].includes(r.rank)) error(f, item, `"rank" phải từ 1 đến 4 (đang là ${JSON.stringify(r.rank)})`);
+    else if (OLYMPIA_AWARD[m.stage] && r.award !== OLYMPIA_AWARD[m.stage][r.rank - 1]) {
+      error(f, item, `"award" "${r.award}" không khớp hạng ${r.rank} (phải là "${OLYMPIA_AWARD[m.stage][r.rank - 1]}")`);
+    }
+    ref(f, item, people, r.person, "mã người");
+  }
+}
+
 for (const o of read("olympia")) {
   const f = path("olympia.json");
   const item = `${o.person}, năm thứ ${o.year}`;
   ref(f, item, people, o.person, "mã người", true);
   ref(f, item, seasons, o.ossSeason, "mùa OSS");
   if (typeof o.round === "string" && o.round.includes("?")) error(f, item, '"round" còn dấu "?": bỏ phần chưa biết, không biết gì thì ghi null');
+  if (o.match !== undefined) {
+    const m = olympiaMatches.get(o.match);
+    const mine = m?.results?.find((r) => r.person === o.person);
+    if (!m) error(f, item, `trận "${o.match}" không tồn tại trong olympia-tran.json`);
+    else if (!mine) error(f, item, `trận "${o.match}" không có người "${o.person}"`);
+    else if (mine.award !== o.result) error(f, item, `"result" "${o.result}" khác giải trong trận "${mine.award}"`);
+  }
 }
 
 for (const m of read("milestones")) ref(path("milestones.json"), m.date, people, m.person, "mã người");

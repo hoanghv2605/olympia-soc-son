@@ -3,21 +3,18 @@ import { Link } from "react-router";
 import PageHeader from "../../components/PageHeader";
 import PersonLink from "../../components/PersonLink";
 import RegistrationOverview from "../../components/RegistrationOverview";
+import ScrollTable from "../../components/ScrollTable";
 import SeasonCard from "../../components/SeasonCard";
-import {
-  championCards,
-  championsList,
-  people,
-  seasonPath,
-  seasons,
-} from "../../lib/data";
+import ViewToggle, { type ListView } from "../../components/ViewToggle";
+import { championCards, championsList, people, seasonPath, seasons } from "../../lib/data";
 import { formatDate, formatSchoolYear } from "../../lib/format";
+import { MEDAL_DOT, type Medal } from "../../lib/medal";
 import { usePageTitle } from "../../lib/hooks";
+import type { Person } from "../../types";
 
-type View = "cards" | "table";
 const VIEW_KEY = "oss-season-view";
 
-function loadView(): View {
+function loadView(): ListView {
   try {
     return localStorage.getItem(VIEW_KEY) === "table" ? "table" : "cards";
   } catch {
@@ -25,10 +22,35 @@ function loadView(): View {
   }
 }
 
+/** Danh sách tên trong một ô bảng, mỗi tên có chấm huy chương 10px phía trước. */
+function Names({ list, medal, strong }: { list: { person: Person }[]; medal: Medal; strong?: boolean }) {
+  if (!list.length) return <span className="text-ink-muted">–</span>;
+  return (
+    <ul className="space-y-1">
+      {list.map((c) => (
+        <li key={c.person.id} className="flex items-baseline gap-2">
+          <span aria-hidden className={`size-2.5 shrink-0 translate-y-[-1px] rounded-full ${MEDAL_DOT[medal]}`} />
+          <PersonLink id={c.person.id} className={strong ? "font-bold" : "font-medium"} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Viên số (v0.28): "**10** mùa". */
+function StatPill({ value, label }: { value: number; label: string }) {
+  return (
+    <span className="stat-pill">
+      <strong className="font-display text-[17px] font-bold text-ink tabular-nums">{value}</strong>
+      <span>{label}</span>
+    </span>
+  );
+}
+
 export default function SeasonList() {
   usePageTitle("Mùa giải · OSSPEDIA");
-  const [view, setView] = useState<View>(loadView);
-  const choose = (v: View) => {
+  const [view, setView] = useState<ListView>(loadView);
+  const choose = (v: ListView) => {
     setView(v);
     try {
       localStorage.setItem(VIEW_KEY, v);
@@ -40,108 +62,67 @@ export default function SeasonList() {
   return (
     <>
       <PageHeader
-        breadcrumb={[
-          { to: "/wiki", label: "OSSPEDIA" },
-          { label: "Các mùa giải" },
-        ]}
+        breadcrumb={[{ to: "/wiki", label: "OSSPEDIA" }, { label: "Các mùa giải" }]}
         title="Các mùa Olympia Sóc Sơn"
-        description={`Quán quân, Á quân và Quý quân của ${seasons.length} mùa Olympia Sóc Sơn.`}
+        titleSize="lg"
       />
       <section className="mx-auto max-w-6xl px-5 pb-12 md:pb-16">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm font-semibold text-oss tabular-nums">
-            {seasons.length} mùa · {people.length} thí sinh ·{" "}
-            {championCards().length} Quán quân
-          </p>
-          <div className="inline-flex rounded-full border border-oss/25 bg-white/70 p-1 text-sm font-semibold">
-            {(["cards", "table"] as const).map((v) => (
-              <button
-                key={v}
-                type="button"
-                aria-pressed={view === v}
-                onClick={() => choose(v)}
-                className="min-h-9 rounded-full px-4 text-oss aria-pressed:bg-oss aria-pressed:text-white"
-              >
-                {v === "cards" ? "Thẻ" : "Bảng"}
-              </button>
-            ))}
-          </div>
+        <div className="mb-6 flex flex-wrap items-center gap-2.5">
+          <StatPill value={seasons.length} label="mùa" />
+          <StatPill value={people.length} label="thí sinh" />
+          <StatPill value={championCards().length} label="Quán quân" />
+          <ViewToggle view={view} onChange={choose} />
         </div>
         {view === "cards" ? (
-          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="season-grid">
             {[...list]
               .sort((a, b) => a.season.season - b.season.season)
               .map(({ season }) => (
-                <li key={season.season} className="flex">
+                <li key={season.season}>
                   <SeasonCard season={season} />
                 </li>
               ))}
           </ul>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="data-table min-w-[48rem]">
-              <thead>
-                <tr>
-                  <th scope="col" className="sticky-start">
-                    Mùa
-                  </th>
-                  <th scope="col">Năm học</th>
-                  <th scope="col">Chung kết</th>
-                  <th scope="col">Quán quân</th>
-                  <th scope="col">Á quân</th>
-                  <th scope="col">Quý quân</th>
-                </tr>
-              </thead>
-              <tbody>
-                {list.map(({ season: s, champions, runnersUp, thirds }) => (
-                  <tr key={s.season}>
-                    <td className="sticky-start">
-                      <Link
-                        to={seasonPath(s.season)}
-                        className="font-semibold text-oss hover:underline"
-                      >
-                        Mùa {s.season}
-                      </Link>
-                    </td>
-                    <td className="tabular-nums">{formatSchoolYear(s.schoolYear)}</td>
-                    <td className="tabular-nums">{formatDate(s.finalDate)}</td>
-                    <td>
-                      {champions.length
-                        ? champions.map((c) => (
-                            <PersonLink
-                              key={c.person.id}
-                              id={c.person.id}
-                              className="block font-semibold"
-                            />
-                          ))
-                        : "Đang cập nhật"}
-                    </td>
-                    <td>
-                      {runnersUp.length
-                        ? runnersUp.map((c) => (
-                            <PersonLink
-                              key={c.person.id}
-                              id={c.person.id}
-                              className="block"
-                            />
-                          ))
-                        : "–"}
-                    </td>
-                    <td>
-                      {thirds.length
-                        ? thirds.map((c) => (
-                            <PersonLink
-                              key={c.person.id}
-                              id={c.person.id}
-                              className="block"
-                            />
-                          ))
-                        : "–"}
-                    </td>
+          <div className="table-box">
+            <ScrollTable hint="Vuốt ngang để xem thêm">
+              <table className="card-table min-w-[52rem]">
+                <thead>
+                  <tr>
+                    <th scope="col" className="sticky-start">
+                      Mùa
+                    </th>
+                    <th scope="col">Năm học</th>
+                    <th scope="col">Chung kết</th>
+                    <th scope="col">Quán quân</th>
+                    <th scope="col">Á quân</th>
+                    <th scope="col">Quý quân</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {list.map(({ season: s, champions, runnersUp, thirds }) => (
+                    <tr key={s.season} className="row-hover">
+                      <td className="sticky-start">
+                        <Link to={seasonPath(s.season)} className="font-bold whitespace-nowrap text-oss hover:underline">
+                          {`Mùa ${s.season}`}
+                        </Link>
+                      </td>
+                      <td className="align-top whitespace-nowrap tabular-nums">{formatSchoolYear(s.schoolYear)}</td>
+                      <td className="align-top whitespace-nowrap tabular-nums">{formatDate(s.finalDate)}</td>
+                      <td className="align-top">
+                        {champions.length ? <Names list={champions} medal="gold" strong /> : <span className="text-ink-muted">Đang cập nhật</span>}
+                      </td>
+                      <td className="align-top">
+                        <Names list={runnersUp} medal="silver" />
+                      </td>
+                      <td className="align-top">
+                        <Names list={thirds} medal="bronze" />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </ScrollTable>
           </div>
         )}
         <RegistrationOverview />

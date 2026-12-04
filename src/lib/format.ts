@@ -35,18 +35,26 @@ export function asset(path: string) {
   return `${import.meta.env.BASE_URL}${path.replace(/^\//, "")}`;
 }
 
-/** Nền dự phòng khi ảnh chưa có (màu lấy từ logo OSS). */
-export const CUBE_GRADIENT = "linear-gradient(160deg, #3d7bf2 0%, #7c4ddb 48%, #e0457b 100%)";
 export const HERO_GRADIENT =
   "radial-gradient(circle at 75% 20%, rgba(224,69,123,.45), transparent 55%), linear-gradient(135deg, #2b1f63 0%, #5b2bc4 55%, #8a3a9e 100%)";
 
-export function bgWithFallback(path: string | undefined, fallback: string) {
-  return path ? `url("${asset(path)}"), ${fallback}` : fallback;
+/**
+ * Điểm số: null = không có dữ liệu → "–" (KHÔNG đổi thành 0). Điểm âm dùng dấu trừ thật "−" (U+2212), chỉ khi hiển thị.
+ * Ô có điểm âm nên gắn `aria-label={scoreAria(v)}` để trình đọc màn hình đọc "âm 60".
+ */
+export function formatScore(value: number | null | undefined) {
+  if (value === null || value === undefined) return "–";
+  return value < 0 ? `\u2212${-value}` : String(value);
 }
 
-/** Điểm số: null = không có dữ liệu → "–" (KHÔNG đổi thành 0). */
-export function formatScore(value: number | null | undefined) {
-  return value === null || value === undefined ? "–" : String(value);
+/** Chữ đọc cho ô điểm: "âm 60" khi điểm âm, còn lại undefined (đọc đúng chữ hiển thị). */
+export function scoreAria(value: number | null | undefined) {
+  return value != null && value < 0 ? `âm ${String(-value).replace(".", ",")}` : undefined;
+}
+
+/** Khoảng số không ngắt dòng giữa chừng: thêm ký tự nối từ U+2060 quanh "–" nằm giữa 2 số ("hạng 10–12"). */
+export function noBreakRange(text: string) {
+  return text.replace(/(\d)–(\d)/g, "$1\u2060–\u2060$2");
 }
 
 /**
@@ -113,4 +121,15 @@ export function sentenceParts(name: string | undefined, action: string | undefin
 export function sentenceText(name: string | undefined, action: string | undefined, highlight: string) {
   const { name: n, lead, highlight: h } = sentenceParts(name, action, highlight);
   return `${n ?? ""}${lead}${h}`;
+}
+
+/**
+ * Tên chia 2 dòng (khối "Chân dung những nhà vô địch", v0.25):
+ * 3 chữ → họ / tên đệm + tên ("Chu" / "Đức Huy"); 4 chữ trở lên → 2 chữ đầu / phần còn lại; 1–2 chữ → mỗi chữ một dòng.
+ */
+export function nameLines(name: string): [string, string] {
+  const w = name.trim().split(/\s+/);
+  if (w.length <= 1) return [w[0] ?? "", ""];
+  const cut = w.length === 2 || w.length === 3 ? 1 : 2;
+  return [w.slice(0, cut).join(" "), w.slice(cut).join(" ")];
 }

@@ -1,7 +1,7 @@
 // Một cửa duy nhất để lấy dữ liệu. Các trang chỉ import từ đây,
 // sau này đổi nguồn dữ liệu (JSON → Google Sheets/Supabase) chỉ cần sửa file này.
 // Mọi số liệu tính được (quán quân, kỷ lục, thống kê...) đều TÍNH ở đây, không gõ tay.
-import { formatDate, formatSchoolYear, formatScoreVi, inSentence } from "./format";
+import { formatDate, formatSchoolYear, formatScoreVi, inSentence, joinViText } from "./format";
 import { hasImage, listImages } from "./images";
 import { departmentPhotoFile, eventPersonPhotoFile, eventPhotoFiles, humanPhotoFile, personPhotoFiles } from "./photo-names";
 import { type Medal } from "./medal";
@@ -12,6 +12,7 @@ import seasonsJson from "../data/seasons.json";
 import qualifyingJson from "../data/qualifying.json";
 import matchesJson from "../data/matches.json";
 import olympiaJson from "../data/olympia.json";
+import olympiaMatchesJson from "../data/olympia-tran.json";
 import milestonesJson from "../data/milestones.json";
 import statsJson from "../data/stats.json";
 import departmentsJson from "../data/departments.json";
@@ -32,8 +33,11 @@ import type {
   Match,
   MatchResult,
   Milestone,
+  OlympiaMatch,
+  OlympiaMatchResult,
   OlympiaPeriod,
   OlympiaRecord,
+  OlympiaStage,
   Partner,
   Person,
   Placement,
@@ -73,6 +77,57 @@ export const matches = (matchesJson as Match[])
   .slice()
   .sort((a, b) => a.season - b.season || roundOrder(a) - roundOrder(b));
 export const olympia = olympiaJson as OlympiaRecord[];
+
+/** Trận Đường lên đỉnh Olympia có thí sinh OSS (mỗi trận 4 người, `results` theo `pos`). */
+export const olympiaMatches: OlympiaMatch[] = (olympiaMatchesJson as OlympiaMatch[]).map((m) => ({
+  ...m,
+  results: m.results.slice().sort((a, b) => a.pos - b.pos),
+}));
+const olympiaMatchById = new Map(olympiaMatches.map((m) => [m.id, m]));
+
+/** Trận của một dòng `olympia.json` (qua `match`), không có thì `undefined`. */
+export function olympiaMatchOf(record: OlympiaRecord): OlympiaMatch | undefined {
+  return record.match ? olympiaMatchById.get(record.match) : undefined;
+}
+
+export interface OlympiaTie {
+  /** Những người cùng `total`, theo hạng rồi vị trí đứng */
+  people: OlympiaMatchResult[];
+  total: number;
+  /** true = cùng hạng (cùng giải); false = câu hỏi phụ tách hạng, người đầu tiên thắng */
+  sameRank: boolean;
+  /** Giải chung khi `sameRank` */
+  award: string;
+}
+
+/** Các nhóm ≥ 2 người bằng `total` trong trận. */
+export function olympiaTieInfo(match: OlympiaMatch): OlympiaTie[] {
+  const groups = new Map<number, OlympiaMatchResult[]>();
+  for (const r of match.results) groups.set(r.total, [...(groups.get(r.total) ?? []), r]);
+  return [...groups.entries()]
+    .filter(([, list]) => list.length > 1)
+    .map(([total, list]) => {
+      const people = list.slice().sort((a, b) => a.rank - b.rank || a.pos - b.pos);
+      return { people, total, sameRank: people.every((p) => p.rank === people[0].rank), award: people[0].award };
+    })
+    .sort((a, b) => a.people[0].rank - b.people[0].rank);
+}
+
+/**
+ * Câu chú thích dưới bảng cả trận ĐLĐO: trận có `note` thì dùng `note`; không thì mỗi nhóm bằng điểm một câu
+ * ("A và B cùng 260 điểm, A thắng câu hỏi phụ." / "A và B cùng 140 điểm, cùng nhận giải Nhì."). Không có ai bằng điểm thì "".
+ */
+export function olympiaTieText(match: OlympiaMatch): string {
+  if (match.note) return match.note;
+  return olympiaTieInfo(match)
+    .map((t) => {
+      const names = joinViText(t.people.map((p) => p.name));
+      return t.sameRank
+        ? `${names} cùng ${t.total} điểm, cùng nhận ${inSentence(t.award)}.`
+        : `${names} cùng ${t.total} điểm, ${t.people[0].name} thắng câu hỏi phụ.`;
+    })
+    .join(" ");
+}
 /** Số liệu đăng kí dự thi (chỉ số đếm). Khai báo ở đầu file vì "Con số ấn tượng" bên dưới cần tới. */
 const registration = registrationJson as unknown as RegistrationData;
 export const departments = departmentsJson as Department[];
@@ -109,10 +164,6 @@ const allPeople: Person[] = (peopleJson as Person[]).slice().sort(byVietnameseNa
 
 /** Thí sinh OSS = người có ít nhất 1 dòng trong qualifying.json. */
 const ossIds = new Set(qualifying.map((q) => q.person));
-
-export function isOssContestant(id: string) {
-  return ossIds.has(id);
-}
 
 /** Thí sinh OSS (OSSPEDIA chỉ dùng danh sách này). */
 export const people: Person[] = allPeople.filter((p) => ossIds.has(p.id));
@@ -357,10 +408,9 @@ export function eventsOfPerson(personId: string): PersonEvent[] {
   });
 }
 
-/** "Giải Nhất (Trận 2)", "Giải Khuyến khích (đội A)", "Tham dự"; không có kết quả thì "Tham dự". */
-export function personEventText(pe: Pick<PersonEvent, "result" | "context">) {
-  const label = pe.result ? EVENT_RESULT_LABEL[pe.result] : "Tham dự";
-  return pe.context ? `${label} (${pe.context})` : label;
+/** Kết quả sự kiện tách 2 phần: nhãn ("Giải Ba") và ngữ cảnh ("Trận 2"), để nhãn đặc chỉ bọc phần giải. */
+export function personEventParts(pe: Pick<PersonEvent, "result" | "context">) {
+  return { label: pe.result ? EVENT_RESULT_LABEL[pe.result] : "Tham dự", context: pe.context };
 }
 
 /** Ảnh bìa sự kiện: images/bia/{id}-bia.jpg (ngang 3:2) nếu có thật. */
@@ -375,16 +425,23 @@ export function eventAwardPhoto(e: SiteEvent) {
   return e.awardPhoto && hasImage(src) ? { src, caption: e.awardPhoto.caption } : undefined;
 }
 
+/** Một ảnh trong thư viện: `alt` đầy đủ, `label` nhãn ngắn trên viên chú thích của lưới (v0.30). */
+export interface LibraryPhoto {
+  src: string;
+  alt: string;
+  label: string;
+}
+
 /** Ảnh trong thư viện sự kiện: ảnh bìa → ảnh trao giải → ảnh trong images/thu-vien/su-kien/{id}/ (tên file kiểu tự nhiên). */
-export function eventPhotos(id: string): { src: string; alt: string }[] {
+export function eventPhotos(id: string): LibraryPhoto[] {
   const event = getEvent(id);
   const name = event?.name ?? id;
-  const out: { src: string; alt: string }[] = [];
+  const out: LibraryPhoto[] = [];
   const cover = eventCoverPhoto(id);
-  if (cover) out.push({ src: cover, alt: `Ảnh bìa ${name}` });
+  if (cover) out.push({ src: cover, alt: `Ảnh bìa ${name}`, label: "Ảnh bìa" });
   const award = event && eventAwardPhoto(event);
-  if (award) out.push({ src: award.src, alt: award.caption });
-  listImages(`images/thu-vien/su-kien/${id}/`).forEach((src, i) => out.push({ src, alt: `Ảnh ${name} (${i + 1})` }));
+  if (award) out.push({ src: award.src, alt: award.caption, label: award.caption });
+  listImages(`images/thu-vien/su-kien/${id}/`).forEach((src, i) => out.push({ src, alt: `Ảnh ${name} (${i + 1})`, label: `Ảnh ${i + 1}` }));
   return out;
 }
 
@@ -497,12 +554,21 @@ export function personPhoto(personId: string, opts: PhotoOptions = {}): string |
   return personPhotos(personId, opts)[0];
 }
 
-/** Ảnh Hall of Fame của Quán quân: `…-win.jpg` của mùa vô địch gần nhất → ảnh mùa đó → ảnh mùa khác. */
+/** Ảnh Hall of Fame của Quán quân: `…-win.jpg` của mùa vô địch gần nhất (mùa lớn nhất) → ảnh mùa đó → ảnh mùa khác. */
 export function championPhoto(personId: string): string | undefined {
-  const win = photoFilesByPerson.get(personId)?.find((f) => f.kind === "win");
+  const wins = (photoFilesByPerson.get(personId) ?? []).filter((f) => f.kind === "win");
+  const win = wins.reduce<(typeof wins)[number] | undefined>((best, f) => (!best || (f.season ?? 0) > (best.season ?? 0) ? f : best), undefined);
   const winPath = win && `images/thi-sinh/${win.file}`;
   if (winPath && hasImage(winPath)) return winPath;
   return personPhoto(personId, { season: win?.season });
+}
+
+/** Ảnh Quán quân ở khung thông tin trang mùa: `…-win.jpg` đúng mùa đó (có thật) → ảnh mùa đó (`personPhoto`). */
+export function championSeasonPhoto(personId: string, season: number): string | undefined {
+  const win = photoFilesByPerson.get(personId)?.find((f) => f.kind === "win" && f.season === season);
+  const winPath = win && `images/thi-sinh/${win.file}`;
+  if (winPath && hasImage(winPath)) return winPath;
+  return personPhoto(personId, { season });
 }
 
 /** Ảnh Đường lên đỉnh Olympia đúng năm đó (không lùi về năm khác); dùng ở hồ sơ thí sinh khi chọn "O{năm}". */
@@ -558,19 +624,19 @@ export function coverPhoto(season: number) {
 }
 
 /** Ảnh trong thư viện của mùa n: ảnh bìa đứng đầu, rồi ảnh trận đấu có thật (Bán kết 1…, rồi Chung kết), sau đó ảnh trong images/thu-vien/mua-{n}/ (tên file kiểu tự nhiên). */
-export function libraryPhotos(season: number): { src: string; alt: string }[] {
-  const out: { src: string; alt: string }[] = [];
+export function libraryPhotos(season: number): LibraryPhoto[] {
+  const out: LibraryPhoto[] = [];
   const cover = coverPhoto(season);
-  if (cover) out.push({ src: cover, alt: `Ảnh bìa Olympia Sóc Sơn mùa ${season}` });
+  if (cover) out.push({ src: cover, alt: `Ảnh bìa Olympia Sóc Sơn mùa ${season}`, label: "Ảnh bìa" });
   for (const m of semifinalsOf(season).slice().sort((a, b) => a.number - b.number)) {
     const src = matchPhoto(m.id);
-    if (src) out.push({ src, alt: `Các thí sinh trận Bán kết ${m.number} mùa ${season}` });
+    if (src) out.push({ src, alt: `Các thí sinh trận Bán kết ${m.number} mùa ${season}`, label: `Bán kết ${m.number}` });
   }
   const final = finalOf(season);
   const finalSrc = final && matchPhoto(final.id);
-  if (finalSrc) out.push({ src: finalSrc, alt: `Các thí sinh trận Chung kết mùa ${season}` });
+  if (finalSrc) out.push({ src: finalSrc, alt: `Các thí sinh trận Chung kết mùa ${season}`, label: "Chung kết" });
   listImages(`images/thu-vien/mua-${season}/`).forEach((src, i) =>
-    out.push({ src, alt: `Ảnh Olympia Sóc Sơn mùa ${season} (${i + 1})` }),
+    out.push({ src, alt: `Ảnh Olympia Sóc Sơn mùa ${season} (${i + 1})`, label: `Ảnh ${i + 1}` }),
   );
   return out;
 }
@@ -733,18 +799,31 @@ export function personProfile(id: string | undefined) {
   };
 }
 
+/** Các năm Đường lên đỉnh Olympia (tăng dần, không lặp) của một người. */
+export function olympiaYearsOf(personId: string) {
+  return [...new Set(olympiaOf(personId).map((r) => r.year))].sort((a, b) => a - b);
+}
+
+/**
+ * Người chỉ dự Đường lên đỉnh Olympia (v0.28): có trong people.json và olympia.json nhưng không phải thí sinh OSS.
+ * Không có hồ sơ OSSPEDIA, không có thẻ xem nhanh; chỉ dùng cho tìm kiếm.
+ */
+export const olympiaOnlyPeople: Person[] = allPeople.filter((p) => !ossIds.has(p.id) && olympiaOf(p.id).length > 0);
+
 /** Thông tin cho thẻ xem nhanh thí sinh (rê chuột vào tên). Chỉ thí sinh OSS. */
 export function personPreview(id: string) {
   const person = getPerson(id);
   if (!person) return undefined;
-  const years = [...new Set(olympiaOf(id).map((r) => r.year))].sort((a, b) => a - b);
+  const top = titleBadges(id)[0];
   return {
     person,
     school: schoolName(person.school),
     seasons: participationsOf(id).map((p) => p.season),
     /** Danh hiệu OSS cao nhất, vd "Quán quân mùa 9" (thứ tự Quán quân > Á quân > Quý quân) */
-    topTitle: describeTitles(titlesOf(id))[0],
-    olympiaYears: years,
+    topTitle: top?.text,
+    /** Loại danh hiệu cao nhất (chọn màu nhãn) */
+    topPlacement: top?.placement,
+    olympiaYears: olympiaYearsOf(id),
   };
 }
 
@@ -753,6 +832,15 @@ export function describeTitles(titles: Title[]) {
   return (Object.keys(PLACEMENT_LABEL) as Placement[]).flatMap((p) => {
     const ss = titles.filter((t) => t.placement === p).map((t) => t.season);
     return ss.length ? [`${PLACEMENT_LABEL[p]} mùa ${ss.join(", ")}`] : [];
+  });
+}
+
+/** Như `describeTitles` nhưng giữ loại danh hiệu (để chọn màu nhãn): mỗi loại một nhãn "Quán quân mùa 1, 2". */
+export function titleBadges(personId: string): { placement: Placement; text: string }[] {
+  const titles = titlesOf(personId);
+  return (Object.keys(PLACEMENT_LABEL) as Placement[]).flatMap((p) => {
+    const ss = titles.filter((t) => t.placement === p).map((t) => t.season);
+    return ss.length ? [{ placement: p, text: `${PLACEMENT_LABEL[p]} mùa ${ss.join(", ")}` }] : [];
   });
 }
 
@@ -795,15 +883,6 @@ export function schoolStats() {
       (a, b) =>
         b.top12 - a.top12 || b.people.length - a.people.length || a.school.name.localeCompare(b.school.name, "vi"),
     );
-}
-
-/** Câu tổng quan trang Các trường: số thí sinh OSS, số trường có thí sinh, số mùa. */
-export function schoolsOverview() {
-  return {
-    people: people.length,
-    schools: new Set(people.map((p) => p.school)).size,
-    seasons: seasons.length,
-  };
 }
 
 // ===== Đăng kí dự thi =====
@@ -877,6 +956,14 @@ export type SchoolStageCounts = Record<(typeof SCHOOL_STAGES)[number]["id"], num
  * Đăng kí của một trường theo mùa và cộng dồn (tính theo lượt). Mỗi lượt đăng kí tính vào chặng xa nhất nó đi được,
  * nên 5 chặng cộng lại bằng số đăng kí (dữ liệu làm chặng nào âm thì kiem-tra-du-lieu báo lỗi).
  */
+/** Số mùa trường tham dự: mùa có ít nhất 1 lượt đăng kí hoặc 1 thí sinh vào top 12. */
+export function schoolSeasonCount(schoolId: string) {
+  const set = new Set<number>();
+  registrations.forEach((r) => (r.bySchool[schoolId] ?? 0) > 0 && set.add(r.season));
+  qualifying.forEach((q) => q.school === schoolId && set.add(q.season));
+  return set.size;
+}
+
 export function schoolRegistration(schoolId: string) {
   const rows = registrations.map((r) => {
     const registered = r.bySchool[schoolId] ?? 0;
@@ -1014,6 +1101,25 @@ export function championCards() {
   return [...map.values()];
 }
 
+/**
+ * Hall of Fame theo dòng mùa (v0.29): đi mùa 1 → mùa cuối, lấy Quán quân Chung kết; các mùa liền nhau cùng một người
+ * gộp thành một ô. `start` = mùa đầu (cột lưới), `span` = số mùa liền (số cột). Không dùng thay `championCards()`.
+ */
+export function championRuns() {
+  const runs: { person: Person; start: number; span: number; seasons: number[] }[] = [];
+  championsList().forEach(({ season, champions }) =>
+    champions.forEach((c) => {
+      const n = season.season;
+      const last = runs[runs.length - 1];
+      if (last && last.person.id === c.person.id && last.start + last.span === n) {
+        last.span += 1;
+        last.seasons.push(n);
+      } else runs.push({ person: c.person, start: n, span: 1, seasons: [n] });
+    }),
+  );
+  return runs;
+}
+
 /** Mốc của biểu đồ "Diễn biến điểm số" (trục ngang). */
 export const CLIMB_STEPS = ["Xuất phát", "Khởi động", "Vượt chướng ngại vật", "Tăng tốc", "Về đích"] as const;
 
@@ -1083,12 +1189,6 @@ export function olympiaRoundLabel(r: OlympiaRecord) {
   return r.round ?? "";
 }
 
-/** "Giải Ba cuộc thi tuần", "Giải Nhất Tuần 3 - Tháng 1 - Quý 3" (kết quả + vòng thi trên một dòng chữ). */
-export function olympiaAchievement(r: OlympiaRecord) {
-  const round = olympiaRoundLabel(r);
-  return `${r.result} ${round.startsWith("Cuộc thi") ? `c${round.slice(1)}` : round}`;
-}
-
 /**
  * Dòng Đường lên đỉnh Olympia trong phạm vi:
  * - trường: "soc-son" = chỉ thí sinh THPT Sóc Sơn, "all" = mọi trường;
@@ -1121,6 +1221,54 @@ export function olympiaPeople(school: StatScope = "all", period: OlympiaPeriod =
       };
     })
     .sort((a, b) => a.years[0] - b.years[0] || (a.ossSeason ?? 0) - (b.ossSeason ?? 0) || byVietnameseName(a.person, b.person));
+}
+
+export const OLYMPIA_STAGES: { id: OlympiaStage; label: string; short: string }[] = [
+  { id: "tuan", label: "Tuần", short: "Tuần" },
+  { id: "thang", label: "Tháng", short: "Tháng" },
+  { id: "quy", label: "Quý", short: "Quý" },
+  { id: "nam", label: "Chung kết năm", short: "Chung kết" },
+];
+
+/** Thứ tự kết quả Đường lên đỉnh Olympia (nhỏ = cao hơn), dùng chọn kết quả cao nhất của một chặng. */
+const OLYMPIA_RESULT_RANK: Record<string, number> = {
+  "Quán quân": 0,
+  "Giải Nhất": 0,
+  "Á quân": 1,
+  "Giải Nhì": 1,
+  "Quý quân": 2,
+  "Giải Ba": 2,
+};
+
+/**
+ * Bảng "Đường lên đỉnh" ở Bảng vàng (v0.29): mỗi hàng là một người trong một năm thi (người dự 2 năm thì 2 hàng),
+ * năm tăng dần; mỗi chặng lấy kết quả cao nhất trong năm đó (null = chưa thi chặng này).
+ */
+export function olympiaStageRows(school: StatScope = "soc-son", period: OlympiaPeriod = "all") {
+  return olympiaPeople(school, period)
+    .flatMap(({ person, records, years, isOss }) =>
+      years.map((year) => {
+        const stages = Object.fromEntries(
+          OLYMPIA_STAGES.map(({ id }) => {
+            const best = records
+              .filter((r) => r.year === year && r.stage === id)
+              .sort((a, b) => (OLYMPIA_RESULT_RANK[a.result] ?? 9) - (OLYMPIA_RESULT_RANK[b.result] ?? 9))[0];
+            return [id, best?.result ?? null];
+          }),
+        ) as Record<OlympiaStage, string | null>;
+        return { person, year, isOss, stages };
+      }),
+    )
+    .sort((a, b) => a.year - b.year);
+}
+
+/**
+ * Link cho người chỉ dự Đường lên đỉnh Olympia (không có hồ sơ OSSPEDIA): bài Human of OSS của họ nếu có, không thì undefined.
+ * Thí sinh OSS dùng `personPath`.
+ */
+export function olympiaOnlyStoryPath(personId: string) {
+  const story = humans.find((h) => h.person === personId);
+  return story ? humanPath(story.slug) : undefined;
 }
 
 /** Các mùa OSS mà thí sinh dự thi (theo qualifying.json), tăng dần. Người không thi OSS → []. */
@@ -1311,5 +1459,15 @@ export const timeline = toTimeline(milestones);
 
 /** Dòng thời gian trong hồ sơ thí sinh: cột mốc của người đó + sự kiện người đó tham gia. */
 export function personTimeline(personId: string): TimelineItem[] {
-  return [...toTimeline(milestones.filter((m) => m.person === personId)), ...personEventMilestones(personId), ...personRoundMilestones(personId)].sort(byDate);
+  const own = toTimeline(milestones.filter((m) => m.person === personId)).map((m): TimelineItem => {
+    // Quán quân OSS: mục nổi bật (nền vàng)
+    if (m.kind === "oss" && /^Quán quân/.test(m.highlight)) return { ...m, featured: true };
+    // Mục Đường lên đỉnh Olympia có trận: dòng phụ mở đúng trận ở bảng ĐLĐO của hồ sơ
+    if (m.kind === "olympia") {
+      const rec = olympia.find((o) => o.person === personId && o.date === m.date && o.match);
+      if (rec) return { ...m, detailTo: `${personPath(personId)}?dldo=${rec.match}` };
+    }
+    return m;
+  });
+  return [...own, ...personEventMilestones(personId), ...personRoundMilestones(personId)].sort(byDate);
 }

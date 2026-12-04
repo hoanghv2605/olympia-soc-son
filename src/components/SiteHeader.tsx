@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router";
-import { PiListBold, PiMagnifyingGlass, PiXBold } from "react-icons/pi";
+import { PiListBold, PiMagnifyingGlass, PiMoon, PiSun, PiXBold } from "react-icons/pi";
 import Logo from "./Logo";
 import { useSearch } from "../lib/searchContext";
 import { NAV } from "../lib/nav";
+import { useTheme } from "../lib/theme";
 
 const SCROLL_THRESHOLD = 24; // px: cuộn quá mức này thì header thu gọn
 const HEADER_H = { normal: "4rem", compact: "3.25rem" }; // 64px → 52px
@@ -17,6 +18,7 @@ export default function SiteHeader() {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLElement>(null);
   const { open: openSearch } = useSearch();
+  const { theme, toggle: toggleTheme } = useTheme();
 
   // Thu gọn khi cuộn
   useEffect(() => {
@@ -82,7 +84,7 @@ export default function SiteHeader() {
         className={[
           "site-header sticky top-0 z-40 border-b backdrop-blur-md",
           scrolled ? "is-scrolled" : "",
-          scrolled || open ? "border-oss/10 bg-white/85" : "border-white/70 bg-white/60",
+          scrolled || open ? "border-line bg-surface/85" : "border-line bg-surface/60",
         ].join(" ")}
       >
         <div className="site-header-bar mx-auto flex max-w-6xl items-center justify-between gap-6 px-5">
@@ -116,6 +118,14 @@ export default function SiteHeader() {
               className="grid size-11 place-items-center rounded-full text-oss hover:bg-oss-soft"
             >
               <PiMagnifyingGlass className="size-5" aria-hidden />
+            </button>
+            <button
+              type="button"
+              aria-label={theme === "dark" ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"}
+              onClick={toggleTheme}
+              className="grid size-11 place-items-center rounded-full text-oss hover:bg-oss-soft"
+            >
+              {theme === "dark" ? <PiSun className="size-5" aria-hidden /> : <PiMoon className="size-5" aria-hidden />}
             </button>
             <button
               ref={buttonRef}

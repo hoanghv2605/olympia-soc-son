@@ -1,12 +1,36 @@
 import { Link, useParams } from "react-router";
 import PageHeader from "../../components/PageHeader";
+import PersonAvatar from "../../components/PersonAvatar";
 import PersonLink from "../../components/PersonLink";
+import ResultBadge from "../../components/ResultBadge";
 import SchoolBadge from "../../components/SchoolBadge";
 import SchoolRegistration from "../../components/SchoolRegistration";
+import ScrollTable from "../../components/ScrollTable";
 import NotFound from "../NotFound";
-import { describeTitles, getSchool, participationsOf, schoolStat, seasonPath, titlesOf } from "../../lib/data";
+import { compareName, ROWS } from "../../lib/contestants";
+import {
+  getSchool,
+  PLACEMENT_LABEL,
+  participationsOf,
+  schoolRegistration,
+  schoolSeasonCount,
+  schoolStat,
+  seasonPath,
+  titleBadges,
+} from "../../lib/data";
 import { usePageTitle } from "../../lib/hooks";
+import { medalOf, type Medal } from "../../lib/medal";
 
+interface Tile {
+  label: string;
+  value: number;
+  medal?: Medal;
+}
+
+/**
+ * Trang trường (v0.27): ô số (mùa tham dự · lượt đăng kí · lượt top 12 · Quán quân / Á quân / Quý quân, ô huy chương
+ * bằng 0 thì ẩn) → Đăng kí dự thi → bảng Thí sinh (ảnh + tên | chip mùa "Mùa n · hạng k" | nhãn danh hiệu).
+ */
 export default function SchoolDetail() {
   const { id } = useParams();
   const school = getSchool(id);
@@ -14,13 +38,17 @@ export default function SchoolDetail() {
   if (!school) return <NotFound />;
 
   const stat = schoolStat(school);
-  const numbers = [
-    { label: "thí sinh", value: stat.people.length },
+  const reg = schoolRegistration(school.id);
+  const tiles: Tile[] = [
+    { label: "mùa tham dự", value: schoolSeasonCount(school.id) },
+    { label: "lượt đăng kí", value: reg.total.registered },
     { label: "lượt top 12", value: stat.top12 },
-    { label: "Quán quân", value: stat.champions },
-    { label: "Á quân", value: stat.runnersUp },
-    { label: "Quý quân", value: stat.thirds },
-  ];
+    { label: PLACEMENT_LABEL["vo-dich"], value: stat.champions, medal: "gold" as const },
+    { label: PLACEMENT_LABEL["a-quan"], value: stat.runnersUp, medal: "silver" as const },
+    { label: PLACEMENT_LABEL["giai-ba"], value: stat.thirds, medal: "bronze" as const },
+  ].filter((t) => !t.medal || t.value > 0);
+
+  const rows = ROWS.filter((r) => r.person.school === school.id).sort(compareName);
 
   return (
     <>
@@ -35,55 +63,87 @@ export default function SchoolDetail() {
         description={`Thí sinh và thành tích của ${school.name} tại Olympia Sóc Sơn.`}
       />
       <article className="mx-auto max-w-6xl px-5 pb-12 md:pb-16">
-        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-5">
-          {numbers.map((n) => (
-            <li key={n.label} className="rounded-xl border border-oss/15 bg-white/75 p-4 text-center">
-              <span className="block text-3xl font-extrabold text-oss tabular-nums">{n.value}</span>
-              <span className="mt-1 block text-sm text-ink-soft">{n.label}</span>
+        <ul aria-label="Số liệu" className="school-tiles">
+          {tiles.map((t) => (
+            <li
+              key={t.label}
+              className={`school-tile ${t.medal ? "medal-row on-light" : ""}`}
+              data-medal={t.medal}
+              style={t.medal ? { borderColor: `var(--fill-${t.medal}-line)` } : undefined}
+            >
+              <span className={`block font-display text-[30px] leading-[1.1] font-bold tabular-nums ${t.medal ? "" : "text-oss"}`}>{t.value}</span>
+              <span className="block text-sm">{t.label}</span>
             </li>
           ))}
         </ul>
 
         <SchoolRegistration school={school} />
 
-        <h2 className="h2 mt-12 text-ink">Thí sinh</h2>
-        <div className="mt-4 overflow-x-auto">
-          <table className="data-table min-w-[36rem]">
-            <thead>
-              <tr>
-                <th scope="col" className="sticky-start">
-                  Thí sinh
-                </th>
-                <th scope="col">Mùa (hạng vòng loại)</th>
-                <th scope="col">Danh hiệu OSS</th>
-              </tr>
-            </thead>
-            <tbody>
-              {stat.people.map((p) => {
-                const titles = describeTitles(titlesOf(p.id));
-                return (
-                  <tr key={p.id}>
-                    <td className="sticky-start">
-                      <PersonLink id={p.id} className="font-semibold" />
-                    </td>
-                    <td>
-                      {participationsOf(p.id).map((s, i) => (
-                        <span key={s.season}>
-                          {i > 0 && ", "}
-                          <Link to={seasonPath(s.season)} className="hover:text-oss hover:underline">
-                            Mùa {s.season}
-                          </Link>
-                          {s.qualifying && <span className="text-ink-soft"> ({s.qualifying.rank})</span>}
-                        </span>
-                      ))}
-                    </td>
-                    <td>{titles.length ? titles.join("; ") : "–"}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <section aria-labelledby="thi-sinh" className="mt-14">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <h2 id="thi-sinh" className="section-h2 text-ink">
+              Thí sinh
+            </h2>
+            {rows.length > 0 && <p className="text-[15px] text-ink-muted">{rows.length} thí sinh · xếp theo tên</p>}
+          </div>
+          {rows.length === 0 ? (
+            <p className="mt-4 text-ink-soft">Chưa có thí sinh nào của trường vào top 12.</p>
+          ) : (
+            <div className="table-box mt-5">
+              <ScrollTable hint="Vuốt ngang để xem thêm">
+                <table className="card-table min-w-[36rem]">
+                  <thead>
+                    <tr>
+                      <th scope="col" className="sticky-start">
+                        Thí sinh
+                      </th>
+                      <th scope="col">Mùa</th>
+                      <th scope="col">Danh hiệu</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map(({ person }) => {
+                      const badges = titleBadges(person.id);
+                      return (
+                        <tr key={person.id}>
+                          <td className="sticky-start">
+                            <span className="flex items-center gap-3">
+                              <PersonAvatar id={person.id} />
+                              <PersonLink id={person.id} className="font-semibold whitespace-nowrap md:whitespace-normal" />
+                            </span>
+                          </td>
+                          <td className="min-w-[14rem]">
+                            <span className="flex flex-wrap gap-1.5">
+                              {participationsOf(person.id).map((s) => (
+                                <Link key={s.season} to={seasonPath(s.season)} className="season-chip">
+                                  Mùa {s.season}
+                                  {s.qualifying && <span className="font-normal text-ink-muted"> · hạng {s.qualifying.rank}</span>}
+                                </Link>
+                              ))}
+                            </span>
+                          </td>
+                          <td>
+                            {badges.length ? (
+                              <span className="flex flex-wrap gap-1.5">
+                                {badges.map((b) => (
+                                  <ResultBadge key={b.placement} medal={medalOf(b.placement)}>
+                                    {b.text}
+                                  </ResultBadge>
+                                ))}
+                              </span>
+                            ) : (
+                              <span className="text-ink-muted">–</span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </ScrollTable>
+            </div>
+          )}
+        </section>
       </article>
     </>
   );

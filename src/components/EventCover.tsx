@@ -6,7 +6,7 @@ import type { EventType } from "../types";
 
 /**
  * Ảnh bìa một sự kiện: có ảnh thì ảnh, chưa có thì nền tông màu với icon loại 48px.
- * Mặc định 3:2 (thẻ sự kiện); `square` (Thư viện): khung vuông như ô mùa, ảnh hiện trọn trên nền mờ của chính nó.
+ * Mặc định 3:2 (hiện chưa nơi nào dùng); `square` (thẻ sự kiện v0.28, Thư viện, ô chuyển sự kiện): khung vuông, ảnh hiện trọn trên nền mờ của chính nó.
  */
 export default function EventCover({
   type,

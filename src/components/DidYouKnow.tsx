@@ -43,7 +43,7 @@ export default function DidYouKnow() {
   }
 
   return (
-    <div className="mx-auto max-w-[47.5rem] rounded-2xl border border-oss/15 bg-white/80 px-5 py-4 md:px-6 md:py-5">
+    <div className="mx-auto max-w-[47.5rem] rounded-[18px] border border-line bg-surface px-5 py-4 md:px-6 md:py-5">
       <p className="text-sm font-semibold text-oss">
         <IconLabel icon={PiLightbulb} iconClass="size-5">
           Bạn có biết?

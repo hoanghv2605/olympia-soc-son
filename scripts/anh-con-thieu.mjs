@@ -34,7 +34,7 @@ const photoItems = (kind) =>
   photoFiles.filter((f) => f.kind === kind).map((f) => ({ label: f.label, options: [`images/thi-sinh/${f.file}`] }));
 group("Thí sinh theo mùa (mỗi lượt vào top 12 một ảnh)", photoItems("oss"));
 group("Ảnh Olympia (mỗi năm Đường lên đỉnh Olympia một ảnh)", photoItems("olympia"));
-group("Quán quân Hall of Fame (ảnh vuông ~800×800 của mùa vô địch gần nhất)", photoItems("win"));
+group("Quán quân (ảnh vuông ~800×800, mỗi mùa vô địch một ảnh)", photoItems("win"));
 
 // 1b. Ảnh bìa mùa: bia/oss{n}-bia.jpg
 group(

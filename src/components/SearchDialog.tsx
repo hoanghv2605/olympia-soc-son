@@ -1,12 +1,64 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Link, useNavigate } from "react-router";
-import { PiMagnifyingGlass, PiNewspaper, PiXBold } from "react-icons/pi";
-import { EVENT_ICON } from "../lib/eventIcons";
-import { SEARCH_GROUP_LABEL, SEARCH_GROUP_ORDER, flattenGroups, searchAll } from "../lib/search";
+import { PiMagnifyingGlass, PiNewspaper, PiTrophy, PiXBold } from "react-icons/pi";
+import EventCover from "./EventCover";
+import PersonPhoto from "./PersonPhoto";
+import ResultBadge from "./ResultBadge";
+import SchoolBadge from "./SchoolBadge";
+import SeasonCover from "./SeasonCover";
+import { PLACEMENT_LABEL, coverPhoto, eventImage, getEvent, getSchool, personPhoto, seasons } from "../lib/data";
+import { medalOf } from "../lib/medal";
+import { SEARCH_GROUP_LABEL, SEARCH_GROUP_ORDER, flattenGroups, highlightParts, searchAll, type SearchResult } from "../lib/search";
+
+const PLACEHOLDER = "Tìm thí sinh, mùa giải, trường, sự kiện…";
+/** Nút gợi ý khi chưa gõ gì: mùa mới nhất lấy từ dữ liệu. */
+const SUGGESTIONS = [`mùa ${seasons[seasons.length - 1].season}`, "Sóc Sơn", "kỷ lục", "Gặp nhau", "Huy"];
+
+/** Hình đầu dòng (v0.28): ảnh thí sinh 32×42, bìa mùa / sự kiện vuông 40px, logo trường 40px, vòng icon cho Human of OSS / Bảng vàng. */
+function Leading({ r }: { r: SearchResult }) {
+  if (r.personId) {
+    return (
+      <span className="search-lead">
+        <PersonPhoto decorative src={personPhoto(r.personId)} seed={r.personId} name={r.title} className="h-[42px] w-8 rounded-[7px]" />
+      </span>
+    );
+  }
+  if (r.season !== undefined) {
+    return (
+      <span className="search-lead">
+        <SeasonCover season={r.season} src={coverPhoto(r.season)} className="search-lead-square" />
+      </span>
+    );
+  }
+  const school = r.schoolId ? getSchool(r.schoolId) : undefined;
+  if (school) {
+    return (
+      <span className="search-lead">
+        <SchoolBadge school={school} className="size-10" textClass="text-xs" />
+      </span>
+    );
+  }
+  const event = r.eventId ? getEvent(r.eventId) : undefined;
+  if (event) {
+    return (
+      <span className="search-lead">
+        <span className="search-lead-square block overflow-hidden">
+          <EventCover square type={event.type} index={event.stt} src={eventImage(event.id)} />
+        </span>
+      </span>
+    );
+  }
+  const Icon = r.kind === "board" ? PiTrophy : PiNewspaper;
+  return (
+    <span aria-hidden className={`search-lead search-lead-icon ${r.kind === "board" ? "is-board" : ""}`}>
+      <Icon className="size-5" />
+    </span>
+  );
+}
 
 /**
  * Hộp tìm kiếm chung (dialog gốc + showModal: khóa nền, giữ focus, Esc đóng).
- * Máy tính: hộp nổi giữa màn hình; điện thoại: toàn màn hình.
+ * Máy tính: hộp nổi phía trên giữa màn hình; điện thoại: toàn màn hình.
  * Bàn phím: ↑ ↓ chọn dòng, Enter mở, Esc đóng.
  */
 export default function SearchDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -56,6 +108,12 @@ export default function SearchDialog({ open, onClose }: { open: boolean; onClose
     }
   }
 
+  function suggest(text: string) {
+    setQuery(text);
+    setActive(0);
+    inputRef.current?.focus();
+  }
+
   const q = query.trim();
   let index = -1;
 
@@ -70,7 +128,7 @@ export default function SearchDialog({ open, onClose }: { open: boolean; onClose
       }}
     >
       <div className="modal-panel search-panel">
-        <div className="flex items-center gap-3 border-b border-oss/15 px-4 py-3 md:px-5">
+        <div className="search-head">
           <PiMagnifyingGlass className="size-5 shrink-0 text-oss" aria-hidden />
           <input
             ref={inputRef}
@@ -80,39 +138,46 @@ export default function SearchDialog({ open, onClose }: { open: boolean; onClose
             aria-controls={`${baseId}-list`}
             aria-activedescendant={flat.length ? optionId(active) : undefined}
             aria-autocomplete="list"
-            aria-label="Tìm thí sinh, mùa giải, trường, sự kiện, Human of OSS"
-            placeholder="Tìm thí sinh, mùa giải, trường, sự kiện, Human of OSS"
+            aria-label={PLACEHOLDER}
+            placeholder={PLACEHOLDER}
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
               setActive(0);
             }}
             onKeyDown={onKeyDown}
-            className="min-w-0 flex-1 bg-transparent py-1.5 text-base outline-none placeholder:text-ink-soft/70"
+            className="search-input"
           />
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Đóng tìm kiếm"
-            className="grid size-10 shrink-0 place-items-center rounded-full text-ink-soft hover:bg-oss-soft hover:text-oss"
-          >
+          <button type="button" onClick={onClose} aria-label="Đóng tìm kiếm" className="search-close">
             <PiXBold className="size-5" aria-hidden />
           </button>
         </div>
 
-        <div className="search-results px-2 py-3 md:px-3">
+        <div className="search-results">
           {!q ? (
-            <p className="px-3 py-2 text-sm text-ink-soft">Gõ tên thí sinh, mùa (vd: mùa 4), tên trường, sự kiện hoặc Human of OSS</p>
+            <div className="px-3 py-3">
+              <p className="text-[14.5px] text-ink-soft">
+                Gõ tên thí sinh, mùa, trường hoặc sự kiện. <strong className="font-semibold text-ink">Không cần gõ dấu.</strong>
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {SUGGESTIONS.map((s) => (
+                  <button key={s} type="button" onClick={() => suggest(s)} className="search-suggest">
+                    {s}
+                  </button>
+                ))}
+              </div>
+            </div>
           ) : !flat.length ? (
-            <p className="px-3 py-2 text-sm text-ink-soft" role="status">
-              Không tìm thấy “{q}”. Thử gõ ngắn hơn, ví dụ chỉ tên.
-            </p>
+            <div className="px-3 py-3" role="status">
+              <p className="text-[15px] font-semibold text-ink">{`Không tìm thấy “${q}”.`}</p>
+              <p className="mt-1 text-sm text-ink-muted">Thử gõ ngắn hơn, ví dụ chỉ tên gọi.</p>
+            </div>
           ) : (
             <div id={`${baseId}-list`} role="listbox" aria-label="Kết quả tìm kiếm">
               {SEARCH_GROUP_ORDER.map((kind) =>
                 groups[kind].length ? (
-                  <div key={kind} role="group" aria-labelledby={`${baseId}-${kind}`} className="mb-2 last:mb-0">
-                    <p id={`${baseId}-${kind}`} className="px-3 pt-1 pb-1.5 text-xs font-semibold text-ink-soft">
+                  <div key={kind} role="group" aria-labelledby={`${baseId}-${kind}`}>
+                    <p id={`${baseId}-${kind}`} className="search-group-label">
                       {SEARCH_GROUP_LABEL[kind]}
                     </p>
                     {groups[kind].map((r) => {
@@ -129,17 +194,33 @@ export default function SearchDialog({ open, onClose }: { open: boolean; onClose
                           tabIndex={-1}
                           onMouseMove={() => setActive(i)}
                           onClick={onClose}
-                          className={`block rounded-lg px-3 py-2 ${selected ? "bg-oss-soft" : ""}`}
+                          className="search-option"
                         >
-                          <span className={`flex items-center gap-2 font-semibold ${selected ? "text-oss" : "text-ink"}`}>
-                            {r.eventType && (() => {
-                              const Icon = EVENT_ICON[r.eventType];
-                              return <Icon className="size-[0.9em] shrink-0" aria-hidden />;
-                            })()}
-                            {r.kind === "human" && <PiNewspaper className="size-[0.9em] shrink-0" aria-hidden />}
-                            {r.title}
+                          <Leading r={r} />
+                          <span className="min-w-0 flex-1">
+                            <span className="search-option-title">
+                              {highlightParts(r.title, q).map((p, k) =>
+                                p.hit ? (
+                                  <mark key={k} className="search-hit">
+                                    {p.text}
+                                  </mark>
+                                ) : (
+                                  <span key={k}>{p.text}</span>
+                                ),
+                              )}
+                            </span>
+                            <span className="search-option-sub">{r.subtitle}</span>
                           </span>
-                          <span className="block text-sm text-ink-soft">{r.subtitle}</span>
+                          {r.placement && (
+                            <ResultBadge medal={medalOf(r.placement)} size="sm">
+                              {PLACEMENT_LABEL[r.placement]}
+                            </ResultBadge>
+                          )}
+                          {selected && (
+                            <kbd aria-hidden className="search-enter">
+                              ↵
+                            </kbd>
+                          )}
                         </Link>
                       );
                     })}
@@ -149,9 +230,26 @@ export default function SearchDialog({ open, onClose }: { open: boolean; onClose
             </div>
           )}
         </div>
-        <p className="hidden border-t border-oss/10 px-5 py-2.5 text-xs text-ink-soft md:block">
-          ↑ ↓ để chọn · Enter để mở · Esc để đóng
-        </p>
+        <div className="search-foot">
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1" aria-hidden>
+            <span className="inline-flex items-center gap-1.5">
+              <kbd className="search-key">↑</kbd>
+              <kbd className="search-key">↓</kbd>
+              chọn
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <kbd className="search-key">↵</kbd>
+              mở
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <kbd className="search-key">Esc</kbd>
+              đóng
+            </span>
+          </span>
+          <span aria-live="polite" className="tabular-nums">
+            {q ? `${flat.length} kết quả` : ""}
+          </span>
+        </div>
       </div>
     </dialog>
   );

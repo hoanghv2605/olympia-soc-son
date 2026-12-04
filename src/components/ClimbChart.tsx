@@ -4,13 +4,14 @@ import { CLIMB_STEPS, climbSeries, type ClimbLine } from "../lib/data";
 import { prefersReducedMotion, useInViewOnce, useMediaQuery } from "../lib/hooks";
 import type { Match, Placement } from "../types";
 
-/** Màu / độ dày đường theo danh hiệu Chung kết. */
+/** Màu / độ dày đường theo danh hiệu Chung kết. Màu là biến CSS (`--climb-*` ở index.css, đổi theo chế độ sáng / tối),
+ *  nên trong SVG phải gán qua `style`, không qua thuộc tính `fill` / `stroke`. */
 const LINE_STYLE: Record<Placement, { color: string; width: number }> = {
-  "vo-dich": { color: "#B08600", width: 3 },
-  "a-quan": { color: "#6B7280", width: 2 },
-  "giai-ba": { color: "#A0612F", width: 2 },
+  "vo-dich": { color: "var(--climb-gold)", width: 3 },
+  "a-quan": { color: "var(--climb-silver)", width: 2 },
+  "giai-ba": { color: "var(--climb-bronze)", width: 2 },
 };
-const DEFAULT_STYLE = { color: "#6B7280", width: 2 };
+const DEFAULT_STYLE = { color: "var(--climb-silver)", width: 2 };
 const styleOf = (l: ClimbLine) => (l.placement ? LINE_STYLE[l.placement] : DEFAULT_STYLE);
 
 const DRAW_MS = 900;
@@ -20,6 +21,14 @@ const LABEL_GAP = 21;
 /** Nhãn trục ngang: nhãn dài xuống dòng, không viết tắt. */
 const STEP_LINES: Record<string, string[]> = {
   "Vượt chướng ngại vật": ["Vượt chướng", "ngại vật"],
+};
+/** Dạng hẹp-cao (`tall`): khoảng cách giữa các nhãn trục hẹp nên mọi nhãn tách 2 dòng. */
+const STEP_LINES_TALL: Record<string, string[]> = {
+  "Xuất phát": ["Xuất", "phát"],
+  "Khởi động": ["Khởi", "động"],
+  "Vượt chướng ngại vật": ["Vượt", "chướng ngại vật"],
+  "Tăng tốc": ["Tăng", "tốc"],
+  "Về đích": ["Về", "đích"],
 };
 
 /** Bước lưới 50 hoặc 100, chọn sao cho có 4–6 vạch. */
@@ -58,10 +67,12 @@ export function dodgeLabels(ys: number[], gap: number, top: number, bottom: numb
  * Biểu đồ "Diễn biến điểm số": điểm cộng dồn của 4 thí sinh trận Chung kết sau từng vòng thi.
  * Tự vẽ bằng SVG; đường tự vẽ ra khi cuộn tới (1 lần), tôn trọng giảm chuyển động.
  */
-export default function ClimbChart({ match, compact = false }: { match: Match; compact?: boolean }) {
+export default function ClimbChart({ match, compact = false, tall = false }: { match: Match; compact?: boolean; tall?: boolean }) {
   const comp = useCompetition();
   const lines = climbSeries(match, comp.personName);
-  const narrow = useMediaQuery("(max-width: 639px)");
+  const phone = useMediaQuery("(max-width: 639px)");
+  // tall (v0.27, cạnh ảnh Chung kết ở trang mùa): khung hẹp, không nhãn cuối đường, chú giải dưới biểu đồ như điện thoại
+  const narrow = phone || tall;
   const wrapRef = useRef<HTMLDivElement>(null);
   const inView = useInViewOnce(wrapRef, 0.3);
   const [reduced] = useState(prefersReducedMotion);
@@ -70,9 +81,11 @@ export default function ClimbChart({ match, compact = false }: { match: Match; c
 
   // Kích thước (đơn vị viewBox). Điện thoại dùng khung hẹp hơn để chữ không quá nhỏ, và không có nhãn cuối đường.
   // compact (trang chủ): không tiêu đề/mô tả, khung thấp hơn (~240px), vẫn giữ nhãn cuối đường trên máy tính.
-  const W = narrow ? 400 : compact ? 600 : 760;
-  const H = narrow ? (compact ? 260 : 300) : compact ? 260 : 340;
-  const M = { top: 16, right: narrow ? 16 : compact ? 180 : 200, bottom: 48, left: 44 };
+  const W = phone ? 400 : tall ? 380 : compact ? 600 : 760;
+  const H = phone ? (compact ? 260 : 300) : tall ? 300 : compact ? 260 : 340;
+  // tall: khung bị co theo chiều cao ảnh nên chữ trục lớn hơn để sau khi co vẫn đọc được
+  const axisFont = tall && !phone ? 13 : 12;
+  const M = { top: 16, right: narrow ? 16 : compact ? 180 : 200, bottom: tall && !phone ? 56 : 48, left: 44 };
   const plotW = W - M.left - M.right;
   const plotH = H - M.top - M.bottom;
 
@@ -114,11 +127,12 @@ export default function ClimbChart({ match, compact = false }: { match: Match; c
   const dim = (l: ClimbLine) => (active && active !== l.person ? 0.2 : 1);
 
   return (
-    <div ref={wrapRef} className={compact ? "" : "mt-10"}>
+    <div ref={wrapRef} className={tall ? "flex h-full flex-col" : undefined}>
       {!compact && (
         <>
           <h3 className="h3 text-ink">Diễn biến điểm số</h3>
-          <p className="mt-1 text-sm text-ink-soft">Điểm cộng dồn của 4 thí sinh sau từng vòng thi.</p>
+          {/* tall: bỏ dòng mô tả để dành chỗ cho biểu đồ (ô cao đúng bằng ảnh) */}
+          {!tall && <p className="mt-1 text-sm text-ink-soft">Điểm cộng dồn của 4 thí sinh sau từng vòng thi.</p>}
         </>
       )}
 
@@ -126,14 +140,14 @@ export default function ClimbChart({ match, compact = false }: { match: Match; c
         viewBox={`0 0 ${W} ${H}`}
         role="img"
         aria-label={`Biểu đồ điểm cộng dồn trận Chung kết ${comp.seasonLabel(match)}: ${summary}.`}
-        className={`climb-chart w-full overflow-visible ${compact ? "max-h-[260px]" : "mt-4 max-w-3xl"}`}
+        className={`climb-chart w-full overflow-visible ${compact ? "max-h-[260px]" : "mt-4"} ${tall ? "min-h-0 flex-1" : ""}`}
         onMouseLeave={() => setActive(null)}
       >
         {/* Lưới ngang + nhãn trục dọc */}
         {ticks.map((t) => (
           <g key={t}>
-            <line x1={M.left} x2={M.left + plotW} y1={y(t)} y2={y(t)} stroke="#1f1b2e" strokeOpacity={t === 0 ? 0.25 : 0.08} />
-            <text x={M.left - 8} y={y(t)} dy="0.32em" textAnchor="end" fontSize={12} fill="#5a5670" className="tabular-nums">
+            <line x1={M.left} x2={M.left + plotW} y1={y(t)} y2={y(t)} className="stroke-ink" strokeOpacity={t === 0 ? 0.25 : 0.08} />
+            <text x={M.left - 8} y={y(t)} dy="0.32em" textAnchor="end" fontSize={axisFont} className="fill-ink-muted tabular-nums">
               {t}
             </text>
           </g>
@@ -146,11 +160,11 @@ export default function ClimbChart({ match, compact = false }: { match: Match; c
             aria-label={s}
             x={x(i)}
             y={M.top + plotH + 20}
-            fontSize={narrow ? 11 : 12}
-            fill="#5a5670"
+            fontSize={tall && !phone ? axisFont : narrow ? 11 : 12}
+            className="fill-ink-muted"
             textAnchor={i === 0 ? "start" : i === CLIMB_STEPS.length - 1 ? "end" : "middle"}
           >
-            {(STEP_LINES[s] ?? [s]).map((part, k, all) => (
+            {((tall && !phone ? STEP_LINES_TALL[s] : STEP_LINES[s]) ?? [s]).map((part, k, all) => (
               // khoảng trắng cuối dòng (không hiện ra) để trình đọc màn hình không ghép "chướng" + "ngại"
               <tspan key={k} x={x(i)} dy={k === 0 ? 0 : "1.2em"}>
                 {k < all.length - 1 ? `${part} ` : part}
@@ -168,7 +182,6 @@ export default function ClimbChart({ match, compact = false }: { match: Match; c
               <path
                 d={d}
                 fill="none"
-                stroke={st.color}
                 strokeWidth={active === l.person ? st.width + 1 : st.width}
                 strokeLinejoin="round"
                 strokeLinecap="round"
@@ -176,7 +189,7 @@ export default function ClimbChart({ match, compact = false }: { match: Match; c
                 strokeDasharray={1}
                 strokeDashoffset={drawn ? 0 : 1}
                 className="climb-line"
-                style={{ transitionDuration: `${DRAW_MS}ms` }}
+                style={{ stroke: st.color, transitionDuration: `${DRAW_MS}ms` }}
               />
               {/* vùng bắt chuột rộng hơn nét vẽ */}
               <path
@@ -190,9 +203,9 @@ export default function ClimbChart({ match, compact = false }: { match: Match; c
               {l.points.map((v, i) =>
                 v === null ? null : (
                   <g key={i} className="climb-fade" style={{ opacity: drawn ? 1 : 0, transitionDelay: drawn && !reduced ? `${DRAW_MS}ms` : "0ms" }}>
-                    <circle cx={x(i)} cy={y(v)} r={st.width + 1.5} fill="#fff" stroke={st.color} strokeWidth={st.width} />
+                    <circle cx={x(i)} cy={y(v)} r={st.width + 1.5} className="fill-surface" style={{ stroke: st.color }} strokeWidth={st.width} />
                     {active === l.person && (
-                      <text x={x(i)} y={y(v) - 10} textAnchor="middle" fontSize={12} fontWeight={700} fill={st.color} className="tabular-nums">
+                      <text x={x(i)} y={y(v) - 10} textAnchor="middle" fontSize={axisFont} fontWeight={700} style={{ fill: st.color }} className="tabular-nums">
                         {v}
                       </text>
                     )}
@@ -214,9 +227,9 @@ export default function ClimbChart({ match, compact = false }: { match: Match; c
                 y={labelYs[i]}
                 dy="0.32em"
                 fontSize={13}
-                fill={st.color}
                 className="climb-fade cursor-default"
                 style={{
+                  fill: st.color,
                   opacity: drawn ? dim(l) : 0,
                   transitionDelay: drawn && !reduced && !active ? `${DRAW_MS}ms` : "0ms",
                 }}
@@ -230,7 +243,7 @@ export default function ClimbChart({ match, compact = false }: { match: Match; c
 
       {/* Điện thoại: chú giải dưới biểu đồ thay cho nhãn cuối đường; chạm để làm nổi đường */}
       {narrow && (
-        <ul className="mt-3 grid gap-1.5 text-sm">
+        <ul className={`mt-3 grid text-sm ${tall && !phone ? "gap-0.5" : "gap-1.5"}`}>
           {[...lines]
             .sort((a, b) => (b.total ?? -Infinity) - (a.total ?? -Infinity))
             .map((l) => {
@@ -242,10 +255,10 @@ export default function ClimbChart({ match, compact = false }: { match: Match; c
                     type="button"
                     aria-pressed={pressed}
                     onClick={() => setActive(pressed ? null : l.person)}
-                    className={`flex min-h-10 w-full items-center gap-3 rounded-lg px-2 text-left ${pressed ? "bg-white/80" : ""}`}
+                    className={`flex w-full items-center gap-3 rounded-lg px-2 text-left ${tall && !phone ? "min-h-7" : "min-h-10"} ${pressed ? "bg-surface/80" : ""}`}
                   >
                     <span aria-hidden className="h-[3px] w-6 shrink-0 rounded-full" style={{ backgroundColor: st.color }} />
-                    <span className="flex-1 font-semibold text-ink">{l.name}</span>
+                    <span className="flex-1 leading-tight font-semibold text-ink">{l.name}</span>
                     <span className="font-bold tabular-nums" style={{ color: st.color }}>
                       {l.total ?? "–"}
                     </span>
