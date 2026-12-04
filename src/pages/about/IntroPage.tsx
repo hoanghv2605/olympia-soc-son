@@ -52,11 +52,8 @@ export default function IntroPage() {
       {/* ===== Giới thiệu ===== */}
       <section aria-label="Giới thiệu" className="about-intro">
         <div className="about-brand">
-          <Logo className="w-[168px]" />
-          {/* Chữ đi kèm logo (giữ in hoa như wordmark), không phải tiêu đề trang */}
-          <p className="pt-[0.12em] text-xl leading-[1.4] font-bold tracking-[0.16em] uppercase">
-            <span className="bg-gradient-to-r from-cube-blue via-[#a07cf0] to-cube-pink bg-clip-text text-transparent">{site.name}</span>
-          </p>
+          {/* Ảnh logo đã có chữ "OLYMPIA SÓC SƠN" nên không viết lại tên; tên đọc qua `alt` */}
+          <Logo className="w-[168px]" alt={site.name} />
           {/* Chỉ xuống dòng sau dấu phẩy: mỗi dòng không ngắt; cỡ chữ 25px, khung hẹp (điện thoại) thì nhỏ lại theo bề ngang thẻ */}
           <p className="about-slogan font-bold">
             {sloganLines(site.slogan).map((line) => (
