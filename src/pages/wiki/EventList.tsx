@@ -15,7 +15,7 @@ export default function EventList() {
         title="Sự kiện khác"
         titleSize="lg"
         wideDescription
-        description="Các sự kiện Olympia Sóc Sơn tổ chức, phối hợp tổ chức hoặc tham gia ngoài các mùa thi."
+        description="Các sự kiện Olympia Sóc Sơn tổ chức, phối hợp tổ chức, tham gia, hoặc có thí sinh OSS tham dự."
       />
       <section className="mx-auto max-w-6xl px-5 pb-12 md:pb-16">
         <ul className="event-grid">

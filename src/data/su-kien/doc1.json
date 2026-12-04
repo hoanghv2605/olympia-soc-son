@@ -1,0 +1,162 @@
+{
+  "id": "doc1",
+  "qualifyingDate": "2022-10-02",
+  "qualifying": [
+    {
+      "rank": 1,
+      "name": "Trần Tùng Dương",
+      "class": "11A2",
+      "school": "da-phuc",
+      "score": 55.0
+    },
+    {
+      "rank": 2,
+      "name": "Đỗ Thị Quỳnh Hương",
+      "class": "10A5",
+      "school": "da-phuc",
+      "score": 55.0,
+      "ossPerson": "do-thi-quynh-huong"
+    },
+    {
+      "rank": 3,
+      "name": "Bùi Đình Phong",
+      "class": "11A3",
+      "school": "da-phuc",
+      "score": 54.0,
+      "ossPerson": "bui-dinh-phong"
+    },
+    {
+      "rank": 4,
+      "name": "Dương Việt Bách",
+      "class": "10A2",
+      "school": "da-phuc",
+      "score": 53.0
+    },
+    {
+      "rank": 5,
+      "name": "Bùi Thế Trung",
+      "class": "11A2",
+      "school": "da-phuc",
+      "score": 52.0
+    },
+    {
+      "rank": 6,
+      "name": "Lê Thị Thu Ba",
+      "class": "11D1",
+      "school": "da-phuc",
+      "score": 52.0
+    },
+    {
+      "rank": 7,
+      "name": "Đồng Minh Dương",
+      "class": "11A2",
+      "school": "da-phuc",
+      "score": 50.0,
+      "ossPerson": "dong-minh-duong"
+    },
+    {
+      "rank": 8,
+      "name": "Nguyễn Hoàng Duy",
+      "class": "11A1",
+      "school": "da-phuc",
+      "score": 50.0
+    }
+  ],
+  "semifinals": [
+    {
+      "no": 1,
+      "date": "2022-10-09",
+      "results": [
+        {
+          "name": "Bùi Đình Phong",
+          "class": "11A3",
+          "school": "da-phuc",
+          "result": "giai-nhi",
+          "ossPerson": "bui-dinh-phong"
+        },
+        {
+          "name": "Trần Tùng Dương",
+          "class": "11A2",
+          "school": "da-phuc",
+          "result": "giai-nhat"
+        },
+        {
+          "name": "Nguyễn Hoàng Duy",
+          "class": "11A1",
+          "school": "da-phuc",
+          "result": "giai-ba"
+        },
+        {
+          "name": "Lê Thị Thu Ba",
+          "class": "11D1",
+          "school": "da-phuc",
+          "result": "giai-ba"
+        }
+      ]
+    },
+    {
+      "no": 2,
+      "date": "2022-10-09",
+      "results": [
+        {
+          "name": "Đồng Minh Dương",
+          "class": "11A2",
+          "school": "da-phuc",
+          "result": "giai-nhat",
+          "ossPerson": "dong-minh-duong"
+        },
+        {
+          "name": "Đỗ Thị Quỳnh Hương",
+          "class": "10A5",
+          "school": "da-phuc",
+          "result": "giai-nhi",
+          "ossPerson": "do-thi-quynh-huong"
+        },
+        {
+          "name": "Dương Việt Bách",
+          "class": "10A2",
+          "school": "da-phuc",
+          "result": "giai-ba"
+        },
+        {
+          "name": "Bùi Thế Trung",
+          "class": "11A2",
+          "school": "da-phuc",
+          "result": "giai-ba"
+        }
+      ]
+    }
+  ],
+  "final": {
+    "date": "2022-10-16",
+    "results": [
+      {
+        "name": "Đỗ Thị Quỳnh Hương",
+        "class": "10A5",
+        "school": "da-phuc",
+        "result": "a-quan",
+        "ossPerson": "do-thi-quynh-huong"
+      },
+      {
+        "name": "Đồng Minh Dương",
+        "class": "11A2",
+        "school": "da-phuc",
+        "result": "quan-quan",
+        "ossPerson": "dong-minh-duong"
+      },
+      {
+        "name": "Bùi Đình Phong",
+        "class": "11A3",
+        "school": "da-phuc",
+        "result": "quy-quan",
+        "ossPerson": "bui-dinh-phong"
+      },
+      {
+        "name": "Trần Tùng Dương",
+        "class": "11A2",
+        "school": "da-phuc",
+        "result": "quy-quan"
+      }
+    ]
+  }
+}

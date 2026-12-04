@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
+import { CoverPlaceholder } from "./EventCover";
 import MatchCard from "./MatchCard";
 import { SEMI_TONE } from "./MatchTable";
 import PersonLink from "./PersonLink";
 import PersonPhoto from "./PersonPhoto";
+import Placeholder from "./Placeholder";
 import ScrollTable from "./ScrollTable";
 import SectionHead from "./SectionHead";
 import { EVENT_RESULT_LABEL, eventParticipantPhoto, eventResultMedal, getPerson, schoolName } from "../lib/data";
@@ -11,6 +13,28 @@ import { MEDAL_SWATCH } from "../lib/medal";
 import type { DocData, DocResult, SiteEvent } from "../types";
 
 const dayLabel = (date?: string | null) => (date ? `Ngày ${formatDate(date)}` : undefined);
+const SOON = "Sắp diễn ra";
+
+/** 4 hàng giữ chỗ của trận chưa diễn ra (mùa đang diễn ra): ảnh tròn giữ chỗ, "Chưa xác định", không kết quả. */
+function PendingRows({ seed }: { seed: string }) {
+  return (
+    <>
+      {[1, 2, 3, 4].map((pos) => (
+        <tr key={pos}>
+          <td className="sticky-start">
+            <div className="flex items-center gap-2.5">
+              <span className="relative block size-9 shrink-0 overflow-hidden rounded-full">
+                <Placeholder seed={`${seed}-${pos}`} name="" />
+              </span>
+              <span className="whitespace-nowrap text-ink-muted">Chưa xác định</span>
+            </div>
+          </td>
+          <td className="sticky-end" />
+        </tr>
+      ))}
+    </>
+  );
+}
 
 /** Tên thí sinh: link hồ sơ nếu có `ossPerson` và người đó có hồ sơ OSSPEDIA, còn lại chữ thường. */
 function DocName({ p, className = "" }: { p: { name: string; ossPerson?: string }; className?: string }) {
@@ -100,24 +124,36 @@ export function docNavItems(doc: DocData) {
     { id: "tong-quan", label: "Tổng quan" },
     ...(doc.qualifying.length ? [{ id: "vong-loai", label: "Vòng loại" }] : []),
     ...(doc.semifinals.length ? [{ id: "ban-ket", label: "Bán kết" }] : []),
-    ...(doc.final.results.length ? [{ id: "chung-ket", label: "Chung kết" }] : []),
+    ...(doc.final ? [{ id: "chung-ket", label: "Chung kết" }] : []),
   ];
 }
 
 /**
- * Các phần thi của sự kiện dạng mùa thi (DOC3, DOC4) như trang mùa OSS (v0.26): Vòng loại (bảng thường, điểm kiểu 62,5),
+ * Các phần thi của sự kiện dạng mùa thi (DOC1–DOC5) như trang mùa OSS (v0.26): Vòng loại (bảng thường, điểm kiểu 62,5),
  * Vòng Bán kết (mỗi trận một `MatchCard`, chỉ cột Kết quả, người vào Chung kết tô theo `SEMI_TONE`),
  * Trận Chung kết (bảng huy chương, ảnh trao giải bên cạnh). Không có điểm Bán kết / Chung kết nên không có biểu đồ.
+ * Mùa đang diễn ra: trận có mặt mà `results: []` thành ô tạm (4 hàng "Chưa xác định", ô ảnh giữ chỗ, ngày hoặc "Sắp diễn ra");
+ * điền kết quả vào file dữ liệu là bảng thật tự thay vào. `semifinals: []` / không có `final` thì ẩn mục.
  */
 export default function DocSections({ event, doc, award }: { event: SiteEvent; doc: DocData; award?: { src: string; caption: string } }) {
   // Người vào Chung kết: người Nhất mỗi trận + người Nhì cao nhất (xác định bằng việc có tên trong Chung kết)
-  const finalists = new Set(doc.final.results.map((r) => r.name));
+  const final = doc.final;
+  const finalPending = !!final && final.results.length === 0;
+  const finalists = new Set((final?.results ?? []).map((r) => r.name));
+  const photoPlaceholder = <CoverPlaceholder type={event.type} index={event.stt} />;
   const semiTone = (r: DocResult) => {
     if (!finalists.has(r.name)) return undefined;
     return r.result === "giai-nhat" ? SEMI_TONE.winner : SEMI_TONE.bestSecond;
   };
   const semiDates = new Set(doc.semifinals.map((m) => m.date ?? ""));
   const semiSameDay = semiDates.size === 1 && !semiDates.has("");
+  const semiHasReal = doc.semifinals.some((m) => m.results.length > 0);
+  // Chưa trận nào có ngày mà có trận chưa diễn ra: ghi "Sắp diễn ra" ở tiêu đề mục
+  const semiHeadDate = semiSameDay
+    ? dayLabel(doc.semifinals[0].date)
+    : doc.semifinals.every((m) => !m.date) && doc.semifinals.some((m) => m.results.length === 0)
+      ? SOON
+      : undefined;
 
   const resultHead: ReactNode = (
     <tr>
@@ -181,48 +217,63 @@ export default function DocSections({ event, doc, award }: { event: SiteEvent; d
         <section id="ban-ket" className="section-anchor">
           <SectionHead
             title="Vòng Bán kết"
-            legend={{ label: "Chú thích bảng Bán kết", body: <SemiLegend /> }}
-            date={semiSameDay ? dayLabel(doc.semifinals[0].date) : undefined}
+            legend={semiHasReal ? { label: "Chú thích bảng Bán kết", body: <SemiLegend /> } : undefined}
+            date={semiHeadDate}
           />
           <div className="mt-5 space-y-5">
-            {doc.semifinals.map((m) => (
-              <MatchCard key={m.no} id={`ban-ket-${m.no}`} title={`Bán kết ${m.no}`} date={semiSameDay ? undefined : dayLabel(m.date)}>
-                <ScrollTable>
-                  <table className="card-table">
-                    <thead>{resultHead}</thead>
-                    <tbody>
-                      {m.results.map((r) => {
-                        const tone = semiTone(r);
-                        const onDark = tone?.tone === "winner";
-                        return (
-                          <tr key={r.name} data-tone={tone?.tone}>
-                            <td className="sticky-start">
-                              <PersonCell event={event} p={r} ring={onDark ? "on-oss" : undefined} onDark={onDark} />
-                              {tone && <span className="sr-only">. {tone.label}</span>}
-                            </td>
-                            <td className="sticky-end text-right font-semibold whitespace-nowrap">{EVENT_RESULT_LABEL[r.result]}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </ScrollTable>
-              </MatchCard>
-            ))}
+            {doc.semifinals.map((m) => {
+              const pending = m.results.length === 0;
+              return (
+                <MatchCard
+                  key={m.no}
+                  id={`ban-ket-${m.no}`}
+                  title={`Bán kết ${m.no}`}
+                  date={semiHeadDate ? undefined : (dayLabel(m.date) ?? (pending ? SOON : undefined))}
+                  photoPlaceholder={pending ? photoPlaceholder : undefined}
+                >
+                  <ScrollTable>
+                    <table className="card-table">
+                      <thead>{resultHead}</thead>
+                      <tbody>
+                        {pending && <PendingRows seed={`${event.id}-bk${m.no}`} />}
+                        {m.results.map((r) => {
+                          const tone = semiTone(r);
+                          const onDark = tone?.tone === "winner";
+                          return (
+                            <tr key={r.name} data-tone={tone?.tone}>
+                              <td className="sticky-start">
+                                <PersonCell event={event} p={r} ring={onDark ? "on-oss" : undefined} onDark={onDark} />
+                                {tone && <span className="sr-only">. {tone.label}</span>}
+                              </td>
+                              <td className="sticky-end text-right font-semibold whitespace-nowrap">{EVENT_RESULT_LABEL[r.result]}</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </ScrollTable>
+                </MatchCard>
+              );
+            })}
           </div>
         </section>
       )}
 
-      {doc.final.results.length > 0 && (
+      {final && (
         <section id="chung-ket" className="section-anchor">
-          <SectionHead title="Trận Chung kết" legend={{ label: "Chú thích bảng Chung kết", body: <FinalLegend /> }} date={dayLabel(doc.final.date)} />
+          <SectionHead
+            title="Trận Chung kết"
+            legend={finalPending ? undefined : { label: "Chú thích bảng Chung kết", body: <FinalLegend /> }}
+            date={dayLabel(final.date) ?? (finalPending ? SOON : undefined)}
+          />
           <div className="mt-5">
-            <MatchCard photo={award} layout="award">
+            <MatchCard photo={award} photoPlaceholder={finalPending ? photoPlaceholder : undefined} layout="award">
               <ScrollTable className="flex flex-col [&>div]:flex-1">
-                <table className="card-table is-medal h-full">
+                <table className={`card-table h-full ${finalPending ? "" : "is-medal"}`}>
                   <thead>{resultHead}</thead>
                   <tbody>
-                    {doc.final.results.map((r) => {
+                    {finalPending && <PendingRows seed={`${event.id}-ck`} />}
+                    {final.results.map((r) => {
                       const medal = eventResultMedal(r.result) ?? undefined;
                       return (
                         <tr key={r.name} className={medal ? "medal-row on-light" : undefined} data-medal={medal} data-tone={medal ? "medal" : undefined}>

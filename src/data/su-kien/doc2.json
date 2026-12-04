@@ -1,0 +1,218 @@
+{
+  "id": "doc2",
+  "qualifyingDate": "2023-10-08",
+  "qualifying": [
+    {
+      "rank": 1,
+      "name": "Đỗ Thị Quỳnh Hương",
+      "class": "11A1",
+      "school": "da-phuc",
+      "score": 64.0,
+      "ossPerson": "do-thi-quynh-huong"
+    },
+    {
+      "rank": 2,
+      "name": "Dương Việt Bách",
+      "class": "11A2",
+      "school": "da-phuc",
+      "score": 54.0
+    },
+    {
+      "rank": 3,
+      "name": "Nguyễn Xuân Mai",
+      "class": "11D1",
+      "school": "da-phuc",
+      "score": 47.0
+    },
+    {
+      "rank": 4,
+      "name": "Nguyễn Xuân Toàn",
+      "class": "11A5",
+      "school": "da-phuc",
+      "score": 47.0
+    },
+    {
+      "rank": 5,
+      "name": "Ngô Quỳnh Anh",
+      "class": "11A1",
+      "school": "da-phuc",
+      "score": 46.0
+    },
+    {
+      "rank": 6,
+      "name": "Đỗ Thị Quỳnh Ngân",
+      "class": "10A5",
+      "school": "da-phuc",
+      "score": 45.0,
+      "ossPerson": "do-thi-quynh-ngan"
+    },
+    {
+      "rank": 7,
+      "name": "Trần Minh Dĩnh",
+      "class": "10A1",
+      "school": "da-phuc",
+      "score": 43.0,
+      "ossPerson": "tran-minh-dinh"
+    },
+    {
+      "rank": 8,
+      "name": "Nguyễn Thùy Dương",
+      "class": "11D1",
+      "school": "da-phuc",
+      "score": 42.0
+    },
+    {
+      "rank": 9,
+      "name": "Đồng Công Vinh",
+      "class": "11A5",
+      "school": "da-phuc",
+      "score": 41.0
+    },
+    {
+      "rank": 10,
+      "name": "Lê Quốc Bình",
+      "class": "11A1",
+      "school": "da-phuc",
+      "score": 37.0
+    },
+    {
+      "rank": 11,
+      "name": "Nguyễn Tiến Đạt",
+      "class": "11A5",
+      "school": "da-phuc",
+      "score": 35.0
+    },
+    {
+      "rank": 12,
+      "name": "Trần Thị Ngọc Linh",
+      "class": "11A1",
+      "school": "da-phuc",
+      "score": 35.0
+    }
+  ],
+  "semifinals": [
+    {
+      "no": 1,
+      "date": "2023-10-15",
+      "results": [
+        {
+          "name": "Đỗ Thị Quỳnh Ngân",
+          "class": "10A5",
+          "school": "da-phuc",
+          "result": "giai-ba",
+          "ossPerson": "do-thi-quynh-ngan"
+        },
+        {
+          "name": "Dương Việt Bách",
+          "class": "11A2",
+          "school": "da-phuc",
+          "result": "giai-nhat"
+        },
+        {
+          "name": "Trần Minh Dĩnh",
+          "class": "10A1",
+          "school": "da-phuc",
+          "result": "giai-ba",
+          "ossPerson": "tran-minh-dinh"
+        },
+        {
+          "name": "Lê Quốc Bình",
+          "class": "11A1",
+          "school": "da-phuc",
+          "result": "giai-nhi"
+        }
+      ]
+    },
+    {
+      "no": 2,
+      "date": "2023-10-15",
+      "results": [
+        {
+          "name": "Nguyễn Tiến Đạt",
+          "class": "11A5",
+          "school": "da-phuc",
+          "result": "giai-nhi"
+        },
+        {
+          "name": "Đỗ Thị Quỳnh Hương",
+          "class": "11A1",
+          "school": "da-phuc",
+          "result": "giai-nhat",
+          "ossPerson": "do-thi-quynh-huong"
+        },
+        {
+          "name": "Nguyễn Thùy Dương",
+          "class": "11D1",
+          "school": "da-phuc",
+          "result": "giai-ba"
+        },
+        {
+          "name": "Nguyễn Xuân Toàn",
+          "class": "11A5",
+          "school": "da-phuc",
+          "result": "giai-ba"
+        }
+      ]
+    },
+    {
+      "no": 3,
+      "date": "2023-10-15",
+      "results": [
+        {
+          "name": "Nguyễn Xuân Mai",
+          "class": "11D1",
+          "school": "da-phuc",
+          "result": "giai-ba"
+        },
+        {
+          "name": "Ngô Quỳnh Anh",
+          "class": "11A1",
+          "school": "da-phuc",
+          "result": "giai-nhi"
+        },
+        {
+          "name": "Trần Thị Ngọc Linh",
+          "class": "11A1",
+          "school": "da-phuc",
+          "result": "giai-ba"
+        },
+        {
+          "name": "Đồng Công Vinh",
+          "class": "11A5",
+          "school": "da-phuc",
+          "result": "giai-nhat"
+        }
+      ]
+    }
+  ],
+  "final": {
+    "date": "2023-11-12",
+    "results": [
+      {
+        "name": "Ngô Quỳnh Anh",
+        "class": "11A1",
+        "school": "da-phuc",
+        "result": "quy-quan"
+      },
+      {
+        "name": "Dương Việt Bách",
+        "class": "11A2",
+        "school": "da-phuc",
+        "result": "a-quan"
+      },
+      {
+        "name": "Đồng Công Vinh",
+        "class": "11A5",
+        "school": "da-phuc",
+        "result": "quy-quan"
+      },
+      {
+        "name": "Đỗ Thị Quỳnh Hương",
+        "class": "11A1",
+        "school": "da-phuc",
+        "result": "quan-quan",
+        "ossPerson": "do-thi-quynh-huong"
+      }
+    ]
+  }
+}

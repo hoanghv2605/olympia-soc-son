@@ -1,7 +1,30 @@
 [
   {
-    "id": "gapnhau2023",
+    "id": "doc1",
     "stt": 1,
+    "name": "DAPHUC Olympia Championship 1",
+    "aka": "DOC1",
+    "type": "cuoc-thi",
+    "year": 2022,
+    "date": "2022-10-02",
+    "endDate": "2022-10-16",
+    "schoolYear": "2022-2023",
+    "scope": null,
+    "organizer": "THPT Đa Phúc, Da Phuc Olympian Spirit",
+    "role": null,
+    "intro": "**DAPHUC Olympia Championship mùa 1**, thường được gọi tắt là **DOC1**, là mùa giải đầu tiên của cuộc thi DAPHUC Olympia Championship, cuộc thi kiến thức dành cho học sinh Trung học Phổ thông do trường THPT Đa Phúc phối hợp với Da Phuc Olympian Spirit tổ chức. Cuộc thi bắt đầu từ vòng loại ngày 02/10/2022 và trận Chung kết diễn ra ngày 16/10/2022 tại Trường THPT Đa Phúc.\n\nĐối tượng tham gia là học sinh trường THPT Đa Phúc năm học 2022 - 2023. Ở mùa đầu tiên, 8 thí sinh có kết quả cao nhất vòng loại được chia vào 2 trận Bán kết; người giành giải Nhất và giải Nhì mỗi trận vào Chung kết.\n\nQuán quân của DOC1 là Đồng Minh Dương, học sinh lớp 11A2 trường THPT Đa Phúc. Á quân là Đỗ Thị Quỳnh Hương (lớp 10A5, THPT Đa Phúc). Quý quân là Bùi Đình Phong (lớp 11A3, THPT Đa Phúc) và Trần Tùng Dương (lớp 11A2, THPT Đa Phúc).",
+    "format": "mua-thi",
+    "dataFile": "su-kien/doc1.json",
+    "photoKey": "doc1",
+    "photoLabel": "DOC1",
+    "awardPhoto": {
+      "src": "tran-dau/doc1-ck.jpg",
+      "caption": "Trao giải Quán quân DOC1"
+    }
+  },
+  {
+    "id": "gapnhau2023",
+    "stt": 2,
     "name": "Gặp nhau đầu năm 2023 – The Rassembler",
     "aka": "GNDN 2023",
     "type": "giao-luu",
@@ -85,7 +108,7 @@
   },
   {
     "id": "rcv2023",
-    "stt": 2,
+    "stt": 3,
     "name": "Rung chuông vàng 2023",
     "aka": "RCV 2023",
     "type": "rung-chuong-vang",
@@ -145,7 +168,7 @@
   },
   {
     "id": "truyenlua2023",
-    "stt": 3,
+    "stt": 4,
     "name": "Truyền lửa Olympia 2023",
     "type": "toa-dam",
     "year": 2023,
@@ -205,8 +228,31 @@
     ]
   },
   {
+    "id": "doc2",
+    "stt": 5,
+    "name": "DAPHUC Olympia Championship 2",
+    "aka": "DOC2",
+    "type": "cuoc-thi",
+    "year": 2023,
+    "date": "2023-10-08",
+    "endDate": "2023-11-12",
+    "schoolYear": "2023-2024",
+    "scope": null,
+    "organizer": "THPT Đa Phúc, Da Phuc Olympian Spirit",
+    "role": null,
+    "intro": "**DAPHUC Olympia Championship mùa 2**, thường được gọi tắt là **DOC2**, là mùa giải thứ hai của cuộc thi DAPHUC Olympia Championship, cuộc thi kiến thức dành cho học sinh Trung học Phổ thông do trường THPT Đa Phúc phối hợp với Da Phuc Olympian Spirit tổ chức. Cuộc thi bắt đầu từ vòng loại ngày 08/10/2023 và trận Chung kết diễn ra ngày 12/11/2023 tại Trường THPT Đa Phúc.\n\nĐối tượng tham gia là học sinh trường THPT Đa Phúc năm học 2023 - 2024.\n\nQuán quân của DOC2 là Đỗ Thị Quỳnh Hương, học sinh lớp 11A1 trường THPT Đa Phúc. Á quân là Dương Việt Bách (lớp 11A2, THPT Đa Phúc). Quý quân là Ngô Quỳnh Anh (lớp 11A1, THPT Đa Phúc) và Đồng Công Vinh (lớp 11A5, THPT Đa Phúc).",
+    "format": "mua-thi",
+    "dataFile": "su-kien/doc2.json",
+    "photoKey": "doc2",
+    "photoLabel": "DOC2",
+    "awardPhoto": {
+      "src": "tran-dau/doc2-ck.jpg",
+      "caption": "Trao giải Quán quân DOC2"
+    }
+  },
+  {
     "id": "gapnhau2024",
-    "stt": 4,
+    "stt": 6,
     "name": "Gặp nhau đầu năm 2024",
     "aka": "GNDN 2024",
     "type": "giao-luu",
@@ -325,7 +371,7 @@
   },
   {
     "id": "rcv2024",
-    "stt": 5,
+    "stt": 7,
     "name": "Rung chuông vàng 2024",
     "aka": "RCV 2024",
     "type": "rung-chuong-vang",
@@ -391,7 +437,7 @@
   },
   {
     "id": "allstars2024",
-    "stt": 6,
+    "stt": 8,
     "name": "AllStars 2024",
     "type": "dac-biet",
     "year": 2024,
@@ -445,7 +491,7 @@
   },
   {
     "id": "doc3",
-    "stt": 7,
+    "stt": 9,
     "name": "DAPHUC Olympia Championship 3",
     "aka": "DOC3",
     "type": "cuoc-thi",
@@ -468,7 +514,7 @@
   },
   {
     "id": "gapnhau2025",
-    "stt": 8,
+    "stt": 10,
     "name": "Gặp nhau đầu năm 2025: TÂN NIÊN",
     "aka": "GNDN 2025",
     "type": "giao-luu",
@@ -577,7 +623,7 @@
   },
   {
     "id": "doc4",
-    "stt": 9,
+    "stt": 11,
     "name": "DAPHUC Olympia Championship 4",
     "aka": "DOC4",
     "type": "cuoc-thi",
@@ -600,7 +646,7 @@
   },
   {
     "id": "gapnhau2026",
-    "stt": 10,
+    "stt": 12,
     "name": "Gặp nhau đầu năm 2026",
     "aka": "GNDN 2026",
     "type": "giao-luu",
@@ -714,5 +760,28 @@
         ]
       }
     ]
+  },
+  {
+    "id": "doc5",
+    "stt": 13,
+    "name": "DAPHUC Olympia Championship 5",
+    "aka": "DOC5",
+    "type": "cuoc-thi",
+    "year": 2026,
+    "date": "2026-11-29",
+    "endDate": "2026-12-13",
+    "schoolYear": "2026-2027",
+    "scope": null,
+    "organizer": "THPT Đa Phúc, Da Phuc Olympian Spirit",
+    "role": "tham-gia",
+    "intro": "**DAPHUC Olympia Championship mùa 5**, thường được gọi tắt là **DOC5**, là mùa giải thứ năm của cuộc thi DAPHUC Olympia Championship, cuộc thi kiến thức dành cho học sinh Trung học Phổ thông do trường THPT Đa Phúc phối hợp với Da Phuc Olympian Spirit tổ chức. Cuộc thi bắt đầu từ vòng loại ngày 29/11/2026 tại Trường THPT Đa Phúc; vòng Bán kết diễn ra ngày 06/12/2026 và trận Chung kết dự kiến diễn ra ngày 13/12/2026.\n\nĐối tượng tham gia là toàn bộ học sinh khối 10 và 11 đang theo học tại trường THPT Đa Phúc và học sinh khối 10 đang theo học tại các trường THPT công lập trên địa bàn huyện Sóc Sơn cũ năm học 2026 - 2027.\n\nDOC5 đang diễn ra. Vòng loại đã chọn ra 12 thí sinh vào vòng Bán kết; kết quả Bán kết và Chung kết sẽ được cập nhật sau khi các trận đấu kết thúc.",
+    "format": "mua-thi",
+    "dataFile": "su-kien/doc5.json",
+    "photoKey": "doc5",
+    "photoLabel": "DOC5",
+    "awardPhoto": {
+      "src": "tran-dau/doc5-ck.jpg",
+      "caption": "Trao giải Quán quân DOC5"
+    }
   }
 ]

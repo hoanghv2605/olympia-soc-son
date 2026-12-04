@@ -325,7 +325,7 @@ export interface SiteEvent {
   dataFile?: string; // dạng "mua-thi": file dữ liệu trong src/data (vd "su-kien/doc3.json")
 }
 
-// ===== Sự kiện dạng mùa thi (src/data/su-kien/doc3.json, doc4.json): tách riêng khỏi thống kê OSS =====
+// ===== Sự kiện dạng mùa thi (src/data/su-kien/doc1.json … doc5.json): tách riêng khỏi thống kê OSS =====
 
 export interface DocQualifying {
   rank: number;
@@ -348,8 +348,10 @@ export interface DocData {
   id: string;
   qualifyingDate?: string; // ngày Vòng loại
   qualifying: DocQualifying[];
-  semifinals: { no: number; date?: string; results: DocResult[] }[]; // results theo vị trí đứng
-  final: { date?: string; results: DocResult[] };
+  // results theo vị trí đứng. Trận có mặt mà `results: []` = chưa thi (ô tạm); `semifinals: []` = ẩn mục Bán kết
+  semifinals: { no: number; date?: string; results: DocResult[] }[];
+  // `results: []` = chưa thi (ô tạm); không có `final` = ẩn mục Chung kết
+  final?: { date?: string; results: DocResult[] };
 }
 
 /**

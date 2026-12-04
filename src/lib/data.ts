@@ -279,7 +279,7 @@ export function resultLabel(match: Match | undefined, entry: { rank: number; pla
 /** Sự kiện xếp theo `stt` tăng dần (= theo ngày; thứ tự hiển thị ở mọi nơi). */
 export const events = (eventsJson as SiteEvent[]).slice().sort((a, b) => a.stt - b.stt);
 
-// Dữ liệu sự kiện dạng mùa thi (DOC3, DOC4…): src/data/su-kien/*.json, tách khỏi mọi thống kê OSS
+// Dữ liệu sự kiện dạng mùa thi (DOC1–DOC5…): src/data/su-kien/*.json, tách khỏi mọi thống kê OSS
 const docModules = import.meta.glob("../data/su-kien/*.json", { eager: true, import: "default" }) as Record<string, DocData>;
 /** Dữ liệu thi đấu của sự kiện dạng "mua-thi" (theo `dataFile`); undefined nếu không có. */
 export function getDoc(event: SiteEvent | undefined): DocData | undefined {
@@ -365,7 +365,7 @@ export function eventNeighbors(id: string, only: (e: SiteEvent) => boolean = () 
 
 /** Quán quân của sự kiện dạng mùa thi (từ Chung kết trong file dữ liệu). */
 export function docChampions(event: SiteEvent) {
-  return getDoc(event)?.final.results.filter((r) => r.result === "quan-quan") ?? [];
+  return getDoc(event)?.final?.results.filter((r) => r.result === "quan-quan") ?? [];
 }
 
 /** Một người tham gia sự kiện: kết quả (nếu có) và ngữ cảnh ("Trận 2", "đội A", "Bán kết 3"). */
@@ -389,7 +389,7 @@ function participationOf(event: SiteEvent, personId: string): Omit<PersonEvent, 
   }
   const doc = getDoc(event);
   if (doc) {
-    const fin = doc.final.results.find((r) => r.ossPerson === personId);
+    const fin = doc.final?.results.find((r) => r.ossPerson === personId);
     if (fin) return { result: fin.result };
     for (const semi of doc.semifinals) {
       const r = semi.results.find((x) => x.ossPerson === personId);
@@ -1443,8 +1443,8 @@ function personRoundMilestones(personId: string): TimelineItem[] {
       items.push(roundItem(personId, semi.date, 1, "event", "giành", inSentence(label), `Bán kết ${semi.no} · ${event.name}`,
         `${eventPath(event.id)}?tran=bk${semi.no}`));
     }
-    const fin = doc.final.results.find((x) => x.ossPerson === personId);
-    if (fin && doc.final.date) {
+    const fin = doc.final?.results.find((x) => x.ossPerson === personId);
+    if (fin && doc.final?.date) {
       items.push(roundItem(personId, doc.final.date, 2, "event", "trở thành", `${EVENT_RESULT_LABEL[fin.result]} ${event.name}`));
     }
   }

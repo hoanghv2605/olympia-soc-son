@@ -355,7 +355,7 @@ export default function EventDetail() {
       : []),
   ];
 
-  // Thanh mục lục: chỉ hiện khi đủ 3 mục (hiện chỉ DOC3, DOC4)
+  // Thanh mục lục: chỉ hiện khi đủ 3 mục (hiện chỉ DOC)
   const navItems = doc ? docNavItems(doc) : [{ id: "tong-quan", label: "Tổng quan" }];
   const description = [eventTimeLabel(event), time && `Ngày ${time}`].filter(Boolean).join(" · ");
 

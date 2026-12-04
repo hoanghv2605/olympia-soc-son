@@ -42,13 +42,15 @@ export function ZoomPhoto({
  * - `layout="award"` (v0.27, ảnh trao giải: sự kiện 1 trận, đội, Chung kết DOC): từ 1100px danh sách / bảng ~38% | ảnh ~62%
  *   giữ đúng 3:2; cột danh sách `flex-col`, con trực tiếp `flex-1` để các hàng giãn đều cao bằng ảnh.
  *   Dưới 1100px ảnh trên (3:2, rộng hết ô), danh sách dưới.
- * Không có ảnh thật (`photo` undefined) thì không có ô ảnh, bảng rộng hết ô. `footer` (Câu chuyện liên quan) ở cuối ô.
+ * Không có ảnh thật (`photo` undefined) thì không có ô ảnh, bảng rộng hết ô; riêng trận chưa diễn ra (DOC đang diễn ra) truyền
+ * `photoPlaceholder` để có ô giữ chỗ cùng khung với ảnh (không bấm được). `footer` (Câu chuyện liên quan) ở cuối ô.
  */
 export default function MatchCard({
   id,
   title,
   date,
   photo,
+  photoPlaceholder,
   layout = "match",
   children,
   footer,
@@ -59,11 +61,17 @@ export default function MatchCard({
   /** Chữ ngày đã định dạng, vd "Ngày 18/10/2026" */
   date?: string;
   photo?: { src: string; caption: string };
+  /** Ô giữ chỗ (phủ kín khung) khi chưa có ảnh vì trận chưa diễn ra; bỏ qua nếu có `photo` */
+  photoPlaceholder?: ReactNode;
   layout?: "match" | "award";
   children: ReactNode;
   footer?: ReactNode;
 }) {
   const award = layout === "award";
+  const hasPhoto = !!photo || !!photoPlaceholder;
+  const photoBox = award
+    ? "aspect-[3/2] self-start min-[1100px]:order-last"
+    : "aspect-[3/2] max-h-[440px] min-[1100px]:aspect-auto min-[1100px]:h-full min-[1100px]:max-h-none min-[1100px]:min-h-[220px]";
   return (
     <section id={id} className="section-anchor rounded-[20px] border border-line bg-surface p-5 md:p-[22px]">
       {(title || date) && (
@@ -74,25 +82,23 @@ export default function MatchCard({
       )}
       <div
         className={`grid gap-[22px] ${
-          photo
+          hasPhoto
             ? award
               ? "min-[1100px]:grid-cols-[minmax(0,1fr)_minmax(0,1.63fr)]"
               : "min-[1100px]:grid-cols-[minmax(0,0.8fr)_minmax(0,1.45fr)]"
             : ""
         }`}
       >
-        {photo && (
-          <ZoomPhoto
-            src={photo.src}
-            caption={photo.caption}
-            className={
-              award
-                ? "aspect-[3/2] self-start min-[1100px]:order-last"
-                : "aspect-[3/2] max-h-[440px] min-[1100px]:aspect-auto min-[1100px]:h-full min-[1100px]:max-h-none min-[1100px]:min-h-[220px]"
-            }
-          />
+        {photo ? (
+          <ZoomPhoto src={photo.src} caption={photo.caption} className={photoBox} />
+        ) : (
+          photoPlaceholder && (
+            <div aria-hidden className={`relative block w-full overflow-hidden rounded-[14px] ${photoBox}`}>
+              {photoPlaceholder}
+            </div>
+          )
         )}
-        <div className={`min-w-0 ${award && photo ? "flex flex-col *:flex-1" : ""}`}>{children}</div>
+        <div className={`min-w-0 ${award && hasPhoto ? "flex flex-col *:flex-1" : ""}`}>{children}</div>
       </div>
       {footer}
     </section>

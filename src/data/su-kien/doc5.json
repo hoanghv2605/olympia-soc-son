@@ -1,0 +1,113 @@
+{
+  "id": "doc5",
+  "qualifyingDate": "2026-11-29",
+  "qualifying": [
+    {
+      "rank": 1,
+      "name": "Dương Hoàng Minh",
+      "class": "11A1",
+      "school": "da-phuc",
+      "score": 54.0
+    },
+    {
+      "rank": 2,
+      "name": "Trương Tuấn Minh",
+      "class": "10A5",
+      "school": "da-phuc",
+      "score": 50.0,
+      "ossPerson": "truong-tuan-minh"
+    },
+    {
+      "rank": 3,
+      "name": "Trần Đức Mạnh",
+      "class": "11A8",
+      "school": "da-phuc",
+      "score": 41.0,
+      "ossPerson": "tran-duc-manh"
+    },
+    {
+      "rank": 4,
+      "name": "Nguyễn Đức Việt",
+      "class": "11A1",
+      "school": "da-phuc",
+      "score": 40.5
+    },
+    {
+      "rank": 5,
+      "name": "Nguyễn Hoàng Bách",
+      "class": "11A8",
+      "school": "da-phuc",
+      "score": 39.5
+    },
+    {
+      "rank": 6,
+      "name": "Nguyễn Quang Hưng",
+      "class": "10D2",
+      "school": "da-phuc",
+      "score": 39.5
+    },
+    {
+      "rank": 7,
+      "name": "Đỗ Nhật Minh",
+      "class": "11A2",
+      "school": "da-phuc",
+      "score": 32.0
+    },
+    {
+      "rank": 8,
+      "name": "Nguyễn Trung Dũng",
+      "class": "11A5",
+      "school": "da-phuc",
+      "score": 31.2
+    },
+    {
+      "rank": 9,
+      "name": "Bùi Đình Khải",
+      "class": "11A1",
+      "school": "da-phuc",
+      "score": 31.0
+    },
+    {
+      "rank": 10,
+      "name": "Ngô Thành Nhân",
+      "class": "10A1",
+      "school": "da-phuc",
+      "score": 31.0
+    },
+    {
+      "rank": 11,
+      "name": "Nguyễn Xuân Nhi",
+      "class": "11A1",
+      "school": "da-phuc",
+      "score": 29.5
+    },
+    {
+      "rank": 12,
+      "name": "Nguyễn Phúc Duy Khánh",
+      "class": "11A1",
+      "school": "da-phuc",
+      "score": 29.5
+    }
+  ],
+  "semifinals": [
+    {
+      "no": 1,
+      "date": "2026-12-06",
+      "results": []
+    },
+    {
+      "no": 2,
+      "date": "2026-12-06",
+      "results": []
+    },
+    {
+      "no": 3,
+      "date": "2026-12-06",
+      "results": []
+    }
+  ],
+  "final": {
+    "date": "2026-12-13",
+    "results": []
+  }
+}
