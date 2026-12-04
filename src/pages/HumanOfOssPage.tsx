@@ -1,115 +1,92 @@
 import { Link } from "react-router";
 import { PiPenNib } from "react-icons/pi";
-import PageHeader from "../components/PageHeader";
 import PersonPhoto from "../components/PersonPhoto";
 import { HUMAN_SLOTS, humanImage, humanPath, humans } from "../lib/data";
 import { formatDate } from "../lib/format";
-import { placeholderTone } from "../lib/placeholder";
 import { usePageTitle } from "../lib/hooks";
 
-const RING = "size-20 shrink-0 rounded-full ring-2 ring-oss ring-offset-[3px] ring-offset-white md:size-32";
-
-/** Khung thẻ ngang: thẻ lẻ ảnh trái / sát trái, thẻ chẵn ảnh phải / sát phải (máy tính rộng ~80%). */
-function cardShell(even: boolean, extra: string) {
-  return `flex w-full items-center gap-4 rounded-3xl bg-surface p-4 md:w-4/5 md:gap-6 md:p-6 ${
-    even ? "flex-row-reverse md:ml-auto" : "md:mr-auto"
-  } ${extra}`;
-}
-
-/** Khối chữ dùng chung cho thẻ thật và ô chờ; thẻ chẵn căn phải. */
-function TextBlock({
-  even,
-  name,
-  title,
-  quote,
-  footer,
-  muted = false,
-}: {
-  even: boolean;
-  name: string;
-  title: string;
-  quote: string;
-  footer?: string;
-  muted?: boolean;
-}) {
+/** Tên + vai trò: một bản dưới ảnh (máy tính), một bản ở đầu bong bóng (dưới 640px); CSS bật / tắt. */
+function Who({ name, title, where }: { name: string; title?: string; where: "side" | "bubble" }) {
   return (
-    <span className={`block min-w-0 flex-1 ${even ? "text-right" : "text-left"}`}>
-      <span className={`block text-xl leading-[1.35] font-bold ${muted ? "text-ink-soft" : "text-oss"}`}>{name}</span>
-      <span className="block text-sm text-ink-soft">{title}</span>
-      <span
-        className={`mt-2 block text-base leading-[1.7] text-ink italic [text-align:justify] ${
-          even ? "[text-align-last:right]" : "[text-align-last:left]"
-        }`}
-      >
-        “{quote}”
-      </span>
-      {footer && <span className="mt-2 block text-sm text-ink-soft tabular-nums">{footer}</span>}
+    <span className={where === "side" ? "hum-who hum-who-side" : "hum-who hum-who-bubble"}>
+      <span className="hum-name">{name}</span>
+      {title && <span className="hum-role">{title}</span>}
     </span>
   );
 }
 
-/** Ô chờ "Câu chuyện sắp ra mắt": không phải link, không focus được, ẩn với trình đọc màn hình. */
-function ComingSoon({ index, number }: { index: number; number: number }) {
-  const tone = placeholderTone(`human-slot-${index}`);
-  const even = number % 2 === 0;
-  return (
-    <div aria-hidden="true" className={cardShell(even, "border border-dashed border-oss/30 bg-surface/40")}>
-      <span
-        className={`grid place-items-center opacity-70 ${RING}`}
-        style={{ backgroundColor: tone.bg, color: tone.ink }}
-      >
-        <PiPenNib className="size-8 opacity-50 md:size-12" />
-      </span>
-      <TextBlock
-        even={even}
-        muted
-        name="Câu chuyện sắp ra mắt"
-        title={`Tập ${number}`}
-        quote="Một gương mặt của Olympia Sóc Sơn sẽ xuất hiện tại đây."
-      />
-    </div>
-  );
-}
-
+/**
+ * Human of OSS (v0.29): danh sách dạng trò chuyện. Mỗi hàng là 1 link: cột người (ảnh tròn, nhãn "Tập n",
+ * tên, vai trò) | bong bóng lời nói (câu trích, ngày, tiêu đề bài). Hàng lẻ sát trái, hàng chẵn sát phải và đảo.
+ * Còn thiếu thì thêm ô "Sắp ra mắt" cho đủ HUMAN_SLOTS.
+ */
 export default function HumanOfOssPage() {
   usePageTitle("Human of OSS · Olympia Sóc Sơn");
-  // Câu chuyện thật trước, còn thiếu thì thêm ô giữ chỗ cho đủ HUMAN_SLOTS
   const comingSoon = Math.max(0, HUMAN_SLOTS - humans.length);
   return (
     <>
-      <PageHeader title="Human of OSS" description="Những con người và câu chuyện phía sau Olympia Sóc Sơn." />
-      <section className="mx-auto max-w-6xl px-5 pb-12 md:pb-16">
-        <ul className="flex flex-col gap-5 md:gap-6">
-          {humans.map((h, i) => {
-            const even = (i + 1) % 2 === 0;
+      <header className="mx-auto max-w-6xl px-5 pt-12 md:pt-16">
+        <h1 className="osspedia-h1 text-ink">Human of OSS</h1>
+        <p className="mt-5 text-[18px] leading-[1.6] text-ink-soft">
+          <span className="inline-block">Những con người và câu chuyện</span> <span className="inline-block">phía sau Olympia Sóc Sơn.</span>
+        </p>
+      </header>
+
+      <section className="mx-auto max-w-6xl px-5 pb-16 md:pb-24">
+        <ul className="hum-list">
+          {humans.map((h, i) => (
+            <li key={h.slug} className="hum-item" data-side={i % 2 === 1 ? "right" : "left"}>
+              <Link to={humanPath(h.slug)} className="hum-row">
+                <span className="hum-person">
+                  <span className="hum-photo-wrap">
+                    <PersonPhoto decorative src={humanImage(h)} seed={h.slug} name={h.name} className="hum-photo" />
+                    <span className="hum-ep">{`Tập ${h.stt}`}</span>
+                  </span>
+                  <Who name={h.name} title={h.title} where="side" />
+                </span>
+                <span className="hum-bubble">
+                  <Who name={h.name} title={h.title} where="bubble" />
+                  <span aria-hidden className="hum-mark">
+                    “
+                  </span>
+                  <span className="hum-quote">{h.quote}</span>
+                  <span className="hum-foot">
+                    <span className="hum-date">{h.date ? formatDate(h.date) : ""}</span>
+                    <span className="hum-headline">
+                      {`${h.headline}\u00a0`}
+                      <span aria-hidden className="hum-arrow">
+                        →
+                      </span>
+                    </span>
+                  </span>
+                </span>
+              </Link>
+            </li>
+          ))}
+          {Array.from({ length: comingSoon }, (_, i) => {
+            const idx = humans.length + i;
             return (
-              <li key={h.slug}>
-                <Link
-                  to={humanPath(h.slug)}
-                  className={cardShell(
-                    even,
-                    "border border-transparent shadow-[0_6px_24px_-12px_rgba(109,40,217,0.35)] transition duration-200 hover:-translate-y-0.5 hover:border-oss/30 focus-visible:-translate-y-0.5 focus-visible:border-oss/30 motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:focus-visible:translate-y-0",
-                  )}
-                >
-                  <PersonPhoto decorative src={humanImage(h)} seed={h.slug} name={h.name} className={RING} />
-                  <TextBlock
-                    even={even}
-                    name={h.name}
-                    title={h.title}
-                    quote={h.quote}
-                    footer={h.date ? `Tập ${h.stt} · ${formatDate(h.date)}` : `Tập ${h.stt}`}
-                  />
-                </Link>
+              <li key={`slot-${i}`} aria-hidden="true" className="hum-item" data-side={idx % 2 === 1 ? "right" : "left"}>
+                <div className="hum-row is-soon">
+                  <span className="hum-person">
+                    <span className="hum-photo-wrap">
+                      <span className="hum-photo hum-photo-soon">
+                        <PiPenNib />
+                      </span>
+                      <span className="hum-ep">{`Tập ${idx + 1}`}</span>
+                    </span>
+                    <Who name="Sắp ra mắt" where="side" />
+                  </span>
+                  <span className="hum-bubble">
+                    <Who name="Sắp ra mắt" where="bubble" />
+                    <span className="hum-quote">Một gương mặt của Olympia Sóc Sơn sẽ xuất hiện tại đây.</span>
+                  </span>
+                </div>
               </li>
             );
           })}
-          {Array.from({ length: comingSoon }, (_, i) => (
-            <li key={`slot-${i}`} aria-hidden="true">
-              <ComingSoon index={i} number={humans.length + i + 1} />
-            </li>
-          ))}
         </ul>
-        {comingSoon > 0 && <p className="sr-only">Còn {comingSoon} câu chuyện sắp ra mắt.</p>}
+        {comingSoon > 0 && <p className="sr-only">{`Còn ${comingSoon} câu chuyện sắp ra mắt.`}</p>}
       </section>
     </>
   );
