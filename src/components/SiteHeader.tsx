@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router";
 import { PiListBold, PiMagnifyingGlass, PiMoon, PiSun, PiXBold } from "react-icons/pi";
-import Logo from "./Logo";
+import LogoMark from "./LogoMark";
 import { useSearch } from "../lib/searchContext";
 import { NAV } from "../lib/nav";
 import { useTheme } from "../lib/theme";
@@ -89,7 +89,7 @@ export default function SiteHeader() {
       >
         <div className="site-header-bar mx-auto flex max-w-6xl items-center justify-between gap-6 px-5">
           <Link to="/" className="flex items-center gap-3" aria-label="Olympia Sóc Sơn – Trang chủ">
-            <Logo className="site-header-logo" />
+            <LogoMark className="site-header-logo" />
             <span className="wordmark text-[15px]">Olympia Sóc Sơn</span>
           </Link>
 

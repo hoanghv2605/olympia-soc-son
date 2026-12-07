@@ -1,7 +1,7 @@
 import type { ComponentType, CSSProperties, ReactNode } from "react";
 import { PiTelevisionSimpleBold, PiTrophyBold, PiUsersThreeBold } from "react-icons/pi";
 import { TbLaurelWreath, TbPodium } from "react-icons/tb";
-import CubeMark from "../../components/CubeMark";
+import LogoMark from "../../components/LogoMark";
 import Logo from "../../components/Logo";
 import Photo from "../../components/Photo";
 import CountUp from "../../components/CountUp";
@@ -19,12 +19,12 @@ const STAT_ICONS: Record<Stat["icon"], ComponentType<{ className?: string }>> = 
   tv: PiTelevisionSimpleBold,
 };
 
-/** Tiêu đề mục của trang Giới thiệu (v0.30): căn giữa, khối lập phương phía trên, chữ tô chuyển màu. */
+/** Tiêu đề mục của trang Giới thiệu (v0.30): căn giữa, logo không chữ phía trên, chữ tô chuyển màu. */
 function AboutHeading({ id, children }: { id: string; children: ReactNode }) {
   return (
     <div className="flex flex-col items-center text-center">
-      <CubeMark className="mb-3.5 h-[29px] w-[26px]" />
-      <h2 id={id} className="about-h2">
+      <LogoMark className="mb-3.5 size-10" />
+      <h2 id={id} className="about-h2 text-brand-gradient">
         {children}
       </h2>
     </div>

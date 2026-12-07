@@ -3665,17 +3665,21 @@
     margin-top: 64px;
   }
 }
+/* Chữ tô chuyển màu thương hiệu (tiêu đề mục Giới thiệu, 3 tiêu đề Trang chủ); đặt ngoài layer để thắng màu của .section-title.
+   Tiêu đề căn giữa / khối rộng hết khung thêm `w-fit` (mx-auto) để dải màu trải đúng chiều dài chữ. */
+.text-brand-gradient {
+  padding-bottom: 0.06em;
+  background-image: var(--title-grad);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
 .about-h2 {
   font-family: var(--font-display);
   font-size: clamp(2.1rem, 3.6vw, 2.9rem);
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.1;
-  padding-bottom: 0.06em;
-  background-image: var(--title-grad);
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
   text-wrap: balance;
 }
 .about-stats {

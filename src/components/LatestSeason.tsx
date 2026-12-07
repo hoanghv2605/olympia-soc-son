@@ -27,7 +27,7 @@ export default function LatestSeason() {
   return (
     <section aria-labelledby="chung-ket-moi-nhat">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-        <h2 id="chung-ket-moi-nhat" className="section-title">
+        <h2 id="chung-ket-moi-nhat" className="section-title text-brand-gradient w-fit">
           Chung kết mùa {n}
         </h2>
         <p className="text-sm text-ink-soft">

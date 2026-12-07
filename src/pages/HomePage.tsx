@@ -55,7 +55,7 @@ export default function HomePage() {
 
       {partners.length > 0 && (
         <section aria-labelledby="doi-tac" className={`${WRAP} text-center`}>
-          <h2 id="doi-tac" className="section-title">
+          <h2 id="doi-tac" className="section-title text-brand-gradient mx-auto w-fit">
             Đồng hành cùng Olympia Sóc Sơn
           </h2>
           <p className="mt-2 text-ink-soft">{partners.length} đơn vị đã đồng hành cùng Olympia Sóc Sơn.</p>
@@ -66,7 +66,7 @@ export default function HomePage() {
       )}
 
       <section aria-labelledby="ban-do" className={WRAP}>
-        <h2 id="ban-do" className="section-title">
+        <h2 id="ban-do" className="section-title text-brand-gradient w-fit">
           Tìm đến Olympia Sóc Sơn
         </h2>
         <div className="mt-8">

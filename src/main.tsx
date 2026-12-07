@@ -4,17 +4,17 @@ import { HashRouter } from "react-router";
 import App from "./App";
 import "./index.css";
 import { trackInputModality } from "./lib/inputModality";
-import { LOGO_FILE } from "./components/Logo";
+import { MARK_FILE } from "./components/LogoMark";
 import { asset } from "./lib/format";
 
 // Vòng focus chỉ hiện khi dùng bàn phím (xem src/lib/inputModality.ts)
 trackInputModality();
 
-// Favicon: cùng file với logo (logo-oss.svg → logo-oss.png → logo-oss-tam.svg, theo danh sách ảnh có sẵn)
+// Favicon: logo không chữ (logo-oss-mark.png; thiếu thì lùi về logo đầy đủ theo danh sách ảnh có sẵn)
 const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
 if (favicon) {
-  favicon.href = asset(LOGO_FILE);
-  favicon.type = LOGO_FILE.endsWith(".png") ? "image/png" : "image/svg+xml";
+  favicon.href = asset(MARK_FILE);
+  favicon.type = MARK_FILE.endsWith(".png") ? "image/png" : "image/svg+xml";
 }
 
 createRoot(document.getElementById("root")!).render(

@@ -1,5 +1,5 @@
 import { PiHouse } from "react-icons/pi";
-import CubeMark from "../components/CubeMark";
+import LogoMark from "../components/LogoMark";
 import PillLinks from "../components/PillLinks";
 import SearchTrigger from "../components/SearchTrigger";
 import { usePageTitle } from "../lib/hooks";
@@ -25,7 +25,7 @@ export default function NotFound() {
       </div>
       <div aria-hidden className="nf-art">
         <span className="nf-404">404</span>
-        <CubeMark className="nf-cube" />
+        <LogoMark className="nf-cube" />
       </div>
     </section>
   );
