@@ -209,6 +209,8 @@ for (const [rel, doc] of Object.entries(files).filter(([rel]) => rel.startsWith(
     ref(f, p.name, schools, p.school, "mã trường", true);
   }
   for (const q of doc.qualifying ?? []) score(f, `Vòng loại, ${q.name}`, q.score, "score");
+  const semiNames = new Set((doc.semifinals ?? []).flatMap((s) => s.results.map((r) => r.name)));
+  for (const n of doc.finalists ?? []) if (!semiNames.has(n)) error(f, n, `"finalists" có tên không nằm trong Bán kết`);
 }
 
 for (const h of read("humans")) {

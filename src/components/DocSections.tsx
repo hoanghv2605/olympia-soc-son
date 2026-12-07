@@ -139,7 +139,7 @@ export default function DocSections({ event, doc, award }: { event: SiteEvent; d
   // Người vào Chung kết: người Nhất mỗi trận + người Nhì cao nhất (xác định bằng việc có tên trong Chung kết)
   const final = doc.final;
   const finalPending = !!final && final.results.length === 0;
-  const finalists = new Set((final?.results ?? []).map((r) => r.name));
+  const finalists = new Set([...(final?.results ?? []).map((r) => r.name), ...(doc.finalists ?? [])]);
   const photoPlaceholder = <CoverPlaceholder type={event.type} index={event.stt} />;
   const semiTone = (r: DocResult) => {
     if (!finalists.has(r.name)) return undefined;
@@ -147,7 +147,7 @@ export default function DocSections({ event, doc, award }: { event: SiteEvent; d
   };
   const semiDates = new Set(doc.semifinals.map((m) => m.date ?? ""));
   const semiSameDay = semiDates.size === 1 && !semiDates.has("");
-  // ⓘ Bán kết giải nghĩa màu nổi (dựa vào tên trong Chung kết): chỉ hiện khi Chung kết đã có kết quả
+  // ⓘ Bán kết giải nghĩa màu nổi (dựa vào người vào Chung kết, `finalists` hoặc tên trong Chung kết): chỉ hiện khi đã có người nào
   const semiHasReal = doc.semifinals.some((m) => m.results.length > 0) && finalists.size > 0;
   // Chưa trận nào có ngày mà có trận chưa diễn ra: ghi "Sắp diễn ra" ở tiêu đề mục
   const semiHeadDate = semiSameDay

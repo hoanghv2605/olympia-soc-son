@@ -350,6 +350,8 @@ export interface DocData {
   qualifying: DocQualifying[];
   // results theo vị trí đứng. Trận có mặt mà `results: []` = chưa thi (ô tạm); `semifinals: []` = ẩn mục Bán kết
   semifinals: { no: number; date?: string; results: DocResult[] }[];
+  // Tên những người đã vào Chung kết khi Chung kết chưa có kết quả (để tô nổi ở Bán kết); bỏ đi khi `final.results` đã điền
+  finalists?: string[];
   // `results: []` = chưa thi (ô tạm); không có `final` = ẩn mục Chung kết
   final?: { date?: string; results: DocResult[] };
 }
