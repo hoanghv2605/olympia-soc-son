@@ -147,7 +147,8 @@ export default function DocSections({ event, doc, award }: { event: SiteEvent; d
   };
   const semiDates = new Set(doc.semifinals.map((m) => m.date ?? ""));
   const semiSameDay = semiDates.size === 1 && !semiDates.has("");
-  const semiHasReal = doc.semifinals.some((m) => m.results.length > 0);
+  // ⓘ Bán kết giải nghĩa màu nổi (dựa vào tên trong Chung kết): chỉ hiện khi Chung kết đã có kết quả
+  const semiHasReal = doc.semifinals.some((m) => m.results.length > 0) && finalists.size > 0;
   // Chưa trận nào có ngày mà có trận chưa diễn ra: ghi "Sắp diễn ra" ở tiêu đề mục
   const semiHeadDate = semiSameDay
     ? dayLabel(doc.semifinals[0].date)

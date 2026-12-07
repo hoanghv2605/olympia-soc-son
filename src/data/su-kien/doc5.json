@@ -93,17 +93,94 @@
     {
       "no": 1,
       "date": "2026-12-06",
-      "results": []
+      "results": [
+        {
+          "name": "Nguyễn Quang Hưng",
+          "class": "10D2",
+          "school": "da-phuc",
+          "result": "giai-nhat"
+        },
+        {
+          "name": "Dương Hoàng Minh",
+          "class": "11A1",
+          "school": "da-phuc",
+          "result": "giai-ba"
+        },
+        {
+          "name": "Ngô Thành Nhân",
+          "class": "10A1",
+          "school": "da-phuc",
+          "result": "giai-ba"
+        },
+        {
+          "name": "Nguyễn Trung Dũng",
+          "class": "11A5",
+          "school": "da-phuc",
+          "result": "giai-nhi"
+        }
+      ]
     },
     {
       "no": 2,
       "date": "2026-12-06",
-      "results": []
+      "results": [
+        {
+          "name": "Bùi Đình Khải",
+          "class": "11A1",
+          "school": "da-phuc",
+          "result": "giai-ba"
+        },
+        {
+          "name": "Nguyễn Xuân Nhi",
+          "class": "11A1",
+          "school": "da-phuc",
+          "result": "giai-ba"
+        },
+        {
+          "name": "Trương Tuấn Minh",
+          "class": "10A5",
+          "school": "da-phuc",
+          "result": "giai-nhat",
+          "ossPerson": "truong-tuan-minh"
+        },
+        {
+          "name": "Nguyễn Đức Việt",
+          "class": "11A1",
+          "school": "da-phuc",
+          "result": "giai-nhi"
+        }
+      ]
     },
     {
       "no": 3,
       "date": "2026-12-06",
-      "results": []
+      "results": [
+        {
+          "name": "Nguyễn Hoàng Bách",
+          "class": "11A8",
+          "school": "da-phuc",
+          "result": "giai-nhat"
+        },
+        {
+          "name": "Nguyễn Phúc Duy Khánh",
+          "class": "11A1",
+          "school": "da-phuc",
+          "result": "giai-ba"
+        },
+        {
+          "name": "Trần Đức Mạnh",
+          "class": "11A8",
+          "school": "da-phuc",
+          "result": "giai-nhi",
+          "ossPerson": "tran-duc-manh"
+        },
+        {
+          "name": "Đỗ Nhật Minh",
+          "class": "11A2",
+          "school": "da-phuc",
+          "result": "giai-ba"
+        }
+      ]
     }
   ],
   "final": {
