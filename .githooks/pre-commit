@@ -7,7 +7,23 @@ if [ -n "$(git diff --cached --name-only --no-renames --diff-filter=d -- ':(top,
   exit 1
 fi
 
-# 2. Tự thu nhỏ ảnh được thêm / sửa trong lần commit (public/images/** và public/logo-oss.png).
+# 2. Kiểm tra dữ liệu (v0.32) khi lần commit có file trong src/data/ hoặc src/content/. Có LỖI thì CHẶN commit.
+#    Lưu ý: script đọc file đang có trên đĩa (kể cả phần chưa git add), không phải đúng bản đã đưa vào lần commit.
+if [ -n "$(git diff --cached --name-only -- src/data src/content)" ]; then
+  if command -v node >/dev/null 2>&1; then
+    root=$(git rev-parse --show-toplevel)
+    if ! (cd "$root" && node scripts/kiem-tra-du-lieu.mjs); then
+      echo "" >&2
+      echo "[kiểm tra dữ liệu] TỪ CHỐI commit: dữ liệu có LỖI (xem danh sách ở trên, mỗi dòng có \"Cách sửa\")." >&2
+      echo "[kiểm tra dữ liệu] Sửa các lỗi rồi commit lại. Bỏ qua (không khuyến khích): git commit --no-verify" >&2
+      exit 1
+    fi
+  else
+    echo "[kiểm tra dữ liệu] Cảnh báo: không có node, bỏ qua kiểm tra dữ liệu." >&2
+  fi
+fi
+
+# 3. Tự thu nhỏ ảnh được thêm / sửa trong lần commit (public/images/** và public/logo-oss.png).
 # Phần này không chặn commit: lỗi gì cũng chỉ cảnh báo rồi thoát mã 0. Bỏ qua hook: git commit --no-verify
 # Bật hook: npm run prepare (git config core.hooksPath .githooks), tự chạy khi npm install.
 

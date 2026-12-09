@@ -26,7 +26,7 @@ Sửa file nào, trình duyệt tự cập nhật ngay. Dừng server: `Ctrl + C
 | `npm run typecheck` | Kiểm tra lỗi TypeScript (không bắt buộc) |
 | `npm run thu-nho-anh` | Thu nhỏ ảnh trong `public/` (chỉ macOS, dùng lệnh `sips` có sẵn). Thêm `-- --thu` để chỉ xem danh sách, không sửa file. **Nên chạy trước mỗi lần commit ảnh mới** (bảng giới hạn ở mục 3) |
 | `npm run anh-con-thieu` | Liệt kê ảnh còn thiếu, theo nhóm (chỉ đọc, không sửa file) |
-| `npm run kiem-tra-du-lieu` | Kiểm tra dữ liệu (chỉ đọc). **Tự chạy trước `npm run build`**, kể cả trên GitHub Actions; xem "Kiểm tra dữ liệu" ở mục 2 |
+| `npm run kiem-tra-du-lieu` | Kiểm tra dữ liệu (chỉ đọc). **Tự chạy trước `npm run build`**, kể cả trên GitHub Actions, và **khi commit có file trong `src/data/` hoặc `src/content/`** (có lỗi thì không cho commit); xem "Kiểm tra dữ liệu" ở mục 2. Thêm `-- --anh-thua` để in đủ danh sách ảnh không dùng ở đâu |
 | `npm run tong-hop-dang-ky` | Tổng hợp số liệu đăng kí từ file CSV trong `du-lieu-rieng/`; xem "Cập nhật số liệu đăng kí" ở mục 2 |
 
 **Tìm kiếm nhanh trên web:** bấm biểu tượng kính lúp trên thanh menu, hoặc gõ phím `/` hay `Ctrl + K` (máy Mac: `⌘ + K`) ở bất kỳ trang nào. Gõ không dấu cũng được (vd `duc`, `mua 4`, `da phuc`); dùng ↑ ↓ để chọn, Enter để mở, Esc để đóng.
@@ -68,7 +68,7 @@ Script ghi lại `src/data/dang-ky.json` (chỉ số đếm) và điền `gender
 
 ### Kiểm tra dữ liệu
 
-`npm run kiem-tra-du-lieu` in từng lỗi theo dạng "file → mục: lý do". **LỖI làm build dừng** (web đang chạy giữ bản cũ):
+`npm run kiem-tra-du-lieu` in từng lỗi theo dạng "file → mục: lý do. Cách sửa: …". **LỖI làm build dừng** (web đang chạy giữ bản cũ):
 
 | Lỗi | Nghĩa là | Cách sửa |
 | --- | --- | --- |
@@ -81,9 +81,14 @@ Script ghi lại `src/data/dang-ky.json` (chỉ số đếm) và điền `gender
 | `total = … nhưng tổng … = …`, `top 12 có … nhưng đăng kí chỉ có …` | `dang-ky.json`: mỗi mùa `total` phải bằng tổng theo khối, giới tính, trường; nhóm hợp lệ (khối 9–12, trường trong `schools.json` / `otherSchools`), mùa có thật và không lặp; top 12 không nhiều hơn số đăng kí cùng nhóm | Sửa số trong `dang-ky.json` (hoặc kiểm lại lớp / giới tính / trường của top 12) |
 | `"gender" phải là "nam" hoặc "nu"` | `people.json` ghi giới tính khác 2 giá trị này | Sửa lại; chưa biết thì bỏ hẳn trường `gender` |
 | `Chung kết thiếu "placement" hợp lệ`, `… người vào Chung kết nhưng top 12 chỉ có …` | `matches.json`: mỗi dòng Chung kết phải có `placement`; một trường không thể vào Chung kết nhiều hơn số người trong top 12 cùng mùa (nếu không, thanh 5 chặng ở trang trường bị âm) | Sửa `placement` hoặc `school` ở `matches.json` / `qualifying.json` |
+| `"total" … khác tổng 4 phần thi`, `"rank" … dù điểm cao hơn`, `"advanced": true nhưng không có trong Chung kết` | Điểm / hạng / người vào Chung kết ở `matches.json` không khớp nhau | Sửa theo câu "Cách sửa" |
+| `không hợp lệ ở Bán kết / Chung kết`, `phải có đúng 1 giải Nhất / Quán quân`, `không đạt giải Nhất / Nhì` | File DOC (`su-kien/doc*.json`) ghi kết quả sai | Sửa `result`; trận chưa thi thì `null` |
+| `ngày … không hợp lệ`, `… sau ngày …` | Ngày không có thật hoặc sai thứ tự (Vòng loại → Bán kết → Chung kết) | Ghi `YYYY-MM-DD` đúng, kiểm lại thứ tự |
+| `đuôi ".JPG" viết hoa` | Ảnh có đuôi viết hoa, web không tải được | Chạy lệnh `git mv -f …` được in sẵn |
+| `không có file bài`, `không có mục tương ứng trong humans.json` | Bài Human of OSS lệch giữa `humans.json` và file `.md` | Thêm phần còn thiếu, hoặc đặt tên file nháp bắt đầu bằng `_` |
 | `sai cú pháp JSON` | Thiếu / thừa dấu phẩy, ngoặc | Sửa file được nêu tên |
 
-**CẢNH BÁO không làm dừng build:** ảnh được nhắc tới (ảnh trao giải, ảnh trong bài, `tieu-diem-anh.json`, ảnh trang Giới thiệu) mà chưa có file (web dùng ảnh thay thế), mùa có trong `seasons.json` mà chưa có trong `dang-ky.json`, người từng vào top 12 chưa có `gender`, hoặc bài trong `humans.json` chưa có file `.md`.
+**CẢNH BÁO không làm dừng build:** ảnh được nhắc tới (ảnh trao giải, ảnh trong bài, `tieu-diem-anh.json`, ảnh trang Giới thiệu) mà chưa có file (web dùng ảnh thay thế), mùa có trong `seasons.json` mà chưa có trong `dang-ky.json`, người từng vào top 12 chưa có `gender`, người thi Bán kết không có trong Vòng loại, cùng tên mà khác lớp / trường trong một DOC, hồ sơ không ai nhắc tới, hai hồ sơ trùng họ tên (ngoại lệ đã xác nhận ở `SAME_NAME_OK` đầu `scripts/kiem-tra-du-lieu.mjs`), ảnh không dùng ở đâu.
 
 **Nội dung bài Human of OSS** viết bằng markdown ở `src/content/human-of-oss/<slug>.md` (tên file = `slug` trong `humans.json`). Hỗ trợ tiêu đề `##`, **đậm**, *nghiêng*, danh sách, trích dẫn `>`, ảnh `![mô tả](images/...)`.
 

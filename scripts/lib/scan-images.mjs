@@ -24,7 +24,8 @@ export function isSampleImage(file) {
   }
 }
 
-function walk(dir) {
+/** Mọi file ảnh (theo IMAGE_EXT, không phân biệt hoa thường) trong `dir`, kể cả thư mục con; đường dẫn tuyệt đối. */
+export function walk(dir) {
   let out = [];
   let entries = [];
   try {
