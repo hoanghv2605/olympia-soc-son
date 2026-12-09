@@ -42,7 +42,8 @@
 
   /* Giữ nguyên ở cả 2 chế độ */
   --color-cube-blue: #3d7bf2;
-  --color-cube-pink: #e0457b;
+  --color-cube-pink: #e0457b; /* nền, viền, chấm */
+  --color-cube-pink-ink: #c42a62; /* chữ hồng trên nền sáng (tương phản 5,1:1); tối dùng lại #e0457b */
   --color-teal: #0f766e; /* cột mốc "Sự kiện khác" */
 
   /* Huy chương: nền nhạt / viền-điểm nhấn / chữ. Mỗi cặp nền + chữ tự đủ: ở chế độ tối vẫn đặt chữ `-ink` cho phần tử dùng nền `-bg`. */
@@ -184,6 +185,7 @@
   --about-brand-ring: inset 0 0 0 1px rgb(255 255 255 / 0.08);
   --title-grad: linear-gradient(90deg, #b3a8ff 0%, #c9a6ff 45%, #ff86b4 100%);
   --tl-pink: #f27aa6;
+  --color-cube-pink-ink: #e0457b;
 }
 
 /* Vùng nền sáng cố định (nền huy chương `-bg`, ảnh giữ chỗ): ở chế độ tối vẫn dùng chữ / link của chế độ sáng */

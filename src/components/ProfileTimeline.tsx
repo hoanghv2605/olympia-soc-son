@@ -53,7 +53,7 @@ export default function ProfileTimeline({ items }: { items: TimelineItem[] }) {
                       ) : (
                         <span className="ptl-sub text-ink-muted">{m.detail}</span>
                       ))}
-                    {m.note && <p className="mt-1 text-sm font-semibold text-cube-pink">{m.note}</p>}
+                    {m.note && <p className="mt-1 text-sm font-semibold text-cube-pink-ink">{m.note}</p>}
                   </div>
                 </li>
               );

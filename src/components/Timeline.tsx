@@ -35,7 +35,7 @@ function Text({ m }: { m: TimelineItem }) {
         ) : (
           <p className="tl-sub">{m.detail}</p>
         ))}
-      {m.note && <p className="mt-1 text-sm font-semibold text-cube-pink">{m.note}</p>}
+      {m.note && <p className="mt-1 text-sm font-semibold text-cube-pink-ink">{m.note}</p>}
     </>
   );
 }

@@ -172,7 +172,7 @@ function OlympiaTable({ records, personId }: { records: OlympiaRecord[]; personI
                         ) : (
                           <span className="whitespace-nowrap">{olympiaRoundLabel(r)}</span>
                         )}
-                        {r.note && <span className="block max-w-[18rem] text-sm font-semibold text-cube-pink">{r.note}</span>}
+                        {r.note && <span className="block max-w-[18rem] text-sm font-semibold text-cube-pink-ink">{r.note}</span>}
                         {r.beforeOss && <span className="block text-xs text-ink-muted">Tham gia trước khi dự thi OSS</span>}
                       </td>
                       {SCORE_KEYS.map((k) => (
