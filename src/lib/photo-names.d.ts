@@ -45,6 +45,12 @@ export interface DocLike {
 
 export function eventEntries(event: EventLike, doc?: DocLike): EventEntry[];
 export function eventPersonPhotoFile(photoKey: string, name: string, schoolId: string, schools: { id: string; short: string }[]): string;
+export function entrySchoolCode(entry: { school?: string; schoolName?: string }, schools: { id: string; short: string }[]): string | undefined;
+export function eventEntryPhotoFile(
+  photoKey: string,
+  entry: { name: string; school?: string; schoolName?: string },
+  schools: { id: string; short: string }[],
+): string | undefined;
 
 export interface EventPhotoFile {
   /** Tên file trong public/images/thi-sinh/ */

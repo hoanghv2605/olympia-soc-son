@@ -116,8 +116,25 @@ export function eventPersonPhotoFile(photoKey, name, schoolId, schools) {
 }
 
 /**
- * Ảnh người chơi tại sự kiện: thi-sinh/{photoKey}-{slug họ tên}-{mã trường}.jpg, chỉ cho người có `school`
- * thuộc schools.json (trường ngoài thì không có ảnh theo quy ước). `docs` = { [id sự kiện]: dữ liệu DOC }.
+ * Mã trường trong tên ảnh của một người tại sự kiện: trường trong schools.json → `schoolCode` (ss, dp…);
+ * trường ngoài (chỉ có `schoolName`, v0.32) → chữ cái đầu mỗi chữ của tên trường bỏ "THPT" / "THCS" / "Trường"
+ * (vd "THPT Liên Hà" → "lh", "THPT Vân Nội" → "vn"). Không có trường nào thì `undefined` (không có ảnh).
+ */
+export function entrySchoolCode(entry, schools) {
+  if (entry.school && schools.some((s) => s.id === entry.school)) return schoolCode(schools, entry.school);
+  const words = slugify((entry.schoolName ?? "").replace(/^\s*(trường\s+)?(thpt|thcs|th)\s+/i, "")).split("-").filter(Boolean);
+  return words.length ? words.map((w) => w[0]).join("") : undefined;
+}
+
+/** Tên file ảnh của một người tham gia sự kiện (`entry` có `name`, `school?`, `schoolName?`), không xác định được trường thì `undefined`. */
+export function eventEntryPhotoFile(photoKey, entry, schools) {
+  const code = entrySchoolCode(entry, schools);
+  return code ? `${photoKey}-${slugify(entry.name)}-${code}.jpg` : undefined;
+}
+
+/**
+ * Ảnh người chơi tại sự kiện: thi-sinh/{photoKey}-{slug họ tên}-{mã trường}.jpg, cho mọi người tham gia xác định được
+ * trường (`entrySchoolCode`), kể cả người không thi OSS và trường ngoài schools.json (v0.32). `docs` = { [id sự kiện]: dữ liệu DOC }.
  * `personId` có khi người đó có trong people.json (do nơi gọi lọc); người ngoài OSS không có `personId`.
  */
 export function eventPhotoFiles(events, schools, docs = {}) {
@@ -125,9 +142,10 @@ export function eventPhotoFiles(events, schools, docs = {}) {
   for (const e of events) {
     if (!e.photoKey) continue;
     for (const p of eventEntries(e, docs[e.id])) {
-      if (!p.school || !schools.some((s) => s.id === p.school)) continue;
+      const file = eventEntryPhotoFile(e.photoKey, p, schools);
+      if (!file) continue;
       list.push({
-        file: eventPersonPhotoFile(e.photoKey, p.name, p.school, schools),
+        file,
         personId: p.person,
         kind: "event",
         eventId: e.id,

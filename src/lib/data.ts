@@ -3,7 +3,7 @@
 // Mọi số liệu tính được (quán quân, kỷ lục, thống kê...) đều TÍNH ở đây, không gõ tay.
 import { formatDate, formatSchoolYear, formatScoreVi, inSentence, joinViText } from "./format";
 import { hasImage, listImages } from "./images";
-import { departmentPhotoFile, eventPersonPhotoFile, eventPhotoFiles, humanPhotoFile, personPhotoFiles } from "./photo-names";
+import { departmentPhotoFile, eventEntryPhotoFile, eventPhotoFiles, humanPhotoFile, personPhotoFiles } from "./photo-names";
 import { type Medal } from "./medal";
 import siteJson from "../data/site.json";
 import schoolsJson from "../data/schools.json";
@@ -593,11 +593,13 @@ export function personEventPhoto(personId: string, eventId: string): string | un
 }
 
 /** Ảnh một người chơi ở sự kiện: ảnh tại sự kiện → ảnh mặc định của người đó (nếu có) → undefined (giữ chỗ). */
-export function eventParticipantPhoto(event: SiteEvent, p: { name: string; person?: string; ossPerson?: string; school?: string }): string | undefined {
-  if (event.photoKey && p.school && schools.some((s) => s.id === p.school)) {
-    const own = `images/thi-sinh/${eventPersonPhotoFile(event.photoKey, p.name, p.school, schoolsJson as School[])}`;
-    if (hasImage(own)) return own;
-  }
+export function eventParticipantPhoto(
+  event: SiteEvent,
+  p: { name: string; person?: string; ossPerson?: string; school?: string; schoolName?: string },
+): string | undefined {
+  // Ảnh tại sự kiện có thì hiện, kể cả người không thi OSS hay trường ngoài schools.json (v0.32)
+  const file = event.photoKey ? eventEntryPhotoFile(event.photoKey, p, schoolsJson as School[]) : undefined;
+  if (file && hasImage(`images/thi-sinh/${file}`)) return `images/thi-sinh/${file}`;
   const person = p.person ?? p.ossPerson;
   return person && getPerson(person) ? personPhoto(person) : undefined;
 }
