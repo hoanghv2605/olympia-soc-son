@@ -139,6 +139,8 @@ export default function DocSections({ event, doc, award }: { event: SiteEvent; d
   // Người vào Chung kết: người Nhất mỗi trận + người Nhì cao nhất (xác định bằng việc có tên trong Chung kết)
   const final = doc.final;
   const finalPending = !!final && final.results.length === 0;
+  // Chung kết đã có tên người vào nhưng chưa ai có kết quả: bảng thật, cột Kết quả trống, chưa có ảnh trao giải
+  const finalUnresolved = !!final && final.results.length > 0 && final.results.every((r) => !r.result);
   const finalists = new Set([...(final?.results ?? []).map((r) => r.name), ...(doc.finalists ?? [])]);
   const photoPlaceholder = <CoverPlaceholder type={event.type} index={event.stt} />;
   const semiTone = (r: DocResult) => {
@@ -246,7 +248,7 @@ export default function DocSections({ event, doc, award }: { event: SiteEvent; d
                                 <PersonCell event={event} p={r} ring={onDark ? "on-oss" : undefined} onDark={onDark} />
                                 {tone && <span className="sr-only">. {tone.label}</span>}
                               </td>
-                              <td className="sticky-end text-right font-semibold whitespace-nowrap">{EVENT_RESULT_LABEL[r.result]}</td>
+                              <td className="sticky-end text-right font-semibold whitespace-nowrap">{r.result ? EVENT_RESULT_LABEL[r.result] : ""}</td>
                             </tr>
                           );
                         })}
@@ -264,24 +266,24 @@ export default function DocSections({ event, doc, award }: { event: SiteEvent; d
         <section id="chung-ket" className="section-anchor">
           <SectionHead
             title="Trận Chung kết"
-            legend={finalPending ? undefined : { label: "Chú thích bảng Chung kết", body: <FinalLegend /> }}
-            date={dayLabel(final.date) ?? (finalPending ? SOON : undefined)}
+            legend={finalPending || finalUnresolved ? undefined : { label: "Chú thích bảng Chung kết", body: <FinalLegend /> }}
+            date={dayLabel(final.date) ?? (finalPending || finalUnresolved ? SOON : undefined)}
           />
           <div className="mt-5">
-            <MatchCard photo={award} photoPlaceholder={finalPending ? photoPlaceholder : undefined} layout="award">
+            <MatchCard photo={award} photoPlaceholder={finalPending || finalUnresolved ? photoPlaceholder : undefined} layout="award">
               <ScrollTable className="flex flex-col [&>div]:flex-1">
                 <table className={`card-table h-full ${finalPending ? "" : "is-medal"}`}>
                   <thead>{resultHead}</thead>
                   <tbody>
                     {finalPending && <PendingRows seed={`${event.id}-ck`} />}
                     {final.results.map((r) => {
-                      const medal = eventResultMedal(r.result) ?? undefined;
+                      const medal = (r.result && eventResultMedal(r.result)) || undefined;
                       return (
                         <tr key={r.name} className={medal ? "medal-row on-light" : undefined} data-medal={medal} data-tone={medal ? "medal" : undefined}>
                           <td className="sticky-start">
                             <PersonCell event={event} p={r} ring={medal ? "white" : undefined} />
                           </td>
-                          <td className="sticky-end text-right font-bold whitespace-nowrap">{EVENT_RESULT_LABEL[r.result]}</td>
+                          <td className="sticky-end text-right font-bold whitespace-nowrap">{r.result ? EVENT_RESULT_LABEL[r.result] : ""}</td>
                         </tr>
                       );
                     })}

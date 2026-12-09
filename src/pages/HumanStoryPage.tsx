@@ -51,6 +51,7 @@ export default function HumanStoryPage() {
 
   return (
     <article className="story">
+      <div className="story-main">
       <header className="story-head">
         <Breadcrumb items={[{ to: "/human-of-oss", label: "Human of OSS" }, { label: story.name }]} />
         <p className="story-ep">{story.date ? `Tập ${story.stt} · ${formatDate(story.date)}` : `Tập ${story.stt}`}</p>
@@ -110,6 +111,7 @@ export default function HumanStoryPage() {
             <Markdown components={MD}>{rest}</Markdown>
           </div>
         )}
+      </div>
       </div>
 
       <nav aria-label="Các tập Human of OSS" className="story-nav">

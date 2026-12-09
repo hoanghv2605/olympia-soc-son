@@ -544,10 +544,6 @@
   }
 
   /* ===== Hộp tìm kiếm chung ===== */
-  .search-modal {
-    width: min(36rem, calc(100% - 2rem));
-    margin-top: 12vh;
-  }
   .search-panel {
     display: flex;
     flex-direction: column;
@@ -2692,7 +2688,8 @@
 .search-modal {
   width: min(680px, calc(100% - 2rem));
   max-width: none;
-  margin-top: 11vh;
+  /* preflight của Tailwind đặt margin: 0 cho dialog nên phải ghi đủ 4 phía để căn giữa */
+  margin: 11vh auto 0;
 }
 .search-modal::backdrop {
   background: rgb(15 16 34 / 0.44);
@@ -4484,16 +4481,18 @@ a.hum-row:focus-visible .hum-bubble {
 
 /* ===== Trang bài Human of OSS (v0.29, `HumanStoryPage`) ===== */
 .story {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 20px 64px;
+}
+/* Lưới riêng cho phần nội dung bài: thẻ nhân vật chỉ dính tới hết bài, ô Tập trước / Tập sau nằm ngoài lưới này */
+.story-main {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 300px;
   grid-template-areas:
     "head card"
-    "body card"
-    "nav nav";
+    "body card";
   column-gap: 64px;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 40px 20px 64px;
 }
 @media (min-width: 768px) {
   .story {
@@ -4714,7 +4713,6 @@ a.hum-row:focus-visible .hum-bubble {
   color: var(--color-ink-muted);
 }
 .story-nav {
-  grid-area: nav;
   margin-top: 48px;
   padding-top: 28px;
   border-top: 1px solid var(--color-line);
@@ -4770,13 +4768,12 @@ a.hum-row:focus-visible .hum-bubble {
   text-underline-offset: 4px;
 }
 @media (max-width: 959px) {
-  .story {
+  .story-main {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       "head"
       "card"
-      "body"
-      "nav";
+      "body";
   }
   .story-card {
     position: static;
@@ -4813,4 +4810,21 @@ a.hum-row:focus-visible .hum-bubble {
   .story-nav-grid > span:empty {
     display: none;
   }
+}
+
+/* ===== Ô giữ chỗ khổ lớn của sự kiện (`CoverPlaceholder`): sáng = tông pastel theo sự kiện; tối = nền gần `surface`, viền mảnh, họa tiết tím nhạt ===== */
+.cover-placeholder {
+  background-color: var(--ph-bg);
+  color: var(--ph-ink);
+}
+:root[data-theme="dark"] .cover-placeholder {
+  background-color: var(--color-surface);
+  color: var(--color-oss);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+:root[data-theme="dark"] .cover-placeholder svg path {
+  stroke-opacity: 0.2;
+}
+:root[data-theme="dark"] .cover-placeholder > span {
+  opacity: 0.7;
 }

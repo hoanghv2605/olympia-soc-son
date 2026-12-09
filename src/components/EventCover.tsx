@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import CubeOutline from "./CubeOutline";
 import Photo from "./Photo";
 import { EVENT_ICON } from "../lib/eventIcons";
@@ -12,8 +13,12 @@ export function CoverPlaceholder({ type, index }: { type: EventType; index: numb
   const tone = PLACEHOLDER_TONES[(index - 1) % PLACEHOLDER_TONES.length];
   const Icon = EVENT_ICON[type];
   return (
-    <span aria-hidden className="absolute inset-0 overflow-hidden" style={{ backgroundColor: tone.bg, color: tone.ink }}>
-      <CubeOutline color={tone.ink} className="absolute -right-[22%] -bottom-[18%] w-[78%]" />
+    <span
+      aria-hidden
+      className="cover-placeholder absolute inset-0 overflow-hidden"
+      style={{ "--ph-bg": tone.bg, "--ph-ink": tone.ink } as CSSProperties}
+    >
+      <CubeOutline color="currentColor" className="absolute -right-[22%] -bottom-[18%] w-[78%]" />
       <span className="absolute inset-0 grid place-items-center">
         <Icon className="size-12" />
       </span>

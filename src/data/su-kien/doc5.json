@@ -183,14 +183,34 @@
       ]
     }
   ],
-  "finalists": [
-    "Nguyễn Quang Hưng",
-    "Trương Tuấn Minh",
-    "Nguyễn Hoàng Bách",
-    "Nguyễn Đức Việt"
-  ],
   "final": {
     "date": "2026-12-13",
-    "results": []
+    "results": [
+      {
+        "name": "Nguyễn Quang Hưng",
+        "class": "10D2",
+        "school": "da-phuc",
+        "result": null
+      },
+      {
+        "name": "Trương Tuấn Minh",
+        "class": "10A5",
+        "school": "da-phuc",
+        "result": null,
+        "ossPerson": "truong-tuan-minh"
+      },
+      {
+        "name": "Nguyễn Hoàng Bách",
+        "class": "11A8",
+        "school": "da-phuc",
+        "result": null
+      },
+      {
+        "name": "Nguyễn Đức Việt",
+        "class": "11A1",
+        "school": "da-phuc",
+        "result": null
+      }
+    ]
   }
 }

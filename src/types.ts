@@ -340,7 +340,8 @@ export interface DocResult {
   name: string;
   class: string;
   school: string;
-  result: EventResult;
+  /** `null` = đã vào trận nhưng chưa có kết quả (vd Chung kết sắp diễn ra) */
+  result: EventResult | null;
   ossPerson?: string;
 }
 

@@ -390,10 +390,10 @@ function participationOf(event: SiteEvent, personId: string): Omit<PersonEvent, 
   const doc = getDoc(event);
   if (doc) {
     const fin = doc.final?.results.find((r) => r.ossPerson === personId);
-    if (fin) return { result: fin.result };
+    if (fin?.result) return { result: fin.result };
     for (const semi of doc.semifinals) {
       const r = semi.results.find((x) => x.ossPerson === personId);
-      if (r) return { result: r.result, context: `Bán kết ${semi.no}` };
+      if (r) return { result: r.result ?? undefined, context: `Bán kết ${semi.no}` };
     }
     if (doc.qualifying.some((q) => q.ossPerson === personId)) return {};
   }
@@ -1439,12 +1439,13 @@ function personRoundMilestones(personId: string): TimelineItem[] {
     for (const semi of doc.semifinals) {
       const r = semi.results.find((x) => x.ossPerson === personId);
       if (!r || !semi.date) continue;
+      if (!r.result) continue;
       const label = EVENT_RESULT_LABEL[r.result];
       items.push(roundItem(personId, semi.date, 1, "event", "giành", inSentence(label), `Bán kết ${semi.no} · ${event.name}`,
         `${eventPath(event.id)}?tran=bk${semi.no}`));
     }
     const fin = doc.final?.results.find((x) => x.ossPerson === personId);
-    if (fin && doc.final?.date) {
+    if (fin?.result && doc.final?.date) {
       items.push(roundItem(personId, doc.final.date, 2, "event", "trở thành", `${EVENT_RESULT_LABEL[fin.result]} ${event.name}`));
     }
   }
