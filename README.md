@@ -24,7 +24,8 @@ Sửa file nào, trình duyệt tự cập nhật ngay. Dừng server: `Ctrl + C
 | `npm run build` | Đóng gói ra thư mục `dist/` (GitHub Actions tự chạy lệnh này) |
 | `npm run preview` | Xem thử bản đã đóng gói |
 | `npm run typecheck` | Kiểm tra lỗi TypeScript (không bắt buộc) |
-| `npm run thu-nho-anh` | Thu nhỏ ảnh trong `public/` (chỉ macOS, dùng lệnh `sips` có sẵn). Thêm `-- --thu` để chỉ xem danh sách, không sửa file. **Nên chạy trước mỗi lần commit ảnh mới** (bảng giới hạn ở mục 3) |
+| `npm run tao-anh-nho` | Tạo bản ảnh nhỏ WebP cho từng cỡ hiển thị vào `public/anh-nho/` (không commit). **Tự chạy khi `npm run dev` / `npm run build`**, ảnh không đổi thì bỏ qua (lần đầu khoảng 15 giây, các lần sau gần như tức thì) |
+| `npm run thu-nho-anh` | Thu nhỏ ảnh gốc trong `public/` (dùng thư viện `sharp`, chạy được trên mọi máy). Thêm `-- --thu` để chỉ xem danh sách, không sửa file. **Nên chạy trước mỗi lần commit ảnh mới** (bảng giới hạn ở mục 3) |
 | `npm run anh-con-thieu` | Liệt kê ảnh còn thiếu, theo nhóm (chỉ đọc, không sửa file) |
 | `npm run kiem-tra-du-lieu` | Kiểm tra dữ liệu (chỉ đọc). **Tự chạy trước `npm run build`**, kể cả trên GitHub Actions, và **khi commit có file trong `src/data/` hoặc `src/content/`** (có lỗi thì không cho commit); xem "Kiểm tra dữ liệu" ở mục 2. Thêm `-- --anh-thua` để in đủ danh sách ảnh không dùng ở đâu |
 | `npm run tong-hop-dang-ky` | Tổng hợp số liệu đăng kí từ file CSV trong `du-lieu-rieng/`; xem "Cập nhật số liệu đăng kí" ở mục 2 |
@@ -150,10 +151,13 @@ Chưa có ảnh thì web hiện ảnh giữ chỗ (khi chạy `npm run dev` ô �
 ```
 Giá trị thứ hai nhỏ hơn = lấy phần cao hơn của ảnh (0% = sát mép trên, 100% = sát mép dưới).
 
-### Thu nhỏ ảnh (`npm run thu-nho-anh`)
-Chỉ chạy trên macOS (dùng `sips`). `npm run thu-nho-anh -- --thu` in danh sách ảnh sẽ xử lý, không sửa file; `npm run thu-nho-anh` thu nhỏ thật (ghi đè đúng file cũ, PNG giữ PNG, bỏ qua ảnh mẫu). Không bao giờ phóng to; JPEG chất lượng 80; JPEG nặng hơn 400KB mà chưa vượt giới hạn cạnh thì chỉ nén lại.
+### Ảnh nhỏ theo cỡ hiển thị (tự động)
+Không cần làm gì thêm: thả ảnh vào `public/images/...` như cũ. Khi chạy `npm run dev` / `npm run build`, script `tao-anh-nho` tạo các bản WebP nhỏ (vd ảnh thí sinh 96 / 192 / 480 / 960px) trong `public/anh-nho/`; web tự chọn bản vừa khung (tính cả màn hình nét 2x), ảnh gốc làm dự phòng. Thư mục `public/anh-nho/` không commit; GitHub Actions tự tạo lại (có giữ bộ nhớ tạm).
 
-**Tự thu nhỏ khi commit:** thư mục `.githooks/` có hook `pre-commit`: mỗi lần `git commit`, ảnh được thêm / sửa trong `public/images/**` (và `public/logo-oss.png`) tự được thu nhỏ rồi đưa lại vào commit, kèm dòng "Đã thu nhỏ N ảnh (X MB → Y MB)". Không thu nhỏ được (không phải macOS, script lỗi) thì chỉ cảnh báo, vẫn commit. Bỏ qua một lần: `git commit --no-verify`.
+### Thu nhỏ ảnh (`npm run thu-nho-anh`)
+Dùng thư viện `sharp` (cài sẵn khi `npm install`), chạy trên mọi hệ điều hành. `npm run thu-nho-anh -- --thu` in danh sách ảnh sẽ xử lý, không sửa file; `npm run thu-nho-anh` thu nhỏ thật (ghi đè đúng file cũ, PNG giữ PNG, bỏ qua ảnh mẫu). Không bao giờ phóng to; JPEG chất lượng 80; JPEG nặng hơn 400KB mà chưa vượt giới hạn cạnh thì chỉ nén lại.
+
+**Tự thu nhỏ khi commit:** thư mục `.githooks/` có hook `pre-commit`: mỗi lần `git commit`, ảnh được thêm / sửa trong `public/images/**` (và `public/logo-oss.png`) tự được thu nhỏ rồi đưa lại vào commit, kèm dòng "Đã thu nhỏ N ảnh (X MB → Y MB)". Không thu nhỏ được (chưa `npm install`, script lỗi) thì chỉ cảnh báo, vẫn commit. Bỏ qua một lần: `git commit --no-verify`.
 - Hook được bật bằng `npm run prepare` (đặt `core.hooksPath` thành `.githooks`); `npm install` tự chạy lệnh này. **Chép dự án sang máy khác thì chạy `npm run prepare` một lần.**
 - Thu nhỏ từng file bằng tay: `npm run thu-nho-anh -- public/images/a.jpg public/images/b.png` (chỉ xử lý các file đó; thêm `--thu` để chỉ xem).
 

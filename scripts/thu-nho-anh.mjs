@@ -1,4 +1,4 @@
-// Thu nhỏ ảnh trong public/ bằng lệnh `sips` có sẵn trên macOS (không cần thêm thư viện).
+// Thu nhỏ ảnh trong public/ bằng thư viện sharp (v0.32, chạy được trên mọi hệ điều hành; trước đây dùng `sips` của macOS).
 // Chạy: npm run thu-nho-anh            (quét toàn bộ public/, thu nhỏ thật, ghi đè đúng file cũ)
 //       npm run thu-nho-anh -- --thu   (chỉ in danh sách sẽ xử lý, không sửa file)
 //       npm run thu-nho-anh -- public/images/a.jpg public/images/b.png   (chỉ xử lý các file này; --thu dùng được cả hai cách)
@@ -11,16 +11,18 @@
 //   truong/, doi-tac/, logo-oss.png                                  600px
 // Ảnh lớn hơn giới hạn: thu nhỏ (JPEG chất lượng 80, hạ dần 70 / 60 nếu file mới vẫn nặng hơn file cũ). JPEG không vượt giới hạn nhưng nặng hơn 400KB: chỉ nén lại.
 // PNG giữ PNG (giữ nền trong suốt). Ảnh mẫu (có OSS-ANH-MAU trong 4KB đầu) bị bỏ qua.
-import { execFileSync } from "node:child_process";
 import { copyFileSync, mkdtempSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { existsSync } from "node:fs";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { isSampleImage, publicDir, root, scanImages } from "./lib/scan-images.mjs";
 
-if (process.platform !== "darwin") {
-  console.error("Script này chỉ chạy trên macOS (cần lệnh sips).");
-  process.exit(0);
+let sharp;
+try {
+  sharp = (await import("sharp")).default;
+} catch {
+  console.error('Chưa có thư viện sharp: chạy "npm install" rồi thử lại.');
+  process.exit(1);
 }
 
 const dry = process.argv.includes("--thu");
@@ -37,11 +39,17 @@ function limitOf(rel) {
   return undefined;
 }
 
-function dimensions(file) {
-  const out = execFileSync("sips", ["-g", "pixelWidth", "-g", "pixelHeight", file], { encoding: "utf8" });
-  const w = Number(/pixelWidth:\s*(\d+)/.exec(out)?.[1]);
-  const h = Number(/pixelHeight:\s*(\d+)/.exec(out)?.[1]);
-  return w && h ? { w, h } : null;
+/** Kích thước ảnh (đã tính xoay EXIF của ảnh chụp điện thoại); đọc lỗi thì null. */
+async function dimensions(file) {
+  try {
+    const m = await sharp(file).metadata();
+    const turned = (m.orientation ?? 1) >= 5;
+    const w = turned ? m.height : m.width;
+    const h = turned ? m.width : m.height;
+    return w && h ? { w, h } : null;
+  } catch {
+    return null;
+  }
 }
 
 const kb = (n) => `${(n / 1024).toFixed(0)}KB`;
@@ -64,7 +72,7 @@ for (const rel of files) {
   if (!limit) continue;
   const file = join(publicDir, rel);
   const size = statSync(file).size;
-  const dim = dimensions(file);
+  const dim = await dimensions(file);
   if (!dim) continue;
   const long = Math.max(dim.w, dim.h);
   const isJpeg = /\.jpe?g$/i.test(rel);
@@ -96,10 +104,13 @@ for (const j of jobs) {
       const qualities = j.isJpeg ? JPEG_QUALITIES : [null];
       let size = Infinity;
       for (const q of qualities) {
-        const args = [];
-        if (j.action === "resize") args.push("-Z", String(j.limit));
-        if (j.isJpeg) args.push("-s", "format", "jpeg", "-s", "formatOptions", String(q));
-        execFileSync("sips", [...args, j.file, "--out", out], { stdio: "pipe" });
+        // Đọc vào bộ nhớ trước để ghi đè được đúng file gốc; xoay theo EXIF rồi bỏ thẻ xoay
+        let img = sharp(j.file).rotate();
+        if (j.action === "resize") img = img.resize({ width: j.limit, height: j.limit, fit: "inside", withoutEnlargement: true });
+        if (j.isJpeg) img = img.jpeg({ quality: q, mozjpeg: true });
+        else if (/\.png$/i.test(j.rel)) img = img.png({ compressionLevel: 9 });
+        else img = img.webp({ quality: 80 });
+        await img.toFile(out);
         size = statSync(out).size;
         if (size <= j.size) break;
       }
@@ -111,7 +122,7 @@ for (const j of jobs) {
         newSize = size;
       }
     } catch (e) {
-      note = ` (LỖI sips: ${String(e.stderr ?? e.message).trim().split("\n")[0]}; giữ nguyên)`;
+      note = ` (LỖI: ${String(e.message).trim().split("\n")[0]}; giữ nguyên)`;
     }
   }
   before += j.size;

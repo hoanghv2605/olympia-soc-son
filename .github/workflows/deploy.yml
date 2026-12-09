@@ -29,6 +29,13 @@ jobs:
           node-version: lts/*
           cache: npm
       - run: npm ci
+      # Bản ảnh nhỏ (public/anh-nho/, không commit) do npm run build tạo; giữ lại giữa các lần build để không tạo lại
+      # ảnh không đổi (script tự so mã băm từng ảnh, khoá cache chỉ để lấy bản gần nhất)
+      - uses: actions/cache@v6
+        with:
+          path: public/anh-nho
+          key: anh-nho-${{ hashFiles('public/images/**', 'public/logo-oss*', 'scripts/tao-anh-nho.mjs') }}
+          restore-keys: anh-nho-
       - run: npm run build
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5

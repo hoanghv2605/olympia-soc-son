@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { PiImageBold } from "react-icons/pi";
-import { asset } from "../lib/format";
+import FitImg from "./FitImg";
 import { hasImage, imageFocus } from "../lib/images";
 
 interface PhotoProps {
@@ -25,10 +25,10 @@ export default function Photo({ src, alt, className = "", fallback, decorative =
   const [loaded, setLoaded] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);
 
-  // Ảnh đã có trong bộ nhớ đệm có thể tải xong trước khi React gắn onLoad
+  // Ảnh đã có trong bộ nhớ đệm có thể tải xong trước khi React gắn onLoad (chỉ xét khi thẻ img đã có địa chỉ ảnh)
   useEffect(() => {
     const img = imgRef.current;
-    if (img?.complete) {
+    if (img?.getAttribute("src") && img.complete) {
       if (img.naturalWidth > 0) setLoaded(true);
       else setFailed(true);
     }
@@ -46,13 +46,14 @@ export default function Photo({ src, alt, className = "", fallback, decorative =
         </div>
       )}
       {contain && !failed && loaded && (
-        // Cùng địa chỉ ảnh nên không tải thêm file
-        <img src={asset(src!)} alt="" aria-hidden className="absolute inset-0 size-full scale-125 object-cover blur-xl brightness-75" />
+        // Dùng đúng bản ảnh đã tải (currentSrc) nên không tải thêm file
+        <img src={imgRef.current?.currentSrc} alt="" aria-hidden className="absolute inset-0 size-full scale-125 object-cover blur-xl brightness-75" />
       )}
       {!failed && (
-        <img
+        <FitImg
           ref={imgRef}
-          src={asset(src!)}
+          path={src!}
+          fit={contain ? "contain" : "cover"}
           alt={loaded && !decorative ? alt : ""}
           loading="lazy"
           decoding="async"

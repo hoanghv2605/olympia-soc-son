@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { schoolLogoCandidates } from "../lib/data";
-import { asset } from "../lib/format";
+import FitImg from "./FitImg";
 import { pickImage } from "../lib/images";
 import type { School } from "../types";
 
@@ -34,9 +34,12 @@ export default function SchoolBadge({
   }
 
   return (
-    <img
-      src={asset(file)}
+    <FitImg
+      path={file}
+      fit="contain"
       alt=""
+      loading="lazy"
+      decoding="async"
       onError={() => setFailed(true)}
       className={`shrink-0 rounded-full bg-white object-contain p-1 ring-1 ring-oss/15 ${className}`}
     />

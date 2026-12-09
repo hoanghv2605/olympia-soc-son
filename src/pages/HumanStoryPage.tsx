@@ -1,11 +1,13 @@
 import Markdown, { type Components } from "react-markdown";
 import { Link, useParams } from "react-router";
 import Breadcrumb from "../components/Breadcrumb";
+import FitImg from "../components/FitImg";
 import PersonPhoto from "../components/PersonPhoto";
 import NotFound from "./NotFound";
 import { getHuman, getPerson, humanImage, humanNeighbors, humanPath, personPath, storyMatches } from "../lib/data";
 import { asset, formatDate } from "../lib/format";
 import { usePageTitle } from "../lib/hooks";
+import { imageSize } from "../lib/images";
 
 /** Ảnh trong markdown: đường dẫn tương đối (vd images/...) tính từ thư mục public. */
 function resolveSrc(src: string | undefined) {
@@ -15,7 +17,17 @@ function resolveSrc(src: string | undefined) {
 
 /** react-markdown mặc định KHÔNG hiển thị HTML thô trong markdown. `---` thành "• • •". */
 const MD: Components = {
-  img: ({ src, alt }) => <img src={resolveSrc(typeof src === "string" ? src : undefined)} alt={alt ?? ""} loading="lazy" />,
+  img: ({ src, alt }) => {
+    const raw = typeof src === "string" ? src : undefined;
+    const local = raw && !/^(https?:)?\/\//.test(raw) && !raw.startsWith("data:") ? raw.replace(/^\.?\//, "") : undefined;
+    const size = imageSize(local);
+    // Ảnh trong public/: chọn cỡ theo bề ngang bài; width / height giữ chỗ để trang không nhảy khi ảnh tải xong
+    return local ? (
+      <FitImg path={local} fit="width" alt={alt ?? ""} loading="lazy" decoding="async" width={size?.width} height={size?.height} />
+    ) : (
+      <img src={resolveSrc(raw)} alt={alt ?? ""} loading="lazy" />
+    );
+  },
   hr: () => (
     <div role="separator" className="story-sep">
       <span aria-hidden>• • •</span>

@@ -1,10 +1,11 @@
+import FitImg from "./FitImg";
 import { useEffect, useState, type FocusEvent, type MouseEvent } from "react";
 import { Link } from "react-router";
 import { PiInfo, PiPause, PiPlay } from "react-icons/pi";
 import { cubeOutlineDataUrl } from "./CubeOutline";
 import { useChartTooltip } from "./ChartTooltip";
 import { finalPhoto, heroSeason, latestFinalSeason, seasonPath, site } from "../lib/data";
-import { HERO_GRADIENT, asset } from "../lib/format";
+import { HERO_GRADIENT } from "../lib/format";
 import { hasImage, imageFocus } from "../lib/images";
 import { heroSloganLines, isLongSlogan } from "../lib/heroSlogan";
 import { prefersReducedMotion } from "../lib/hooks";
@@ -177,9 +178,11 @@ export default function HomeHero() {
     >
       {slides.map((s, i) =>
         loaded.has(i) ? (
-          <img
+          <FitImg
             key={s.n}
-            src={asset(s.src)}
+            path={s.src}
+            // Ảnh đầu là nội dung chính (LCP): tải ngay, ưu tiên cao; ảnh sau chỉ gắn khi sắp tới lượt
+            fetchPriority={i === 0 ? "high" : undefined}
             alt={i === index ? `Chung kết Olympia Sóc Sơn mùa ${s.n}` : ""}
             aria-hidden={i === index ? undefined : true}
             className={`hero-slide absolute inset-0 size-full object-cover ${i === index ? "opacity-100" : "opacity-0"}`}
@@ -188,8 +191,9 @@ export default function HomeHero() {
         ) : null,
       )}
       {fallbackImage && (
-        <img
-          src={asset(fallbackImage)}
+        <FitImg
+          path={fallbackImage}
+          fetchPriority="high"
           alt={site.images.heroCaption}
           className="absolute inset-0 size-full object-cover"
           style={{ filter: "saturate(0.85)", objectPosition: imageFocus(fallbackImage) }}

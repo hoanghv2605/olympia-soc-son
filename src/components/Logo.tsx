@@ -1,4 +1,4 @@
-import { asset } from "../lib/format";
+import FitImg from "./FitImg";
 import { pickImage } from "../lib/images";
 
 /**
@@ -12,5 +12,5 @@ const LOGO_CANDIDATES = ["logo-oss.svg", "logo-oss.png", "logo-oss-tam.svg"];
 export const LOGO_FILE = pickImage(LOGO_CANDIDATES) ?? "logo-oss-tam.svg";
 
 export default function Logo({ className = "", alt = "" }: { className?: string; alt?: string }) {
-  return <img src={asset(LOGO_FILE)} alt={alt} className={className} />;
+  return <FitImg path={LOGO_FILE} fit="contain" alt={alt} className={className} />;
 }

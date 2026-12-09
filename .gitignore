@@ -5,3 +5,5 @@ dist
 .vite
 # Danh sách đăng kí gốc (có họ tên): KHÔNG bao giờ đưa lên repo
 du-lieu-rieng/
+# Bản ảnh nhỏ WebP tự tạo bởi scripts/tao-anh-nho.mjs (predev / prebuild): không commit
+public/anh-nho/

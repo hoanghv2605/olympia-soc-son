@@ -1,3 +1,4 @@
+import { imageFor, pathFromUrl } from "../lib/images";
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { PiCaretLeftBold, PiCaretRightBold, PiXBold } from "react-icons/pi";
 
@@ -60,7 +61,7 @@ export default function Lightbox({
     if (!open || count < 2) return;
     for (const j of [(index + 1) % count, (index - 1 + count) % count]) {
       const img = new Image();
-      img.src = images[j].src;
+      img.src = images[j].src; // ảnh gốc = bản lớn nhất, đúng bản sẽ hiện
     }
   }, [open, index, count, images]);
 
@@ -158,7 +159,7 @@ export default function Lightbox({
                   aria-current={i === index ? "true" : undefined}
                   className="lb-thumb"
                 >
-                  <img src={img.src} alt="" loading="lazy" decoding="async" draggable={false} />
+                  <img src={imageFor(pathFromUrl(img.src), 72)} alt="" loading="lazy" decoding="async" draggable={false} />
                 </button>
               ))}
             </div>

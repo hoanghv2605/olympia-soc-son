@@ -4,9 +4,9 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "predev": "node scripts/gen-image-manifest.mjs && node scripts/kiem-tra-nam-sinh.mjs",
+    "predev": "node scripts/gen-image-manifest.mjs && node scripts/tao-anh-nho.mjs && node scripts/kiem-tra-nam-sinh.mjs",
     "dev": "vite",
-    "prebuild": "node scripts/kiem-tra-du-lieu.mjs && node scripts/gen-image-manifest.mjs && node scripts/kiem-tra-nam-sinh.mjs",
+    "prebuild": "node scripts/kiem-tra-du-lieu.mjs && node scripts/gen-image-manifest.mjs && node scripts/tao-anh-nho.mjs && node scripts/kiem-tra-nam-sinh.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "pretypecheck": "node scripts/gen-image-manifest.mjs && node scripts/kiem-tra-nam-sinh.mjs",
@@ -14,6 +14,7 @@
     "kiem-tra-du-lieu": "node scripts/kiem-tra-du-lieu.mjs",
     "anh-con-thieu": "node scripts/anh-con-thieu.mjs",
     "thu-nho-anh": "node scripts/thu-nho-anh.mjs",
+    "tao-anh-nho": "node scripts/tao-anh-nho.mjs",
     "tong-hop-dang-ky": "node scripts/tong-hop-dang-ky.mjs",
     "prepare": "git config core.hooksPath .githooks"
   },
@@ -29,6 +30,7 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^6.0.0",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.2.2",
     "typescript": "~6.0.0",
     "vite": "^8.0.0"

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import FitImg from "./FitImg";
 import Lightbox from "./Lightbox";
 import { asset } from "../lib/format";
 import { imageFocus } from "../lib/images";
@@ -50,8 +51,8 @@ export default function PhotoGrid({ photos, emptyTitle }: { photos: LibraryPhoto
           return (
             <li key={p.src} data-d={s.d} data-m={s.m}>
               <button type="button" onClick={() => setZoom(i)} aria-label={`Phóng to: ${p.alt}`} className="bento-cell">
-                <img
-                  src={asset(p.src)}
+                <FitImg
+                  path={p.src}
                   alt=""
                   loading="lazy"
                   decoding="async"

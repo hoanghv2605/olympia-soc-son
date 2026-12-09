@@ -1,5 +1,5 @@
+import FitImg from "./FitImg";
 import { partnerGroups, partnerLogoCandidates } from "../lib/data";
-import { asset } from "../lib/format";
 import { pickImage } from "../lib/images";
 import type { Partner, PartnerGroup } from "../types";
 
@@ -18,7 +18,7 @@ const BOX: Record<PartnerGroup, { width: string; height: string }> = {
 function Tile({ p, box }: { p: Partner; box: { width: string; height: string } }) {
   const logo = pickImage(partnerLogoCandidates(p.id));
   const inner = logo ? (
-    <img src={asset(logo)} alt={p.name} loading="lazy" className="h-full min-h-0 w-full min-w-0 object-contain p-3" />
+    <FitImg path={logo} fit="contain" alt={p.name} loading="lazy" decoding="async" className="h-full min-h-0 w-full min-w-0 object-contain p-3" />
   ) : (
     <span className="px-2 text-center text-xs font-semibold text-ink-soft md:px-3 md:text-sm">{p.name}</span>
   );

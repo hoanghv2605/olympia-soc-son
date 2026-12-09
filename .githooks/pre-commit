@@ -59,7 +59,7 @@ size_total() {
 
 before=$(size_total "$@")
 if ! node scripts/thu-nho-anh.mjs "$@" >/dev/null 2>&1; then
-  echo "[thu nhỏ ảnh] Cảnh báo: không thu nhỏ được ảnh (script lỗi hoặc không phải macOS), vẫn commit bình thường." >&2
+  echo "[thu nhỏ ảnh] Cảnh báo: không thu nhỏ được ảnh (script lỗi hoặc chưa npm install), vẫn commit bình thường." >&2
   exit 0
 fi
 after=$(size_total "$@")

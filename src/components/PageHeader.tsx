@@ -1,7 +1,7 @@
+import FitImg from "./FitImg";
 import type { ReactNode } from "react";
 import Breadcrumb from "./Breadcrumb";
 import { hasImage, imageFocus } from "../lib/images";
-import { asset } from "../lib/format";
 
 interface Crumb {
   to?: string;
@@ -73,7 +73,7 @@ export default function PageHeader({
     <header className="relative isolate">
       {/* Ảnh nền (v0.26): cao 320px (điện thoại 220px), đậm ~0,42 (tối ~0,28), mờ dần từ trên xuống (.page-backdrop) */}
       <div aria-hidden className="page-backdrop pointer-events-none absolute inset-x-0 top-0 -z-10 h-[220px] overflow-hidden md:h-[320px]">
-        <img src={asset(backdrop)} alt="" style={{ objectPosition: imageFocus(backdrop) }} className="size-full object-cover blur-[2px]" />
+        <FitImg path={backdrop} alt="" style={{ objectPosition: imageFocus(backdrop) }} className="size-full object-cover blur-[2px]" />
       </div>
       {inner}
     </header>
