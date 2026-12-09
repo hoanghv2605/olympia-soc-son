@@ -16,6 +16,9 @@
     "thu-nho-anh": "node scripts/thu-nho-anh.mjs",
     "tao-anh-nho": "node scripts/tao-anh-nho.mjs",
     "tong-hop-dang-ky": "node scripts/tong-hop-dang-ky.mjs",
+    "tao-mau": "node scripts/tao-mau.mjs",
+    "xuat-du-lieu": "node scripts/xuat-du-lieu.mjs",
+    "nhap-du-lieu": "node scripts/nhap-du-lieu.mjs",
     "prepare": "git config core.hooksPath .githooks"
   },
   "dependencies": {
@@ -30,6 +33,7 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^6.0.0",
+    "exceljs": "^4.4.0",
     "sharp": "^0.35.6",
     "tailwindcss": "^4.2.2",
     "typescript": "~6.0.0",

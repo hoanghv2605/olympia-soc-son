@@ -29,6 +29,9 @@ Sửa file nào, trình duyệt tự cập nhật ngay. Dừng server: `Ctrl + C
 | `npm run anh-con-thieu` | Liệt kê ảnh còn thiếu, theo nhóm (chỉ đọc, không sửa file) |
 | `npm run kiem-tra-du-lieu` | Kiểm tra dữ liệu (chỉ đọc). **Tự chạy trước `npm run build`**, kể cả trên GitHub Actions, và **khi commit có file trong `src/data/` hoặc `src/content/`** (có lỗi thì không cho commit); xem "Kiểm tra dữ liệu" ở mục 2. Thêm `-- --anh-thua` để in đủ danh sách ảnh không dùng ở đâu |
 | `npm run tong-hop-dang-ky` | Tổng hợp số liệu đăng kí từ file CSV trong `du-lieu-rieng/`; xem "Cập nhật số liệu đăng kí" ở mục 2 |
+| `npm run tao-mau -- mua` / `-- su-kien` | Tạo file Excel mẫu trống `du-lieu-rieng/mau-mua.xlsx` / `mau-su-kien.xlsx`; xem "Cập nhật dữ liệu bằng Excel" ở mục 2 |
+| `npm run xuat-du-lieu -- mua-10` / `-- doc4` | Xuất dữ liệu đang có của một mùa / một sự kiện dạng mùa thi ra `du-lieu-rieng/mua-10.xlsx` / `doc4.xlsx` để sửa |
+| `npm run nhap-du-lieu -- du-lieu-rieng/<file>.xlsx` | Nhập file Excel vào `src/data/` rồi tự kiểm tra dữ liệu. Thêm `--thu` để chỉ xem trước |
 
 **Tìm kiếm nhanh trên web:** bấm biểu tượng kính lúp trên thanh menu, hoặc gõ phím `/` hay `Ctrl + K` (máy Mac: `⌘ + K`) ở bất kỳ trang nào. Gõ không dấu cũng được (vd `duc`, `mua 4`, `da phuc`); dùng ↑ ↓ để chọn, Enter để mở, Esc để đóng.
 
@@ -67,6 +70,24 @@ Script ghi lại `src/data/dang-ky.json` (chỉ số đếm) và điền `gender
 
 > **Riêng tư:** danh sách gốc có họ tên, **không bao giờ đưa lên repo**. `du-lieu-rieng/` nằm trong `.gitignore`, và git hook từ chối commit nếu có file trong thư mục này (hook chạy sau `npm run prepare`; đừng dùng `git commit --no-verify` khi có file ở đó).
 
+### Cập nhật dữ liệu bằng Excel
+
+Một file Excel = **một mùa Olympia Sóc Sơn** hoặc **một sự kiện dạng mùa thi** (DAPHUC Olympia Championship). Không phải sửa JSON bằng tay.
+
+1. **Lấy file:** mùa / sự kiện mới thì `npm run tao-mau -- mua` (hoặc `-- su-kien`), rồi đổi tên file trong `du-lieu-rieng/` cho dễ nhớ (vd `mua-11.xlsx`). Sửa dữ liệu đã có thì `npm run xuat-du-lieu -- mua-10` (hoặc `-- doc4`).
+2. **Điền:** mở file, đọc sheet "Hướng dẫn". Trường, kết quả, hồ sơ OSS chọn trong danh sách thả xuống. Tổng và Hạng để trống thì máy tự tính; thí sinh mới để trống cột "Hồ sơ OSS", máy tự tạo hồ sơ.
+3. **Xem trước:** `npm run nhap-du-lieu -- du-lieu-rieng/mua-11.xlsx --thu`. Có lỗi thì máy in sheet + dòng + cách sửa, **chưa ghi gì**; sửa trong Excel rồi chạy lại.
+4. **Ghi:** chạy lại lệnh trên **bỏ `--thu`**. Máy chỉ ghi đè đúng mùa / sự kiện đó, in tóm tắt (thêm / sửa / xoá, hồ sơ mới) rồi tự chạy kiểm tra dữ liệu. Xem thử bằng `npm run dev`.
+5. **Đưa lên web:**
+
+```bash
+git add src/data
+git commit -m "Cập nhật dữ liệu mùa 11"
+git push
+```
+
+Lỡ nhập sai thì hoàn tác bằng `git checkout -- src/data` (khi chưa commit). File Excel nằm trong `du-lieu-rieng/` nên không bao giờ bị commit. Bán kết / Chung kết chưa thi: Bán kết ghi một dòng chỉ có Trận và Ngày; Chung kết để trống sheet nhưng điền "Ngày Chung kết" (web hiện "Chưa xác định" như DOC5). Ảnh vẫn thêm theo mục 3.
+
 ### Kiểm tra dữ liệu
 
 `npm run kiem-tra-du-lieu` in từng lỗi theo dạng "file → mục: lý do. Cách sửa: …". **LỖI làm build dừng** (web đang chạy giữ bản cũ):
@@ -97,7 +118,7 @@ Quán quân, kỷ lục, thống kê trường, số thí sinh ĐLĐO, vòng ngu
 
 Ngày luôn ghi dạng `YYYY-MM-DD` (vd `2023-10-08`); web tự hiển thị thành `08/10/2023`.
 
-Thêm một mùa mới = thêm mùa vào `seasons.json`, top 12 vào `qualifying.json`, 4 trận vào `matches.json` (và thí sinh mới vào `people.json`). Trang chủ, OSSPEDIA, Bảng vàng, ô tìm kiếm tự cập nhật.
+Thêm một mùa mới = thêm mùa vào `seasons.json`, top 12 vào `qualifying.json`, 4 trận vào `matches.json` (và thí sinh mới vào `people.json`); cách dễ nhất là qua Excel (mục "Cập nhật dữ liệu bằng Excel" ở trên). Trang chủ, OSSPEDIA, Bảng vàng, ô tìm kiếm tự cập nhật.
 
 ---
 
